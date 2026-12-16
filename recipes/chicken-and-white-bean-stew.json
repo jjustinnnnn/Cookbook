@@ -20,7 +20,13 @@
     "Use two forks to shred the chicken. Stir the chicken back in the soup and season to taste with salt and pepper."
   ],
   "legacy_notes": "make when chicken breast is on sale and with homemade chicken stock. Cooked chicken (with butter) in the pot before step one. Removed from pot and started step one then added chicken back.",
-  "cooked": [],
+  "cooked": [
+    {
+      "date": "2026-12-13",
+      "note": "",
+      "photos": []
+    }
+  ],
   "review": false,
   "season": [
     "autumn",
