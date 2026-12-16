@@ -2,16 +2,30 @@
   "id": "oven-fried-buffalo-wings",
   "title": "Oven-Fried Buffalo Wings",
   "source": "https://www.seriouseats.com/the-best-buffalo-wings-oven-fried-wings-recipe",
-  "tags": [],
-  "ingredients": [],
-  "steps": [],
+  "tags": [
+    "super bowl"
+  ],
+  "ingredients": [
+    "2 pounds (900 g) chicken wings, cut into drumettes and flats",
+    "2 teaspoons (10 g) baking powder",
+    "2 teaspoons (10 g) kosher salt; for table salt use half as much by volume or the same weight",
+    "4 tablespoons (50 g) unsalted butter",
+    "2 tablespoons (1 ounce; 30 ml) Frank's RedHot Sauce per pound of chicken wings",
+    "Blue cheese dressing, for serving",
+    "Celery sticks, for serving"
+  ],
+  "steps": [
+    "Line a rimmed baking sheet with aluminum foil and set a wire rack inside. Carefully dry chicken wings with paper towels. In a large bowl, combine wings with baking powder and salt and toss until thoroughly and evenly coated. Place on rack, leaving a slight space between each wing. Repeat with remaining 2 batches of wings.",
+    "Place baking sheet with wings in refrigerator and allow to rest, uncovered, at least 8 hours and up to 24 hours.",
+    "Adjust oven rack to upper-middle position and preheat oven to 450°F (230°C). Add chicken wings and cook for 20 minutes. Flip wings and continue to cook until crisp and golden brown, 15 to 30 minutes longer, flipping a few more times towards the end.",
+    "Meanwhile, combine butter and hot sauce in a small saucepan and cook over medium heat, whisking until combined. Transfer wings to a large bowl, add sauce, and toss to thoroughly coat. Serve wings immediately with blue cheese dressing and celery sticks, conspicuously shunning anyone who says that real Buffalo wings must be fried."
+  ],
   "legacy_notes": "Made for Super Bowl 2026. Very good. I don’t think prepping the night before made a difference - can prep the wings earlier in the day. Make a baked potato on the side!",
   "cooked": [],
   "review": false,
   "season": [
-    "spring"
+    "all-year"
   ],
-  "season_auto": true,
   "category": "Main",
   "category_auto": true
 }
