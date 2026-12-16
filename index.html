@@ -101,6 +101,13 @@ const clean=l=>l.toLowerCase().replace(/[^a-z\s-]/g,' ').split(/[\s-]+/).filter(
 // Steps are shown in a numbered list, so drop any "Step 1" label or "1." typed into the text itself.
 // Undated notes minus any text already shown in a dated entry (older saves stored a note in both places).
 function legacyText(r){let s=(r.legacy_notes||'').trim();for(const c of r.cooked||[]){const n=(c.note||'').trim();if(n&&s.includes(n))s=s.replace(n,'').trim()}return s}
+// Undated notes belong to the first-made entry once a recipe has any dated entry.
+function foldNotes(c){
+  if(!(c.cooked||[]).length)return c;
+  const ln=legacyText(c);
+  if(ln){let k=0;c.cooked.forEach((e,i)=>{if(e.date<c.cooked[k].date)k=i});const e=c.cooked[k];e.note=[(e.note||'').trim(),ln].filter(Boolean).join('\n\n')}
+  c.legacy_notes='';return c;
+}
 const cleanStep=s=>String(s).replace(/^\s*(step\s*\d+\s*[:.\-–)]?\s*|\d+[.)]\s+)/i,'').trim();
 const RESTAURANT='43-22 Queens St Recipes'; // the fixed name at the top of every menu
 let MENUS=[];
@@ -295,7 +302,7 @@ fetch('index.json').then(r=>r.json()).then(d=>{
   d.menus=d.menus||[];
   if(window.Editor)Editor.overlay(d.recipes,d.menus);
   MENUS=d.menus;
-  REF=d.recipes.filter(r=>r.kind=='reference');R=d.recipes.filter(r=>r.kind!='reference');R.forEach(r=>{r._t=clean(r.title);r._i=r.ingredients.map(l=>l.startsWith('## ')?[]:clean(l))});route();
+  REF=d.recipes.filter(r=>r.kind=='reference');R=d.recipes.filter(r=>r.kind!='reference');R.forEach(r=>{foldNotes(r);r._t=clean(r.title);r._i=r.ingredients.map(l=>l.startsWith('## ')?[]:clean(l))});route();
 }).catch(()=>{app.innerHTML='<p>Couldn’t load index.json. If you opened this file directly, run <code>python3 -m http.server</code> in this folder and visit localhost:8000.</p>'});
 </script>
 <script src="editor.js"></script></body></html>

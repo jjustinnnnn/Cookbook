@@ -136,7 +136,7 @@ function afterRecipe(r){
     const b=$('#photoBtn');
     await run(b,'Uploading…',async()=>{
       const paths=await uploadPhotos(r.id,files);
-      const next=await saveRecipe(r.id,cur=>{const c=cur||r;c.photos=[...(c.photos||[]),...paths];return c},`Add photos: ${r.title}`);
+      const next=await saveRecipe(r.id,cur=>{const c=foldNotes(cur||r);c.photos=[...(c.photos||[]),...paths];return c},`Add photos: ${r.title}`);
       local(r.id,next);route();
     });
   };
@@ -145,7 +145,7 @@ function afterRecipe(r){
     const i=+b.dataset.de,e=r.cooked[i];
     if(!confirm(`Delete the ${fmt(e.date)} entry?`))return;
     await run(b,'Deleting…',async()=>{
-      const next=await saveRecipe(r.id,cur=>{const c=cur||r,k=c.cooked.findIndex(x=>x.date===e.date&&(x.note||'')===(e.note||''));
+      const next=await saveRecipe(r.id,cur=>{const c=foldNotes(cur||r),k=c.cooked.findIndex(x=>x.date===e.date&&(x.note||'')===(e.note||''));
         if(k<0)throw new Error('That entry has already changed. Reload and try again.');c.cooked.splice(k,1);return c},`Delete cook: ${r.title}`);
       local(r.id,next);route();
     },'Entry deleted.');
@@ -171,13 +171,13 @@ function cookForm(r,idx){
       const added=await uploadPhotos(r.id,f.photos.files);
       const keep=[...f.querySelectorAll('[data-keep]')].filter(x=>x.checked).map(x=>x.dataset.keep);
       const next=await saveRecipe(r.id,cur=>{
-        const c=cur||r;c.cooked=c.cooked||[];
+        const c=foldNotes(cur||r);c.cooked=c.cooked||[];
         if(idx<0)c.cooked.push({date,note,photos:added});
         else{const k=c.cooked.findIndex(x=>x.date===e.date&&(x.note||'')===(e.note||''));
           if(k<0)throw new Error('That entry has already changed. Reload and try again.');
           c.cooked[k]={date,note,photos:[...keep,...added]}}
         c.legacy_notes=legacyText(c);
-        return c;
+        return foldNotes(c);
       },`Log cook: ${r.title}`);
       local(r.id,next);route();
     });
@@ -236,7 +236,7 @@ function form(r){
   ${isNew?`<fieldset class="f"><legend>Made on</legend><input type="date" name="madeon" value="${today()}"><label class="chk2"><input type="checkbox" name="notmade"> I haven’t made it yet</label><span class="help">The date and the notes below are saved together as the first entry in the cook log.</span></fieldset>
   <label class="f">Notes from this cook<textarea name="cooknote" rows="4" placeholder="What you changed, how it turned out"></textarea></label>
   <label class="f">Photos<input type="file" name="photos" accept="image/*" multiple></label>`
-  :`<label class="f">Notes<textarea name="notes" rows="4">${esc(legacyText(r))}</textarea><span class="help">Notes without a date. Dated notes are in the cook log below.</span></label>
+  :`${(r.cooked||[]).length?'':`<label class="f">Notes<textarea name="notes" rows="4">${esc(legacyText(r))}</textarea><span class="help">Notes without a date. Once you log a cook, they move into the first entry.</span></label>`}
   ${(r.cooked||[]).length?`<fieldset class="f"><legend>Cook Log</legend>${[...r.cooked].map((e,k)=>`<div class="entry"><input type="date" name="ed${k}" value="${esc(e.date)}" required><textarea name="en${k}" rows="3" aria-label="Notes for ${esc(e.date)}">${esc(e.note||'')}</textarea><label class="chk2"><input type="checkbox" name="er${k}"> Delete this entry${(e.photos||[]).length?' (its photos stay in the repo)':''}</label></div>`).join('')}<span class="help">Change a date or note, or tick Delete. Saved with the rest of the recipe.</span></fieldset>`:''}`}
   <p class="act"><button class="btn" type="submit">${isNew?'Add recipe':'Save changes'}</button> <a class="btn ghost" href="${isNew?'#/':'#/r/'+encodeURIComponent(r.id)}">Cancel</a></p>
   ${isNew?'':'<p class="act"><button class="lnk danger" type="button" id="del">Delete this recipe</button></p>'}
@@ -283,6 +283,7 @@ function form(r){
       const next=await saveRecipe(id,cur=>{
         if(isNew&&cur)throw new Error('A recipe with this file name already exists. Change the title slightly.');
         const c=cur||{id,source:'',tags:[],ingredients:[],steps:[],legacy_notes:'',season:[],category:'Main',cooked:[],photos:[]};
+        foldNotes(c);
         if(JSON.stringify(c.category)!==JSON.stringify(v.category))delete c.category_auto;
         const prev=JSON.stringify(c.season||[]),wantAY=v.season.includes('all-year'),hadAY=(c.season||[]).includes('all-year');
         if(wantAY||!locked)c.season=v.season;else if(hadAY)c.season=[];if(wantAY||!locked)delete c.season_override;
@@ -443,7 +444,9 @@ function backfill(){
     if(!pick.length){toast('Nothing ticked.',true);return}
     await run(ev.target.querySelector('button'),'Adding…',async()=>{
       for(const [date,id,note] of pick){
-        const next=await saveRecipe(id,c=>{c.cooked=c.cooked||[];if(!c.cooked.some(e=>e.date===date))c.cooked.push({date,note,photos:[]});return c},`Log cook: ${id} (${date})`);
+        const norm=s=>(s||'').toLowerCase().replace(/[^a-z]/g,'');
+        const next=await saveRecipe(id,c=>{c.cooked=c.cooked||[];const dup=note&&norm(c.legacy_notes).includes(norm(note).slice(0,30)); // the same note was already saved undated
+          if(!c.cooked.some(e=>e.date===date))c.cooked.push({date,note:dup?'':note,photos:[]});return foldNotes(c)},`Log cook: ${id} (${date})`);
         local(id,next);
       }
       location.hash='#/';
