@@ -145,11 +145,25 @@ function search(q){
     }
     if(ok)out.push({r,s:score,hits:[...hits].slice(0,3).map(i=>r.ingredients[i])});
   }
+  // Reference pages (Grilling, To Do, Do not make again): title or any line, same rules
+  for(const r of REF){
+    if(!r._l){r._t=clean(r.title);r._l=r.sections.flatMap(s=>s.lines).map(l=>[l,clean(l)])}
+    if(neg.some(s=>hit(r._t,s)||r._l.some(([,t])=>hit(t,s))))continue;
+    let score=0,hs=new Set(),ok=true;
+    for(const s of pos){
+      const th=hit(r._t,s),ih=[];
+      r._l.forEach(([,t],i)=>{if(hit(t,s))ih.push(i)});
+      if(!th&&!ih.length){ok=false;break}
+      score+=th?3:1;ih.forEach(i=>hs.add(i));
+    }
+    if(ok&&pos.length)out.push({r,s:score,hits:[...hs].slice(0,3).map(i=>r._l[i][0])});
+  }
   return out;
 }
 const hl=t=>{t=esc(t);return pat?t.replace(pat,'<mark>$&</mark>'):t};
 
 function row({r,hits}){
+  if(r.kind=='reference')return `<a class="row" href="#/r/${encodeURIComponent(r.id)}"><span class="t">${hl(r.title)}</span><span class="m">Reference</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</a>`;
   const d=last(r);
   return `<a class="row" href="#/r/${encodeURIComponent(r.id)}">${cover(r)?`<img class="th" src="${esc(thumb(cover(r)))}" alt="" loading="lazy">`:''}<span class="t">${hl(r.title)}</span><span class="m">${d?'Last made '+fmt(d):''}</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</a>`;
 }
@@ -215,10 +229,11 @@ function update(){
   const bar=$('#sortbar');
   if(!active){bar.hidden=true;$('#res').innerHTML='';return}
   let rs=q?search(q):(pat=null,R.map(r=>({r,s:0,hits:[]})));
-  rs=rs.filter(x=>(!state.t||x.r.category==state.t)&&(!state.s||seasonMatch(x.r,state.s)));
-  rs.sort((a,b)=>b.s-a.s||(state.sort=='last'?(last(b.r)||'').localeCompare(last(a.r)||''):0)||a.r.title.localeCompare(b.r.title));
+  rs=rs.filter(x=>x.r.kind=='reference'?!state.t&&!state.s:(!state.t||x.r.category==state.t)&&(!state.s||seasonMatch(x.r,state.s)));
+  rs.sort((a,b)=>b.s-a.s||(state.sort=='last'?(b.r.kind=='reference'?'':last(b.r)||'').localeCompare(a.r.kind=='reference'?'':last(a.r)||''):0)||a.r.title.localeCompare(b.r.title));
   bar.hidden=false;
-  bar.innerHTML=`<span>${rs.length} recipe${rs.length==1?'':'s'}</span><span>Sort<button class="so" data-sort="az" aria-pressed="${state.sort=='az'}">A–Z</button><button class="so" data-sort="last" aria-pressed="${state.sort=='last'}">Last made</button></span>`;
+  const nr=rs.filter(x=>x.r.kind=='reference').length,nn=rs.length-nr;
+  bar.innerHTML=`<span>${nn} recipe${nn==1?'':'s'}${nr?` + ${nr} reference${nr==1?'':'s'}`:''}</span><span>Sort<button class="so" data-sort="az" aria-pressed="${state.sort=='az'}">A–Z</button><button class="so" data-sort="last" aria-pressed="${state.sort=='last'}">Last made</button></span>`;
   bar.querySelectorAll('.so').forEach(b=>b.onclick=()=>{state.sort=b.dataset.sort;update()});
   $('#res').innerHTML=rs.length?rs.map(row).join(''):'<p class="mute">Nothing matches. Try a shorter word, or remove a - exclusion.</p>';
 }
