@@ -3,9 +3,14 @@
   "title": "Chicken Stock",
   "source": "https://www.youtube.com/shorts/jNdvsKhZwuU",
   "tags": [],
-  "ingredients": [],
-  "steps": [],
-  "legacy_notes": "It was worth making the stock with the leftover chicken. Boil for 1-2 hrs with carrots, onion, garlic, peppercorns, and any other scraps. We froze half and made Harissa and White Bean Chili the following week.",
+  "ingredients": [
+    "Leftover whole chicken",
+    "Vegetable scraps"
+  ],
+  "steps": [
+    "Boil for 1-2 hrs with carrots, onion, garlic, peppercorns, and any other scraps."
+  ],
+  "legacy_notes": "We froze half and made Harissa and White Bean Chili the following week.",
   "cooked": [],
   "review": false,
   "season": [
