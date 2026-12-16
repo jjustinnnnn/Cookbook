@@ -156,7 +156,7 @@ function cookForm(r,idx){
   const e=idx<0?{date:today(),note:'',photos:[]}:r.cooked[idx],box=$('#cookForm')||document.querySelector('[data-ee="'+idx+'"]').closest('.entry');
   const kept=(e.photos||[]).map(p=>`<label class="chk"><input type="checkbox" checked data-keep="${esc(p)}"> <img src="${esc(thumb(p))}" alt="" width="48" height="48"></label>`).join('');
   box.innerHTML=`<form class="cf" novalidate><h2>${idx<0?'Made it':'Edit entry'}</h2>
-   <label class="f">Date<input type="date" name="date" value="${esc(e.date)}" required></label>
+   <label class="f">Made on<input type="date" name="date" value="${esc(e.date)}" required></label>
    <label class="f">Notes<textarea name="note" rows="3" placeholder="What you changed, how it turned out">${esc(e.note||'')}</textarea></label>
    ${kept?`<p class="help">Uncheck a photo to remove it from this entry.</p><div>${kept}</div>`:''}
    <label class="f">Add photos<input type="file" name="photos" accept="image/*" multiple></label>
@@ -184,6 +184,9 @@ function cookForm(r,idx){
 
 // ---- Add / edit a recipe ----------------------------------------------
 const QTY=/^[\d¼½¾⅓⅔⅛⅜⅝⅞]/;
+// A pasted step block can arrive on one line ("1. Mix. 2. Bake." or "Step 1 Mix. Step 2 Bake."); break it at each marker.
+const splitSteps=t=>t.split(/\s+(?=Step\s*\d+\b)/i).flatMap(x=>x.split(/\s+(?=\d{1,2}[.)]\s+[A-Z])/));
+const addSteps=(out,t)=>splitSteps(t).forEach(x=>{const c=cleanStep(x);if(c)out.steps.push(c)});
 function parsePaste(txt){
   const out={title:'',source:'',ingredients:[],steps:[],notes:[]};
   let mode='pre';
@@ -200,10 +203,10 @@ function parsePaste(txt){
       out.notes.push(t);continue;
     }
     if(mode==='ing'){
-      if(t.length>90&&/[.!]$/.test(t)){mode='step';out.steps.push(t);continue}
+      if(t.length>90&&/[.!]$/.test(t)){mode='step';addSteps(out,t);continue}
       out.ingredients.push(/:$/.test(t)||/^for the /i.test(t)?'## '+t.replace(/:$/,''):t);continue;
     }
-    if(mode==='step'){out.steps.push(t.replace(/^(step\s*\d+[.):]?\s*|\d+[.):]\s+)/i,''));continue}
+    if(mode==='step'){addSteps(out,t);continue}
     out.notes.push(t);
   }
   return out;
@@ -222,19 +225,22 @@ function form(r){
   <label class="f">Source link<input type="url" name="source" value="${esc(r.source||'')}" placeholder="https://"></label>
   <label class="f">Category<select name="category">${CATS.map(c=>`<option${c===r.category?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
   <fieldset class="f"><legend>Season</legend><div class="checks">${SEAS.map(s=>`<label><input type="checkbox" name="season" value="${s}"${seas.includes(s)?' checked':''}${locked?' disabled':''}> ${cap(s)}</label>`).join('')}</div>
-   <p class="help">${locked?'Set by the last cooked date.':'Used until you log a cook; then the cooked date takes over.'}</p></fieldset>
+   <p class="help" id="seasonHelp">${locked?'Set by the last cooked date.':'Used until you log a cook; then the cooked date takes over.'}</p></fieldset>
   <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).join(', '))}" placeholder="dinner, weeknight"><span class="help">Separate with commas.</span></label>
   <label class="f">Ingredients<textarea name="ingredients" rows="10">${esc((r.ingredients||[]).join('\n'))}</textarea><span class="help">One per line. Start a line with ## for a group heading, like ## For the sauce. Search reads only these lines and the title.</span></label>
   <div id="prev"></div>
-  <label class="f">Steps<textarea name="steps" rows="10">${esc((r.steps||[]).join('\n'))}</textarea><span class="help">One step per line. Type amounts into the steps yourself if you want them there.</span></label>
-  <label class="f">Notes<textarea name="notes" rows="4">${esc(r.legacy_notes||'')}</textarea></label>
+  <label class="f">Steps<textarea name="steps" rows="10">${esc((r.steps||[]).map(cleanStep).filter(Boolean).join('\n'))}</textarea><span class="help">One step per line. Type amounts into the steps yourself if you want them there.</span></label>
+  ${isNew?`<fieldset class="f"><legend>Made on</legend><input type="date" name="madeon" value="${today()}"><label class="chk2"><input type="checkbox" name="notmade"> I haven’t made it yet</label><span class="help">The date and the notes below are saved together as the first entry in the cook log.</span></fieldset>
+  <label class="f">Notes from this cook<textarea name="cooknote" rows="4" placeholder="What you changed, how it turned out"></textarea></label>
+  <label class="f">Photos<input type="file" name="photos" accept="image/*" multiple></label>`
+  :`<label class="f">Notes<textarea name="notes" rows="4">${esc(r.legacy_notes||'')}</textarea><span class="help">Notes without a date. Dated notes live in the cook log.</span></label>`}
   <p class="act"><button class="btn" type="submit">${isNew?'Add recipe':'Save changes'}</button> <a class="btn ghost" href="${isNew?'#/':'#/r/'+encodeURIComponent(r.id)}">Cancel</a></p>
   ${isNew?'':'<p class="act"><button class="lnk danger" type="button" id="del">Delete this recipe</button></p>'}
   </form>`;
   const f=$('#rf');
   const val=()=>({title:f.title.value.trim(),source:f.source.value.trim(),category:f.category.value,
     season:[...f.querySelectorAll('[name=season]:checked')].map(x=>x.value),tags:f.tags.value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),
-    ingredients:lines(f.ingredients.value),steps:lines(f.steps.value),notes:f.notes.value.trim()});
+    ingredients:lines(f.ingredients.value),steps:lines(f.steps.value),notes:f.notes?f.notes.value.trim():''});
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,''),base=u=>u.split('?')[0].replace(/\/$/,'');
   function check(){
     const v=val(),d=R.filter(x=>x.id!==r.id&&((v.title&&norm(x.title)===norm(v.title))||(v.source&&x.source&&base(x.source)===base(v.source))));
@@ -244,25 +250,32 @@ function form(r){
     $('#prev').innerHTML=ing.length?`<details class="prevbox"><summary>How search will read these ingredients</summary><ul>${ing.slice(0,40).map(l=>`<li>${esc(l)} <small>→ ${esc(clean(l).join(' ')||'nothing searchable')}</small></li>`).join('')}</ul></details>`:'<p class="help">No ingredients yet, so ingredient searches won’t find this recipe.</p>';
   }
   f.addEventListener('input',check);check();
+  if(isNew){const sync=()=>{const m=!f.notmade.checked;f.madeon.disabled=!m;f.cooknote.disabled=!m;f.photos.disabled=!m;
+    f.querySelectorAll('[name=season]').forEach(x=>x.disabled=m);$('#seasonHelp').textContent=m?'Set by the Made on date.':'Used until you log a cook; then the cooked date takes over.'};
+    f.notmade.onchange=sync;sync()}
   if(isNew){$('#fill').onclick=()=>{
     const p=parsePaste($('#paste').value);
     if(!p.title&&!p.ingredients.length&&!p.steps.length){toast('Nothing to split yet. Paste the recipe text first.',true);return}
-    f.title.value=p.title;f.source.value=p.source;f.ingredients.value=p.ingredients.join('\n');f.steps.value=p.steps.join('\n');f.notes.value=p.notes.join('\n');
+    f.title.value=p.title;f.source.value=p.source;f.ingredients.value=p.ingredients.join('\n');f.steps.value=p.steps.join('\n');(f.cooknote||f.notes).value=p.notes.join('\n');
     check();f.title.scrollIntoView({behavior:'smooth'});
     toast(`Filled in ${p.ingredients.length} ingredients and ${p.steps.length} steps. Check them before saving.`);
   }}
   f.onsubmit=async ev=>{
     ev.preventDefault();const v=val();
     if(!v.title){toast('Add a title first.',true);f.title.focus();return}
+    const made=isNew&&!f.notmade.checked;
+    if(made&&!f.madeon.value){toast('Pick the date you made it, or tick “I haven’t made it yet”.',true);f.madeon.focus();return}
     let id=r.id;
     if(isNew){id=slug(v.title);for(let n=2;R.some(x=>x.id===id)||REF.some(x=>x.id===id);n++)id=slug(v.title)+'-'+n}
     await run(f.querySelector('button[type=submit]'),'Saving…',async()=>{
+      const added=made?await uploadPhotos(id,f.photos.files):[];
       const next=await saveRecipe(id,cur=>{
         if(isNew&&cur)throw new Error('A recipe with this file name already exists. Change the title slightly.');
         const c=cur||{id,source:'',tags:[],ingredients:[],steps:[],legacy_notes:'',season:[],category:'Main',cooked:[],photos:[]};
         if(JSON.stringify(c.category)!==JSON.stringify(v.category))delete c.category_auto;
         if(!locked&&JSON.stringify(c.season||[])!==JSON.stringify(v.season)){delete c.season_auto;c.season=v.season}
         Object.assign(c,{title:v.title,source:v.source,category:v.category,tags:v.tags,ingredients:v.ingredients,steps:v.steps,legacy_notes:v.notes,review:false});
+        if(isNew){c.cooked=made?[{date:f.madeon.value,note:f.cooknote.value.trim(),photos:added}]:[];c.season=made?[]:v.season;c.legacy_notes=''}
         return c;
       },`${isNew?'Add':'Edit'} recipe: ${v.title}`);
       local(id,next);location.hash='#/r/'+encodeURIComponent(id);

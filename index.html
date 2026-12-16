@@ -67,6 +67,8 @@ form .f legend{padding:0;font-weight:600}
 .paste textarea{width:100%;margin-top:10px;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px}
 .prevbox{margin-top:10px;color:var(--mute);font-size:14px}.prevbox li{margin:3px 0}.prevbox small{color:var(--ink)}
 .foot{margin-top:56px;font-size:14px}
+fieldset.f input[type=date]{max-width:220px}
+.chk2{display:block;margin-top:10px;font-weight:400}
 .cf{border:1px solid var(--line);border-radius:8px;padding:4px 18px 18px;background:#fff;max-width:560px;margin-bottom:28px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;max-width:min(92vw,520px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:#8F1D1D}
@@ -80,6 +82,8 @@ const STOP=new Set('cup cups tablespoon tablespoons tbsp tsp teaspoon teaspoons 
 const stem=w=>w.replace(/ies$/,'y').replace(/oes$/,'o').replace(/(ch|sh|x)es$/,'$1').replace(/([^s])s$/,'$1');
 // Searchable words come from the title and ingredient lines only; quantities and units are dropped.
 const clean=l=>l.toLowerCase().replace(/[^a-z\s-]/g,' ').split(/[\s-]+/).filter(w=>w.length>1&&!STOP.has(w)).map(stem);
+// Steps are shown in a numbered list, so drop any "Step 1" label or "1." typed into the text itself.
+const cleanStep=s=>String(s).replace(/^\s*(step\s*\d+\s*[:.\-–)]?\s*|\d+[.)]\s+)/i,'').trim();
 const noIng=r=>!r.ingredients.some(l=>!l.startsWith('## '));
 const last=r=>r.cooked.reduce((a,c)=>c.date>a?c.date:a,'');
 const fmt=d=>new Date(d+'T00:00').toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
@@ -163,7 +167,7 @@ function recipe(id){
   let host='';try{host=new URL(r.source).hostname.replace(/^www\./,'')}catch(e){}
   const ing=r.ingredients.map(l=>l.startsWith('## ')?`<li class="g">${esc(l.slice(3))}</li>`:`<li>${esc(l)}</li>`).join('');
   const ed=window.Editor&&Editor.enabled();
-  const log=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}</b>${c.note?`<p>${esc(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}${ed?Editor.entryTools(r,i):''}</div>`).join('')||'<p class="mute">No cooks logged yet.</p>';
+  const log=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>Made on ${fmt(c.date)}</b>${c.note?`<p>${esc(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}${ed?Editor.entryTools(r,i):''}</div>`).join('')||'<p class="mute">No cooks logged yet.</p>';
   const gal=(r.photos||[]).length?`<section><h2>Photos</h2><div class="gal">${r.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>`).join('')}</div></section>`:'';
   app.innerHTML=`<a class="back" href="#/">← All recipes</a>
   ${r.review?'<p class="warn">This one may not have imported cleanly. Check it against the original and fix the file in recipes/.</p>':noIng(r)?'<p class="warn">No ingredient list yet, so this recipe won’t turn up when you search by ingredient.</p>':''}
@@ -171,7 +175,7 @@ function recipe(id){
   <p class="meta">${host?`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`:'No source link'}${r.tags.length?' · '+esc(r.tags.join(', ')):''}${last(r)?' · Last made '+fmt(last(r)):''}${r.category?' · '+esc(r.category):''}${season(r).length?' · '+season(r).map(cap).join(' / ')+(!last(r)&&r.season_auto?' (estimated)':''):''}</p>
   ${ed?Editor.recipeTools(r):''}
   <div class="rec"><aside><h2>Ingredients</h2><ul class="ing">${ing||'<li class="mute">None listed</li>'}</ul></aside>
-  <div><h2>Steps</h2>${r.steps.length?`<ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'<p class="mute">No steps listed.</p>'}</div></div>
+  <div><h2>Steps</h2>${r.steps.map(cleanStep).filter(Boolean).length?`<ol class="steps">${r.steps.map(cleanStep).filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'<p class="mute">No steps listed.</p>'}</div></div>
   <section><h2>Cook log</h2>${log}</section>${gal}
   ${r.legacy_notes?`<section><h2>Notes</h2><p style="white-space:pre-line;max-width:64ch">${esc(r.legacy_notes)}</p></section>`:''}`;
   if(ed)Editor.afterRecipe(r);

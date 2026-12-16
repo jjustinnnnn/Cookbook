@@ -61,7 +61,7 @@ Editing is built into the site. It switches on only in a browser where you've sa
 **One-time setup:** open the site, click "Set up editing" at the bottom of the home page, and follow the steps there. In short: create a fine-grained GitHub token limited to this one repo with Contents set to Read and write, then paste it in with the repo name (`username/repo`). The token is stored only in that browser. Tokens expire (one year at most), so repeat this when it does. "Remove token from this browser" turns editing off again.
 
 **What you can do:**
-- **Add recipe:** paste the whole recipe and click Fill the form, or type it in. It splits out the title, link, ingredients, steps and notes for you to check. A panel shows how search will read each ingredient, and a warning appears if the title or link is already in the cookbook. Add measurements to the steps by hand.
+- **Add recipe:** paste the whole recipe and click Fill the form, or type it in. It splits out the title, link, ingredients, steps and notes for you to check. Set the Made on date (it starts as today) and the notes from that cook; they are saved together as the first entry in the cook log. Tick "I haven't made it yet" to add a recipe with no entry, and pick its season by hand. A panel shows how search will read each ingredient, and a warning appears if the title or link is already in the cookbook. Add measurements to the steps by hand.
 - **Made it:** on any recipe, log a date, a note and photos together. Edit or delete an entry later, and add photos to an old entry or to the recipe in general.
 - **Edit recipe:** change any field, including category and season, or delete the recipe. Saving a recipe clears its "needs review" flag.
 
@@ -70,3 +70,7 @@ Editing is built into the site. It switches on only in a browser where you've sa
 **Photos:** each is shrunk in your browser to 1600px (plus a small thumbnail) before upload, so they stay a few hundred KB. HEIC photos from an iPhone open in Safari; in Chrome, export them as JPEG first. Deleting a photo from an entry, or deleting a recipe, leaves the image file in the repo's `photos/` folder; remove it on GitHub if you want the space back.
 
 **If a save fails:** the message says why. Usual causes are an expired token, a token without Contents write access, or the same recipe being edited in two places at once.
+
+## Step numbering
+
+Steps are shown as a numbered list, so a "Step 1" label or a typed "1." at the start of a step is hidden when the recipe is displayed. The text stays as it was in the recipe file.
