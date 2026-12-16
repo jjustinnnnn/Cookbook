@@ -29,13 +29,15 @@
     "Once blondies are completely cool, use a fork, spoon or filled parchment cone to decorate the top of the blondies with melted white or dark chocolate if you like. Let chocolate set for at least",
     "2 hours before cutting into bars."
   ],
-  "legacy_notes": "These came out a bit gooey in the middle. We can try to cook it low and slow next time. They were a hit at TM!",
-  "season": [],
+  "legacy_notes": "",
+  "season": [
+    "winter"
+  ],
   "category": "Main",
   "cooked": [
     {
       "date": "2026-12-16",
-      "note": "These came out a bit gooey in the middle. We can try to cook it low and slow next time.",
+      "note": "These came out a bit gooey in the middle. We can try to cook it low and slow next time. They were a hit at TM!",
       "photos": []
     }
   ],
@@ -43,5 +45,6 @@
     "photos/gingerbread-blondies/20261216211048-1xf7.jpg"
   ],
   "title": "Gingerbread Blondies",
-  "review": false
+  "review": false,
+  "season_override": true
 }
