@@ -448,6 +448,35 @@ function backfill(){
   scrollTo(0,0);
 }
 
+function refText(r){return r.sections.map(s=>(s.heading&&s.heading!==r.title?'## '+s.heading+'\n':(s.heading?'## '+s.heading+'\n':''))+s.lines.join('\n')).join('\n\n')}
+function refParse(txt){
+  const out=[];let cur=null;
+  for(const raw of txt.split('\n')){
+    const l=raw.trim();if(!l)continue;
+    if(l.startsWith('## ')){cur={heading:l.slice(3).trim(),lines:[]};out.push(cur);continue}
+    if(!cur){cur={heading:'',lines:[]};out.push(cur)}
+    cur.lines.push(l);
+  }
+  return out;
+}
+function refForm(r){
+  document.title='Edit '+r.title+' · Recipes';
+  app.innerHTML=`<a class="back" href="#/r/${encodeURIComponent(r.id)}">← ${esc(r.title)}</a><h1>Edit ${esc(r.title)}</h1>
+  <form id="rf" novalidate><label class="f">Title<input name="title" value="${esc(r.title)}"></label>
+  <label class="f">Contents<textarea name="text" rows="24">${esc(refText(r))}</textarea><span class="help">One item per line. Start a line with ## to make a heading, like ## Essentials. Links turn clickable.</span></label>
+  <p class="act"><button class="btn" type="submit">Save changes</button> <a class="btn ghost" href="#/r/${encodeURIComponent(r.id)}">Cancel</a></p></form>`;
+  $('#rf').onsubmit=async ev=>{
+    ev.preventDefault();const f=ev.target,title=f.title.value.trim(),sections=refParse(f.text.value);
+    if(!title){toast('Add a title first.',true);return}
+    await run(f.querySelector('button[type=submit]'),'Saving…',async()=>{
+      const next=await saveRecipe(r.id,c=>{c.title=title;c.sections=sections;return c},`Edit page: ${title}`);
+      pend(r.id,next);const i=REF.findIndex(x=>x.id===r.id);if(i>=0)REF[i]=next;
+      location.hash='#/r/'+encodeURIComponent(r.id);
+    });
+  };
+  scrollTo(0,0);
+}
+
 function handle(h){
   if(h==='#/settings'){settings();return true}
   if(h==='#/backfill'){if(!enabled()){settings();return true}backfill();return true}
@@ -462,7 +491,9 @@ function handle(h){
   if(h==='#/add'||edit){
     if(!enabled()){settings();return true}
     if(h==='#/add'){form(null);return true}
-    const r=R.find(x=>x.id===decodeURIComponent(edit[1]));
+    const eid=decodeURIComponent(edit[1]),rr=REF.find(x=>x.id===eid);
+    if(rr){refForm(rr);return true}
+    const r=R.find(x=>x.id===eid);
     r?form(r):(location.hash='#/');return true;
   }
   return false;
