@@ -216,7 +216,8 @@ function parsePaste(txt){
 function form(r){
   const isNew=!r;
   r=r||{title:'',source:'',category:'Main',season:[],tags:[],ingredients:[],steps:[],legacy_notes:'',cooked:[],photos:[]};
-  const seas=[].concat(r.season||[]),locked=(r.cooked||[]).length>0;
+  const locked=(r.cooked||[]).length>0,lastD=(r.cooked||[]).map(x=>x.date).sort().pop(),
+    seas=locked&&!(r.season||[]).includes('all-year')?(r.season_override&&(r.season||[]).length?[].concat(r.season):[seasonOf(lastD)]):[].concat(r.season||[]);
   document.title=(isNew?'Add recipe':'Edit '+r.title)+' · Recipes';
   app.innerHTML=`<a class="back" href="${isNew?'#/':'#/r/'+encodeURIComponent(r.id)}">← ${isNew?'All recipes':'Back to recipe'}</a>
   <h1>${isNew?'Add a recipe':'Edit recipe'}</h1>
@@ -226,7 +227,7 @@ function form(r){
   <p id="dup" class="warn" hidden></p>
   <label class="f">Source link<input type="url" name="source" value="${esc(r.source||'')}" placeholder="https://"></label>
   <label class="f">Category<select name="category">${CATS.map(c=>`<option${c===r.category?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
-  <fieldset class="f"><legend>Season</legend><div class="checks">${SEAS.map(s=>`<label><input type="checkbox" name="season" value="${s}"${seas.includes(s)?' checked':''}${locked||seas.includes('all-year')?' disabled':''}> ${cap(s)}</label>`).join('')}<label><input type="checkbox" name="season" value="all-year"${seas.includes('all-year')?' checked':''}> All year</label></div>
+  <fieldset class="f"><legend>Season</legend><div class="checks">${SEAS.map(s=>`<label><input type="checkbox" name="season" value="${s}"${seas.includes(s)?' checked':''}${(isNew&&locked)||seas.includes('all-year')?' disabled':''}> ${cap(s)}</label>`).join('')}<label><input type="checkbox" name="season" value="all-year"${seas.includes('all-year')?' checked':''}> All year</label></div>
    <p class="help" id="seasonHelp"></p></fieldset>
   <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).join(', '))}" placeholder="dinner, weeknight"><span class="help">Separate with commas.</span></label>
   <label class="f">Ingredients<textarea name="ingredients" rows="10">${esc((r.ingredients||[]).join('\n'))}</textarea><span class="help">One per line. Start a line with ## for a group heading, like ## For the sauce. Search reads only these lines and the title.</span></label>
@@ -256,8 +257,8 @@ function form(r){
   const ayBox=f.querySelector('[name=season][value=all-year]');
   const syncSeason=()=>{
     const ay=ayBox.checked,made=isNew?!f.notmade.checked:locked;
-    f.querySelectorAll('[name=season]:not([value=all-year])').forEach(x=>{x.disabled=ay||made;if(ay)x.checked=false});
-    $('#seasonHelp').textContent=ay?'Shows under every season.':made?(isNew?'Set by the Made on date.':'Set by the last cooked date.'):'Used until you log a cook; then the cooked date takes over.';
+    f.querySelectorAll('[name=season]:not([value=all-year])').forEach(x=>{x.disabled=ay||(isNew&&made);if(ay)x.checked=false});
+    $('#seasonHelp').textContent=ay?'Shows under every season.':made?(isNew?'Set by the Made on date.':'Follows the last cooked date. Tick different seasons to set your own.'):'Used until you log a cook; then the cooked date takes over.';
   };
   if(isNew)f.notmade.addEventListener('change',()=>{const m=!f.notmade.checked;f.madeon.disabled=!m;f.cooknote.disabled=!m;f.photos.disabled=!m;syncSeason()});
   ayBox.addEventListener('change',syncSeason);syncSeason();
@@ -284,10 +285,13 @@ function form(r){
         const c=cur||{id,source:'',tags:[],ingredients:[],steps:[],legacy_notes:'',season:[],category:'Main',cooked:[],photos:[]};
         if(JSON.stringify(c.category)!==JSON.stringify(v.category))delete c.category_auto;
         const prev=JSON.stringify(c.season||[]),wantAY=v.season.includes('all-year'),hadAY=(c.season||[]).includes('all-year');
-        if(wantAY||!locked)c.season=v.season;else if(hadAY)c.season=[];
+        if(wantAY||!locked)c.season=v.season;else if(hadAY)c.season=[];if(wantAY||!locked)delete c.season_override;
         if(JSON.stringify(c.season||[])!==prev)delete c.season_auto;
         Object.assign(c,{title:v.title,source:v.source,category:v.category,tags:v.tags,ingredients:v.ingredients,steps:v.steps,legacy_notes:v.notes,review:false});c.legacy_notes=legacyText(c);
         if(!isNew)for(const o of orig){const i=(c.cooked||[]).findIndex(x=>x.date===o.e.date&&(x.note||'')===(o.e.note||''));if(i<0)continue;if(o.del)c.cooked.splice(i,1);else c.cooked[i]={...c.cooked[i],date:o.date,note:o.note}}
+        if(!isNew&&locked&&!wantAY){const ds=(c.cooked||[]).map(x=>x.date).sort().pop(),der=ds?seasonOf(ds):null;
+          if(v.season.length&&!(v.season.length===1&&v.season[0]===der)){c.season=v.season;c.season_override=true}else{c.season=[];delete c.season_override}
+          delete c.season_auto}
         c.legacy_notes=legacyText(c);
         if(isNew){c.cooked=made?[{date:f.madeon.value,note:f.cooknote.value.trim(),photos:added}]:[];c.season=v.season.includes('all-year')?['all-year']:made?[]:v.season;c.legacy_notes=''}
         return c;

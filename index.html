@@ -120,8 +120,8 @@ const SEAS=['spring','summer','autumn','winter'], cap=s=>s[0].toUpperCase()+s.sl
 const TYPES=['Main','Soup & stew','Side & salad','Sauce & basics','Breakfast','Dessert & baking','Drink'];
 const seasonOf=d=>{const[,m,x]=d.split('-').map(Number),md=m*100+x;return md>=1221||md<320?'winter':md>=922?'autumn':md>=621?'summer':'spring'};
 // A logged date decides the season; the manual flag is used only until a recipe has one.
-// "All year" is chosen by hand and beats the date; otherwise the last cooked date decides.
-const season=r=>[].concat(r.season||[]).includes('all-year')?['all-year']:last(r)?[seasonOf(last(r))]:[].concat(r.season||[]).filter(Boolean);
+// "All year" is chosen by hand and beats the date; a hand-set season (season_override) beats the date too; otherwise the last cooked date decides.
+const season=r=>[].concat(r.season||[]).includes('all-year')?['all-year']:r.season_override&&(r.season||[]).length?[].concat(r.season):last(r)?[seasonOf(last(r))]:[].concat(r.season||[]).filter(Boolean);
 const seasonMatch=(r,k)=>{const a=season(r);return a.includes(k)||(k!=='all-year'&&a.includes('all-year'))};
 const PH={}; // photos uploaded this session, shown before GitHub finishes publishing
 const phSrc=p=>PH[p]||p, thumb=p=>{const t=p.replace(/\.jpg$/,'-t.jpg');return PH[t]||t};
