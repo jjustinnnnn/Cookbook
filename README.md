@@ -26,17 +26,17 @@ Then open http://localhost:8000. (Opening index.html directly won't work because
 
 ## Fixing imported recipes
 
-The "Needs review" chip on the home page lists recipes that didn't import cleanly. Open the file in `recipes/`, fix it, set `"review": false`, and push.
+The "To tidy" page lists recipes that didn't import cleanly. Open it from the link at the bottom of the home page (shown once editing is on) or at `#/tidy`. Open the file in `recipes/`, fix it, set `"review": false`, and push.
 
 ## Cook log
 
-Each entry in a recipe's `cooked` list has a date and a note together: `{"date": "2026-12-20", "note": "Doubled the ginger", "photos": []}`. Notes from the old document appear under "Notes" with no date. Add entries from the site with Made it (see Editing below).
+Each entry in a recipe's `cooked` list has a date and a note together: `{"date": "2026-12-20", "note": "Doubled the ginger", "photos": []}`. Notes from the old document appear as an undated "Notes" entry at the bottom of the same Cook Log. An entry with a date and no note shows the date and a check mark. Add entries from the site with Made it (see Editing below).
 
 ## Seasons
 
-Use the season chips on the home page to filter. Seasons follow the astronomical calendar: spring from Mar 20, summer from Jun 21, autumn from Sep 22, winter from Dec 21.
+On the home page, Type and Season narrow the list; nothing is listed until you search or choose one. Seasons follow the astronomical calendar: spring from Mar 20, summer from Jun 21, autumn from Sep 22, winter from Dec 21.
 
-A recipe's season comes from its last cooked date. Until a recipe has a date, set its `"season"` field by hand to `"spring"`, `"summer"`, `"autumn"` or `"winter"`. Once a cook is logged, the logged date takes over and the flag is ignored. The "No season yet" chip lists recipes still to flag.
+A recipe's season comes from its last cooked date. Until a recipe has a date, set its `"season"` field by hand to `"spring"`, `"summer"`, `"autumn"` or `"winter"`. Once a cook is logged, the logged date takes over and the flag is ignored. Choose **All year** for dishes that suit any season. It beats the date, and those recipes show under every season filter as well as under All year.
 
 ### Pre-set seasons
 
@@ -52,7 +52,7 @@ Each recipe has a `"category"`: Main, Soup & stew, Side & salad, Sauce & basics,
 
 ## No ingredients yet
 
-Search only reads titles and ingredient lines. Recipes that are just a link plus your notes have no ingredient lines, so ingredient searches can't find them. The "No ingredients yet" chip lists them; type the ingredients into the recipe file (one per line) to make them searchable.
+Search only reads titles and ingredient lines. Recipes that are just a link plus your notes have no ingredient lines, so ingredient searches can't find them. The "To tidy" page lists them; type the ingredients into the recipe file (one per line) to make them searchable.
 
 ## Editing (Mac only)
 

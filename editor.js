@@ -117,8 +117,9 @@ async function run(btn,label,fn,done){
 }
 
 // ---- Pieces the main page calls ---------------------------------------
-function homeBar(){return enabled()?'<p><a class="btn" href="#/add">Add recipe</a></p>':''}
-function footer(){return `<p class="foot"><a href="#/settings">${enabled()?'Editing setup':'Set up editing'}</a></p>`}
+function homeBar(){return enabled()?'<a class="btn" href="#/add">Add recipe</a>':''}
+function footer(){const n=enabled()?R.filter(noIng).length+R.filter(r=>r.review).length:0;
+  return `<p class="foot">${n?`<a href="#/tidy">To tidy (${n})</a>`:''}<a href="#/settings">${enabled()?'Editing setup':'Set up editing'}</a></p>`}
 function recipeTools(r){
   if(!enabled())return'';
   return `<div class="tools"><button class="btn" id="madeBtn">Made it</button><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit recipe</a><button class="btn ghost" id="photoBtn">Add photos</button><input type="file" id="photoIn" accept="image/*" multiple hidden></div><div id="cookForm"></div>`;
@@ -224,8 +225,8 @@ function form(r){
   <p id="dup" class="warn" hidden></p>
   <label class="f">Source link<input type="url" name="source" value="${esc(r.source||'')}" placeholder="https://"></label>
   <label class="f">Category<select name="category">${CATS.map(c=>`<option${c===r.category?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
-  <fieldset class="f"><legend>Season</legend><div class="checks">${SEAS.map(s=>`<label><input type="checkbox" name="season" value="${s}"${seas.includes(s)?' checked':''}${locked?' disabled':''}> ${cap(s)}</label>`).join('')}</div>
-   <p class="help" id="seasonHelp">${locked?'Set by the last cooked date.':'Used until you log a cook; then the cooked date takes over.'}</p></fieldset>
+  <fieldset class="f"><legend>Season</legend><div class="checks">${SEAS.map(s=>`<label><input type="checkbox" name="season" value="${s}"${seas.includes(s)?' checked':''}${locked||seas.includes('all-year')?' disabled':''}> ${cap(s)}</label>`).join('')}<label><input type="checkbox" name="season" value="all-year"${seas.includes('all-year')?' checked':''}> All year</label></div>
+   <p class="help" id="seasonHelp"></p></fieldset>
   <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).join(', '))}" placeholder="dinner, weeknight"><span class="help">Separate with commas.</span></label>
   <label class="f">Ingredients<textarea name="ingredients" rows="10">${esc((r.ingredients||[]).join('\n'))}</textarea><span class="help">One per line. Start a line with ## for a group heading, like ## For the sauce. Search reads only these lines and the title.</span></label>
   <div id="prev"></div>
@@ -250,9 +251,14 @@ function form(r){
     $('#prev').innerHTML=ing.length?`<details class="prevbox"><summary>How search will read these ingredients</summary><ul>${ing.slice(0,40).map(l=>`<li>${esc(l)} <small>→ ${esc(clean(l).join(' ')||'nothing searchable')}</small></li>`).join('')}</ul></details>`:'<p class="help">No ingredients yet, so ingredient searches won’t find this recipe.</p>';
   }
   f.addEventListener('input',check);check();
-  if(isNew){const sync=()=>{const m=!f.notmade.checked;f.madeon.disabled=!m;f.cooknote.disabled=!m;f.photos.disabled=!m;
-    f.querySelectorAll('[name=season]').forEach(x=>x.disabled=m);$('#seasonHelp').textContent=m?'Set by the Made on date.':'Used until you log a cook; then the cooked date takes over.'};
-    f.notmade.onchange=sync;sync()}
+  const ayBox=f.querySelector('[name=season][value=all-year]');
+  const syncSeason=()=>{
+    const ay=ayBox.checked,made=isNew?!f.notmade.checked:locked;
+    f.querySelectorAll('[name=season]:not([value=all-year])').forEach(x=>{x.disabled=ay||made;if(ay)x.checked=false});
+    $('#seasonHelp').textContent=ay?'Shows under every season.':made?(isNew?'Set by the Made on date.':'Set by the last cooked date.'):'Used until you log a cook; then the cooked date takes over.';
+  };
+  if(isNew)f.notmade.addEventListener('change',()=>{const m=!f.notmade.checked;f.madeon.disabled=!m;f.cooknote.disabled=!m;f.photos.disabled=!m;syncSeason()});
+  ayBox.addEventListener('change',syncSeason);syncSeason();
   if(isNew){$('#fill').onclick=()=>{
     const p=parsePaste($('#paste').value);
     if(!p.title&&!p.ingredients.length&&!p.steps.length){toast('Nothing to split yet. Paste the recipe text first.',true);return}
@@ -273,9 +279,11 @@ function form(r){
         if(isNew&&cur)throw new Error('A recipe with this file name already exists. Change the title slightly.');
         const c=cur||{id,source:'',tags:[],ingredients:[],steps:[],legacy_notes:'',season:[],category:'Main',cooked:[],photos:[]};
         if(JSON.stringify(c.category)!==JSON.stringify(v.category))delete c.category_auto;
-        if(!locked&&JSON.stringify(c.season||[])!==JSON.stringify(v.season)){delete c.season_auto;c.season=v.season}
+        const prev=JSON.stringify(c.season||[]),wantAY=v.season.includes('all-year'),hadAY=(c.season||[]).includes('all-year');
+        if(wantAY||!locked)c.season=v.season;else if(hadAY)c.season=[];
+        if(JSON.stringify(c.season||[])!==prev)delete c.season_auto;
         Object.assign(c,{title:v.title,source:v.source,category:v.category,tags:v.tags,ingredients:v.ingredients,steps:v.steps,legacy_notes:v.notes,review:false});
-        if(isNew){c.cooked=made?[{date:f.madeon.value,note:f.cooknote.value.trim(),photos:added}]:[];c.season=made?[]:v.season;c.legacy_notes=''}
+        if(isNew){c.cooked=made?[{date:f.madeon.value,note:f.cooknote.value.trim(),photos:added}]:[];c.season=v.season.includes('all-year')?['all-year']:made?[]:v.season;c.legacy_notes=''}
         return c;
       },`${isNew?'Add':'Edit'} recipe: ${v.title}`);
       local(id,next);location.hash='#/r/'+encodeURIComponent(id);
