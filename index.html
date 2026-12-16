@@ -246,7 +246,7 @@ function recipe(id){
   app.innerHTML=`<a class="back" href="#/">← All recipes</a>
   ${r.review?'<p class="warn">This one may not have imported cleanly. Check it against the original and fix the file in recipes/.</p>':noIng(r)?'<p class="warn">No ingredient list yet, so this recipe won’t turn up when you search by ingredient.</p>':''}
   <h1>${esc(r.title)}</h1>
-  <p class="meta">${host?`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`:'No source link'}${r.tags.length?' · '+esc(r.tags.join(', ')):''}${last(r)?' · Last made '+fmt(last(r)):''}${r.category?' · '+esc(r.category):''}${season(r).length?' · '+season(r).map(seasonLabel).join(' / ')+(!last(r)&&r.season_auto?' (estimated)':''):''}</p>
+  <p class="meta">${host?`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`:'No source link'}${r.tags.length?' · '+esc(r.tags.join(', ')):''}${last(r)?' · Last made '+fmt(last(r)):''}${r.category?' · '+esc(r.category):''}${season(r).length?' · '+season(r).map(seasonLabel).join(' / '):''}</p>
   ${ed?Editor.recipeTools(r):''}
   <div class="rec"><aside><h2>Ingredients</h2><ul class="ing">${ing||'<li class="mute">None listed</li>'}</ul></aside>
   <div><h2>Steps</h2>${r.steps.map(cleanStep).filter(Boolean).length?`<ol class="steps">${r.steps.map(cleanStep).filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'<p class="mute">No steps listed.</p>'}</div></div>
