@@ -24,18 +24,20 @@
   "steps": [
     "Step -1",
     "Make the rice!",
-    "Step 1\nHeat oil (start with 2 tbs and add as needed) in a large skillet over medium-high heat. Stir in onion, jalapeño and bay leaf. Cook, stirring occasionally, until onion is golden on the edges, about 8 minutes.",
-    "Step 2\nAdd ginger, garlic, and kale stems and cook until fragrant, about 2 minutes, stirring frequently. Stir in garam masala (1 ½ tsp), cumin (1 tsp) and turmeric (½ tsp); cook for an additional 30 seconds.",
-    "Step 3\nStir in chickpeas, coconut milk, pumpkin, ½ cup water and 1½ teaspoons salt. Bring to a simmer and continue to simmer for 10 minutes, stirring occasionally, to let the flavors meld. (Add more water if it starts to look too thick.) Stir in cilantro and lime juice to taste. Taste and add more salt if necessary.",
-    "Step 4\nServe over rice or couscous if you like, and top with more cilantro and lime wedges on the side."
+    "Heat oil (start with 2 tbs and add as needed) in a large skillet over medium-high heat. Stir in onion, jalapeño and bay leaf. Cook, stirring occasionally, until onion is golden on the edges, about 8 minutes.",
+    "Add ginger, garlic, and kale stems and cook until fragrant, about 2 minutes, stirring frequently. Stir in garam masala (1 ½ tsp), cumin (1 tsp) and turmeric (½ tsp); cook for an additional 30 seconds.",
+    "Stir in chickpeas, coconut milk, pumpkin, ½ cup water and 1½ teaspoons salt. Bring to a simmer and continue to simmer for 10 minutes, stirring occasionally, to let the flavors meld. (Add more water if it starts to look too thick.) Stir in cilantro and lime juice to taste. Taste and add more salt if necessary.",
+    "Serve over rice or couscous if you like, and top with more cilantro and lime wedges on the side."
   ],
   "legacy_notes": "Light coconut milk is OK, add kale leaves to this recipe at end, cook for ~40 mins for a thicker stew, doubled recipe, rough cut the ginger instead of mince",
   "cooked": [],
   "review": false,
   "season": [
-    "summer"
+    "spring",
+    "summer",
+    "autumn",
+    "winter"
   ],
-  "season_auto": true,
   "category": "Main",
   "category_auto": true
 }
