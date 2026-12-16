@@ -21,8 +21,14 @@
     "Step 3",
     "Cook until second side is lightly browned. Serve, or hold on an ovenproof plate in a 200-degree oven for up to 15 minutes."
   ],
-  "legacy_notes": "Good recipe!\nSkip butter inside mix\n~1tbs sugar\nOat milk worked. Start with 1 ½ cups and work to 2 cups\n2025-02-02: try again with some butter within the mix. The pancakes weren’t very flavorful without it. Maybe try half 1bs of butter? Or try this recipe https://cooking.nytimes.com/recipes/1018180-perfect-buttermilk-pancakes",
-  "cooked": [],
+  "legacy_notes": "Good recipe!\nSkip butter inside mix\n~1tbs sugar\nOat milk worked. Start with 1 ½ cups and work to 2 cups\n2025-02-02:",
+  "cooked": [
+    {
+      "date": "2025-02-02",
+      "note": "try again with some butter within the mix. The pancakes weren’t very flavorful without it. Maybe try half 1bs of butter? Or try this recipe https://cooking.nytimes.com/recipes/1018180-perfect-buttermilk-pancakes",
+      "photos": []
+    }
+  ],
   "review": false,
   "season": [
     "all-year"
