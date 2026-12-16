@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-20",
+  "sections": [
+    {
+      "name": "Dinner",
+      "items": [
+        {
+          "url": "https://cooking.nytimes.com/recipes/767821616-chicken-and-white-bean-stew"
+        }
+      ]
+    },
+    {
+      "name": "Lunch",
+      "items": [
+        {
+          "text": "Broccoli rabe (sauteed with garlic) and Italian sausage - need to defrost"
+        }
+      ]
+    },
+    {
+      "name": "Treat",
+      "items": [
+        {
+          "url": "https://cooking.nytimes.com/recipes/1024778-gingerbread-blondies"
+        }
+      ]
+    },
+    {
+      "name": "Other",
+      "items": [
+        {
+          "text": "Make brown rice"
+        },
+        {
+          "text": "suggestion: sauté the chicken with the onions first, more flavor"
+        },
+        {
+          "text": "Make the dry cannellini beans ahead of time"
+        }
+      ]
+    }
+  ]
+}
