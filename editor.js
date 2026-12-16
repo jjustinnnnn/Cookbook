@@ -229,7 +229,7 @@ function form(r){
   <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).join(', '))}" placeholder="dinner, weeknight"><span class="help">Separate with commas.</span></label>
   <label class="f">Ingredients<textarea name="ingredients" rows="10">${esc((r.ingredients||[]).join('\n'))}</textarea><span class="help">One per line. Start a line with ## for a group heading, like ## For the sauce. Search reads only these lines and the title.</span></label>
   <div id="prev"></div>
-  <label class="f">Steps<textarea name="steps" rows="10">${esc((r.steps||[]).map(cleanStep).filter(Boolean).join('\n'))}</textarea><span class="help">One step per line. Type amounts into the steps yourself if you want them there.</span></label>
+  <label class="f">Steps<textarea name="steps" rows="14">${esc((r.steps||[]).map(cleanStep).filter(Boolean).join('\n\n'))}</textarea><span class="help">Leave a blank line between steps. Type amounts into the steps yourself if you want them there.</span></label>
   ${isNew?`<fieldset class="f"><legend>Made on</legend><input type="date" name="madeon" value="${today()}"><label class="chk2"><input type="checkbox" name="notmade"> I haven’t made it yet</label><span class="help">The date and the notes below are saved together as the first entry in the cook log.</span></fieldset>
   <label class="f">Notes from this cook<textarea name="cooknote" rows="4" placeholder="What you changed, how it turned out"></textarea></label>
   <label class="f">Photos<input type="file" name="photos" accept="image/*" multiple></label>`
@@ -256,7 +256,7 @@ function form(r){
   if(isNew){$('#fill').onclick=()=>{
     const p=parsePaste($('#paste').value);
     if(!p.title&&!p.ingredients.length&&!p.steps.length){toast('Nothing to split yet. Paste the recipe text first.',true);return}
-    f.title.value=p.title;f.source.value=p.source;f.ingredients.value=p.ingredients.join('\n');f.steps.value=p.steps.join('\n');(f.cooknote||f.notes).value=p.notes.join('\n');
+    f.title.value=p.title;f.source.value=p.source;f.ingredients.value=p.ingredients.join('\n');f.steps.value=p.steps.join('\n\n');(f.cooknote||f.notes).value=p.notes.join('\n');
     check();f.title.scrollIntoView({behavior:'smooth'});
     toast(`Filled in ${p.ingredients.length} ingredients and ${p.steps.length} steps. Check them before saving.`);
   }}
