@@ -2,17 +2,22 @@ name: Build index
 on:
   push:
     branches: [main]
-    paths: ['recipes/**']
+    paths: ['recipes/**', 'menus/**']
 permissions:
   contents: write
+concurrency:
+  group: build-index
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - run: python3 build_index.py
       - run: |
           git config user.name "cookbook-bot"
           git config user.email "cookbook-bot@users.noreply.github.com"
           git add index.json
-          git diff --cached --quiet || (git commit -m "Rebuild index" && git push)
+          git diff --cached --quiet || (git commit -m "Rebuild index" && git pull --rebase origin main && git push)
