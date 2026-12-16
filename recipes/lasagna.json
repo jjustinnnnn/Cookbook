@@ -1,0 +1,46 @@
+{
+  "id": "lasagna",
+  "title": "Lasagna",
+  "source": "https://cooking.nytimes.com/recipes/1019042-classic-lasagna",
+  "tags": [],
+  "ingredients": [
+    "2 tablespoons olive oil",
+    "1 pound Italian sausage, sweet or hot (optional), casings removed",
+    "1 large yellow onion, finely chopped",
+    "2 garlic cloves, finely chopped",
+    "Kosher salt, freshly ground pepper",
+    "2 tablespoons tomato paste",
+    "1 (28-ounce) can whole, peeled tomatoes",
+    "1 (28-ounce) can crushed tomatoes",
+    "Kosher salt",
+    "1½ pounds fresh mozzarella, grated or shredded into small pieces",
+    "16 ounces (2 cups) whole milk ricotta",
+    "1 cup coarsely grated Parmesan, plus more for sprinkling on top (optional)",
+    "¼ cup heavy cream",
+    "Freshly ground pepper",
+    "1 pound dried lasagna noodles (not the no-boil variety)",
+    "Olive oil"
+  ],
+  "steps": [
+    "Make the sauce: Heat oil in a large, heavy bottomed pot over medium heat. Add sausage, if using, and cook, stirring occasionally, until it’s starting to brown but not yet crisp, about 5 minutes. -start boiling pot of water",
+    "Add onion and garlic and season with salt and pepper. Cook, stirring occasionally, until the onion is totally softened and translucent (without letting it brown), 8 to 10 minutes. Add tomato paste and continue to cook, stirring until the tomato paste has turned a deeper brick red color, tinting the oil and onions a fiery orange color, about 2 minutes. -heat oven to 375 degrees",
+    "Using your hands, crush the whole tomatoes into smaller, bite-size pieces and add them and the crushed tomatoes, stirring to scrape up any bits from the bottom of the pot. Fill one of the tomato cans halfway with water and add it to the pot. Season with salt and pepper. Bring to a simmer and cook, stirring occasionally, until the tomato sauce has thickened and flavors have come together, 20 to 30 minutes.",
+    "Make the lasagna: Heat oven to 375 degrees and set a large pot of salted water to boil.",
+    "Set aside 1 cup mozzarella. In a medium bowl, combine remaining mozzarella, ricotta, 1 cup Parmesan and cream; season with salt and pepper and set aside.",
+    "Cook lasagna noodles in the large pot of salted boiling water until just softened (before they are even al dente), about 4 minutes. Drain and separate any noodles that are trying to stick together, slicking them with a bit of olive oil to prevent them from sticking further.",
+    "Spoon a bit of sauce on the bottom of a 3-quart baking dish and top with a layer of noodles, avoiding any heavy overlap.",
+    "Top with about 1 ¼ cups of sauce, and dollop ¼ of the cheese mixture over. Top with another layer of noodles and repeat three more times, ending with the last of the noodles (depending on size of the noodle/shape of the baking dish, you may have a few extra noodles) and the last of the sauce. Top with reserved 1 cup mozzarella and more Parmesan, if you like.",
+    "Cover loosely with aluminum foil and place baking dish on a foil-lined rimmed baking sheet (to prevent any overflow from burning on the bottom of your oven).",
+    "Bake until pasta is completely tender and cooked through and sauce is bubbling up around the edges, 30 to 40 minutes. Remove foil and increase temperature to 450 degrees. Continue to bake until lasagna is golden brown on top with frilly, crispy edges and corners, another 15 to 20 minutes. Let cool slightly before eating."
+  ],
+  "legacy_notes": "cook lasagna equally and in tall pot (4 mins) - otherwise end up with hard pieces after baking, one container of parmesan will suffice, skim ricotta is OK, the small brown pan worked, used hot italian sausage from WF and it was great. To reheat, cover with foil and bake at 375°F for 25 to 45 minutes.",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "autumn",
+    "winter"
+  ],
+  "season_auto": true,
+  "category": "Main",
+  "category_auto": true
+}

@@ -1,0 +1,25 @@
+{
+  "id": "korean-banana-milk",
+  "title": "Korean Banana Milk",
+  "source": "",
+  "tags": [],
+  "ingredients": [
+    "⅓ cup oat milk",
+    "1 ripe banana (better if frozen)",
+    "1 spoonful of maple syrup (optional)",
+    "1 drop of vanilla extract",
+    "Coffee"
+  ],
+  "steps": [
+    "Mix all ingredients in a cup. Mash banana with spoon or muddler. Immersion blend right before serving to avoid banana settling to bottom of milk."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "winter"
+  ],
+  "season_auto": true,
+  "category": "Drink",
+  "category_auto": true
+}

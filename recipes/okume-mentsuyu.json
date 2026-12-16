@@ -1,0 +1,26 @@
+{
+  "id": "okume-mentsuyu",
+  "title": "Okume Mentsuyu",
+  "source": "",
+  "tags": [],
+  "ingredients": [
+    "4 bags Dashi Packs (Any)",
+    "900 grams Water",
+    "200 grams Soy Sauce",
+    "200 grams Mirin"
+  ],
+  "steps": [
+    "In a pot, combine all the dashi ingredients and bring to a boil. Once it comes to a boil, simmer on low heat for 7 minutes, then squeeze and remove the dashi packs.",
+    "Let it cool and serve in a cup.",
+    "Dip your soba in the sauce and enjoy."
+  ],
+  "legacy_notes": "Serves 6",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "summer"
+  ],
+  "season_auto": true,
+  "category": "Sauce & basics",
+  "category_auto": true
+}

@@ -1,0 +1,322 @@
+/* Editing tools: add recipes, edit them, log cooks, add photos.
+   Active only after a GitHub token is saved in this browser (Editing setup).
+   Every save is a commit to this repo through the GitHub API; the Action then rebuilds index.json. */
+window.Editor=(()=>{
+const KEY='cookbook-gh',PEND='cookbook-pending',TTL=15*60*1000;
+const store={
+  get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const cfg=()=>{const c=store.get(KEY);return c&&c.token&&c.repo?c:null};
+const enabled=()=>!!cfg();
+const CATS=['Main','Soup & stew','Side & salad','Sauce & basics','Breakfast','Dessert & baking','Drink'];
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'recipe';
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+const b64=s=>{let x='';new TextEncoder().encode(s).forEach(c=>x+=String.fromCharCode(c));return btoa(x)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+
+function toast(msg,err){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.textContent=msg;t.className=err?'err show':'show';
+  clearTimeout(t._h);t._h=setTimeout(()=>t.className='',err?9000:5000);
+}
+
+// ---- GitHub API -------------------------------------------------------
+async function api(path,opts={}){
+  const c=cfg();
+  const method=opts.method||'GET';
+  const res=await fetch(`https://api.github.com/repos/${c.repo}/contents/${path}`,{
+    method,body:opts.body,
+    headers:{Authorization:`Bearer ${c.token}`,Accept:'application/vnd.github+json',...(opts.body?{'Content-Type':'application/json'}:{})}
+  });
+  if(res.status===404&&method==='GET')return null;
+  if(!res.ok){
+    const j=await res.json().catch(()=>({}));
+    const e=new Error(res.status===401?'GitHub rejected the token. Replace it in Editing setup.'
+      :res.status===403?'The token can’t write to this repo. It needs Contents: read and write.'
+      :res.status===404?'Repo not found. Check the repo name and that the token covers it.'
+      :j.message||('GitHub error '+res.status));
+    e.status=res.status;throw e;
+  }
+  return res.json();
+}
+// Read the file from GitHub, change it, write it back. Re-reads once if someone else changed it first.
+async function saveRecipe(id,mutate,msg){
+  const path=`recipes/${id}.json`;
+  for(let i=0;i<2;i++){
+    const f=await api(path);
+    const cur=f?JSON.parse(unb64(f.content)):null;
+    const next=mutate(cur);
+    try{
+      await api(path,{method:'PUT',body:JSON.stringify({message:msg,content:b64(JSON.stringify(next,null,2)),...(f?{sha:f.sha}:{})})});
+      return next;
+    }catch(e){if(e.status!==409&&e.status!==422)throw e}
+  }
+  throw new Error('This recipe changed somewhere else while saving. Try again.');
+}
+async function deleteRecipe(id,msg){
+  const path=`recipes/${id}.json`,f=await api(path);
+  if(f)await api(path,{method:'DELETE',body:JSON.stringify({message:msg,sha:f.sha})});
+}
+
+// ---- Keep the page current until GitHub finishes republishing ---------
+function pend(id,obj){const p=store.get(PEND)||{};p[id]={t:Date.now(),r:obj};store.set(PEND,p)}
+function overlay(list){
+  const p=store.get(PEND)||{},keep={};
+  for(const id in p){
+    if(Date.now()-p[id].t>TTL)continue;
+    keep[id]=p[id];
+    const i=list.findIndex(x=>x.id===id);
+    if(p[id].r===null){if(i>=0)list.splice(i,1)}else if(i>=0)list[i]=p[id].r;else list.push(p[id].r);
+  }
+  store.set(PEND,keep);
+}
+function local(id,obj){
+  pend(id,obj);
+  const i=R.findIndex(x=>x.id===id);
+  if(obj===null){if(i>=0)R.splice(i,1);return}
+  const o=JSON.parse(JSON.stringify(obj));
+  o._t=clean(o.title);o._i=o.ingredients.map(l=>l.startsWith('## ')?[]:clean(l));
+  if(i>=0)R[i]=o;else R.push(o);
+}
+
+// ---- Photos -----------------------------------------------------------
+async function bitmap(file){
+  try{return await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){try{return await createImageBitmap(file)}
+  catch(e2){throw new Error(`This browser can’t read ${file.name}. HEIC photos open in Safari; in other browsers, export it as a JPEG first.`)}}
+}
+function shrink(bmp,max,q){
+  const s=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return new Promise(res=>c.toBlob(b=>{const f=new FileReader();f.onload=()=>res(f.result);f.readAsDataURL(b)},'image/jpeg',q));
+}
+async function uploadPhotos(id,files){
+  const out=[];
+  for(const [i,f] of [...files].entries()){
+    const bmp=await bitmap(f),full=await shrink(bmp,1600,.85),th=await shrink(bmp,400,.8);
+    const stamp=new Date().toISOString().replace(/\D/g,'').slice(0,14);
+    const p=`photos/${id}/${stamp}-${i+1}${Math.random().toString(36).slice(2,5)}.jpg`,tp=p.replace('.jpg','-t.jpg');
+    await api(p,{method:'PUT',body:JSON.stringify({message:`Add photo: ${id}`,content:full.split(',')[1]})});
+    await api(tp,{method:'PUT',body:JSON.stringify({message:`Add thumbnail: ${id}`,content:th.split(',')[1]})});
+    PH[p]=full;PH[tp]=th;out.push(p);
+  }
+  return out;
+}
+
+// ---- Wrap a save with status, errors and local refresh ----------------
+async function run(btn,label,fn,done){
+  const old=btn.textContent;btn.disabled=true;btn.textContent=label;
+  try{await fn();toast(done||'Saved. The site republishes in about a minute.')}
+  catch(e){toast(e.message,true);btn.disabled=false;btn.textContent=old;return false}
+  return true;
+}
+
+// ---- Pieces the main page calls ---------------------------------------
+function homeBar(){return enabled()?'<p><a class="btn" href="#/add">Add recipe</a></p>':''}
+function footer(){return `<p class="foot"><a href="#/settings">${enabled()?'Editing setup':'Set up editing'}</a></p>`}
+function recipeTools(r){
+  if(!enabled())return'';
+  return `<div class="tools"><button class="btn" id="madeBtn">Made it</button><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit recipe</a><button class="btn ghost" id="photoBtn">Add photos</button><input type="file" id="photoIn" accept="image/*" multiple hidden></div><div id="cookForm"></div>`;
+}
+function entryTools(r,i){
+  return enabled()?`<p class="et"><button class="lnk" data-ee="${i}">Edit</button> <button class="lnk" data-de="${i}">Delete</button></p>`:'';
+}
+function afterRecipe(r){
+  if(!enabled())return;
+  $('#madeBtn').onclick=()=>cookForm(r,-1);
+  $('#photoBtn').onclick=()=>$('#photoIn').click();
+  $('#photoIn').onchange=async e=>{
+    const files=e.target.files;if(!files.length)return;
+    const b=$('#photoBtn');
+    await run(b,'Uploading…',async()=>{
+      const paths=await uploadPhotos(r.id,files);
+      const next=await saveRecipe(r.id,cur=>{const c=cur||r;c.photos=[...(c.photos||[]),...paths];return c},`Add photos: ${r.title}`);
+      local(r.id,next);route();
+    });
+  };
+  document.querySelectorAll('[data-ee]').forEach(b=>b.onclick=()=>cookForm(r,+b.dataset.ee));
+  document.querySelectorAll('[data-de]').forEach(b=>b.onclick=async()=>{
+    const i=+b.dataset.de,e=r.cooked[i];
+    if(!confirm(`Delete the ${fmt(e.date)} entry?`))return;
+    await run(b,'Deleting…',async()=>{
+      const next=await saveRecipe(r.id,cur=>{const c=cur||r,k=c.cooked.findIndex(x=>x.date===e.date&&(x.note||'')===(e.note||''));
+        if(k<0)throw new Error('That entry has already changed. Reload and try again.');c.cooked.splice(k,1);return c},`Delete cook: ${r.title}`);
+      local(r.id,next);route();
+    },'Entry deleted.');
+  });
+}
+
+// ---- "Made it" form: a date and a note kept together, plus photos ------
+function cookForm(r,idx){
+  const e=idx<0?{date:today(),note:'',photos:[]}:r.cooked[idx],box=$('#cookForm')||document.querySelector('[data-ee="'+idx+'"]').closest('.entry');
+  const kept=(e.photos||[]).map(p=>`<label class="chk"><input type="checkbox" checked data-keep="${esc(p)}"> <img src="${esc(thumb(p))}" alt="" width="48" height="48"></label>`).join('');
+  box.innerHTML=`<form class="cf" novalidate><h2>${idx<0?'Made it':'Edit entry'}</h2>
+   <label class="f">Date<input type="date" name="date" value="${esc(e.date)}" required></label>
+   <label class="f">Notes<textarea name="note" rows="3" placeholder="What you changed, how it turned out">${esc(e.note||'')}</textarea></label>
+   ${kept?`<p class="help">Uncheck a photo to remove it from this entry.</p><div>${kept}</div>`:''}
+   <label class="f">Add photos<input type="file" name="photos" accept="image/*" multiple></label>
+   <p class="act"><button class="btn" type="submit">Save</button> <button class="btn ghost" type="button" id="cfCancel">Cancel</button></p></form>`;
+  box.querySelector('input[name=date]').focus();
+  $('#cfCancel').onclick=()=>route();
+  box.querySelector('form').onsubmit=async ev=>{
+    ev.preventDefault();const f=ev.target,date=f.date.value,note=f.note.value.trim();
+    if(!date){toast('Pick a date for this cook.',true);return}
+    await run(f.querySelector('.btn'),'Saving…',async()=>{
+      const added=await uploadPhotos(r.id,f.photos.files);
+      const keep=[...f.querySelectorAll('[data-keep]')].filter(x=>x.checked).map(x=>x.dataset.keep);
+      const next=await saveRecipe(r.id,cur=>{
+        const c=cur||r;c.cooked=c.cooked||[];
+        if(idx<0)c.cooked.push({date,note,photos:added});
+        else{const k=c.cooked.findIndex(x=>x.date===e.date&&(x.note||'')===(e.note||''));
+          if(k<0)throw new Error('That entry has already changed. Reload and try again.');
+          c.cooked[k]={date,note,photos:[...keep,...added]}}
+        return c;
+      },`Log cook: ${r.title}`);
+      local(r.id,next);route();
+    });
+  };
+}
+
+// ---- Add / edit a recipe ----------------------------------------------
+const QTY=/^[\d¼½¾⅓⅔⅛⅜⅝⅞]/;
+function parsePaste(txt){
+  const out={title:'',source:'',ingredients:[],steps:[],notes:[]};
+  let mode='pre';
+  for(const raw of txt.replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean)){
+    const t=raw.replace(/^[-•*]\s+/,'');
+    if(/^https?:\/\/\S+$/.test(t)&&!out.source){out.source=t;continue}
+    if(/^ingredients?:?$/i.test(t)){mode='ing';continue}
+    if(/^(preparation|directions?|instructions?|method|steps?):?$/i.test(t)||/^step\s*\d+\.?$/i.test(t)){mode='step';continue}
+    const n=t.match(/^(notes?|tips?):\s*(.*)$/i);
+    if(n){if(n[2])out.notes.push(n[2]);else mode='note';continue}
+    if(mode==='pre'){
+      if(!out.title&&t.length<120&&!QTY.test(t)){out.title=t;continue}
+      if(QTY.test(t)&&t.length<140){mode='ing';out.ingredients.push(t);continue}
+      out.notes.push(t);continue;
+    }
+    if(mode==='ing'){
+      if(t.length>90&&/[.!]$/.test(t)){mode='step';out.steps.push(t);continue}
+      out.ingredients.push(/:$/.test(t)||/^for the /i.test(t)?'## '+t.replace(/:$/,''):t);continue;
+    }
+    if(mode==='step'){out.steps.push(t.replace(/^(step\s*\d+[.):]?\s*|\d+[.):]\s+)/i,''));continue}
+    out.notes.push(t);
+  }
+  return out;
+}
+function form(r){
+  const isNew=!r;
+  r=r||{title:'',source:'',category:'Main',season:[],tags:[],ingredients:[],steps:[],legacy_notes:'',cooked:[],photos:[]};
+  const seas=[].concat(r.season||[]),locked=(r.cooked||[]).length>0;
+  document.title=(isNew?'Add recipe':'Edit '+r.title)+' · Recipes';
+  app.innerHTML=`<a class="back" href="${isNew?'#/':'#/r/'+encodeURIComponent(r.id)}">← ${isNew?'All recipes':'Back to recipe'}</a>
+  <h1>${isNew?'Add a recipe':'Edit recipe'}</h1>
+  ${isNew?`<details open class="paste"><summary>Paste a whole recipe</summary><textarea id="paste" rows="8" placeholder="Title, link, Ingredients, then the steps"></textarea><p class="act"><button class="btn ghost" type="button" id="fill">Fill the form</button></p><p class="help">Splits the text into title, link, ingredients, steps and notes. Check the result below, then add amounts to the steps if you want them.</p></details>`:''}
+  <form id="rf" novalidate>
+  <label class="f">Title<input type="text" name="title" value="${esc(r.title)}" required></label>
+  <p id="dup" class="warn" hidden></p>
+  <label class="f">Source link<input type="url" name="source" value="${esc(r.source||'')}" placeholder="https://"></label>
+  <label class="f">Category<select name="category">${CATS.map(c=>`<option${c===r.category?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
+  <fieldset class="f"><legend>Season</legend><div class="checks">${SEAS.map(s=>`<label><input type="checkbox" name="season" value="${s}"${seas.includes(s)?' checked':''}${locked?' disabled':''}> ${cap(s)}</label>`).join('')}</div>
+   <p class="help">${locked?'Set by the last cooked date.':'Used until you log a cook; then the cooked date takes over.'}</p></fieldset>
+  <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).join(', '))}" placeholder="dinner, weeknight"><span class="help">Separate with commas.</span></label>
+  <label class="f">Ingredients<textarea name="ingredients" rows="10">${esc((r.ingredients||[]).join('\n'))}</textarea><span class="help">One per line. Start a line with ## for a group heading, like ## For the sauce. Search reads only these lines and the title.</span></label>
+  <div id="prev"></div>
+  <label class="f">Steps<textarea name="steps" rows="10">${esc((r.steps||[]).join('\n'))}</textarea><span class="help">One step per line. Type amounts into the steps yourself if you want them there.</span></label>
+  <label class="f">Notes<textarea name="notes" rows="4">${esc(r.legacy_notes||'')}</textarea></label>
+  <p class="act"><button class="btn" type="submit">${isNew?'Add recipe':'Save changes'}</button> <a class="btn ghost" href="${isNew?'#/':'#/r/'+encodeURIComponent(r.id)}">Cancel</a></p>
+  ${isNew?'':'<p class="act"><button class="lnk danger" type="button" id="del">Delete this recipe</button></p>'}
+  </form>`;
+  const f=$('#rf');
+  const val=()=>({title:f.title.value.trim(),source:f.source.value.trim(),category:f.category.value,
+    season:[...f.querySelectorAll('[name=season]:checked')].map(x=>x.value),tags:f.tags.value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),
+    ingredients:lines(f.ingredients.value),steps:lines(f.steps.value),notes:f.notes.value.trim()});
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,''),base=u=>u.split('?')[0].replace(/\/$/,'');
+  function check(){
+    const v=val(),d=R.filter(x=>x.id!==r.id&&((v.title&&norm(x.title)===norm(v.title))||(v.source&&x.source&&base(x.source)===base(v.source))));
+    const el=$('#dup');el.hidden=!d.length;
+    el.innerHTML=d.length?`Already in the cookbook: ${d.map(x=>`<a href="#/r/${encodeURIComponent(x.id)}">${esc(x.title)}</a>`).join(', ')}.`:'';
+    const ing=v.ingredients.filter(l=>!l.startsWith('## '));
+    $('#prev').innerHTML=ing.length?`<details class="prevbox"><summary>How search will read these ingredients</summary><ul>${ing.slice(0,40).map(l=>`<li>${esc(l)} <small>→ ${esc(clean(l).join(' ')||'nothing searchable')}</small></li>`).join('')}</ul></details>`:'<p class="help">No ingredients yet, so ingredient searches won’t find this recipe.</p>';
+  }
+  f.addEventListener('input',check);check();
+  if(isNew){$('#fill').onclick=()=>{
+    const p=parsePaste($('#paste').value);
+    if(!p.title&&!p.ingredients.length&&!p.steps.length){toast('Nothing to split yet. Paste the recipe text first.',true);return}
+    f.title.value=p.title;f.source.value=p.source;f.ingredients.value=p.ingredients.join('\n');f.steps.value=p.steps.join('\n');f.notes.value=p.notes.join('\n');
+    check();f.title.scrollIntoView({behavior:'smooth'});
+    toast(`Filled in ${p.ingredients.length} ingredients and ${p.steps.length} steps. Check them before saving.`);
+  }}
+  f.onsubmit=async ev=>{
+    ev.preventDefault();const v=val();
+    if(!v.title){toast('Add a title first.',true);f.title.focus();return}
+    let id=r.id;
+    if(isNew){id=slug(v.title);for(let n=2;R.some(x=>x.id===id)||REF.some(x=>x.id===id);n++)id=slug(v.title)+'-'+n}
+    await run(f.querySelector('button[type=submit]'),'Saving…',async()=>{
+      const next=await saveRecipe(id,cur=>{
+        if(isNew&&cur)throw new Error('A recipe with this file name already exists. Change the title slightly.');
+        const c=cur||{id,source:'',tags:[],ingredients:[],steps:[],legacy_notes:'',season:[],category:'Main',cooked:[],photos:[]};
+        if(JSON.stringify(c.category)!==JSON.stringify(v.category))delete c.category_auto;
+        if(!locked&&JSON.stringify(c.season||[])!==JSON.stringify(v.season)){delete c.season_auto;c.season=v.season}
+        Object.assign(c,{title:v.title,source:v.source,category:v.category,tags:v.tags,ingredients:v.ingredients,steps:v.steps,legacy_notes:v.notes,review:false});
+        return c;
+      },`${isNew?'Add':'Edit'} recipe: ${v.title}`);
+      local(id,next);location.hash='#/r/'+encodeURIComponent(id);
+    });
+  };
+  if(!isNew)$('#del').onclick=async()=>{
+    if(!confirm(`Delete “${r.title}”? Its photos stay in the repo.`))return;
+    await run($('#del'),'Deleting…',async()=>{await deleteRecipe(r.id,`Delete recipe: ${r.title}`);local(r.id,null);location.hash='#/'},'Recipe deleted.');
+  };
+  scrollTo(0,0);
+}
+
+// ---- Editing setup ----------------------------------------------------
+function settings(){
+  const c=cfg()||{},guess=location.hostname.endsWith('.github.io')?`${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]||''}`:'';
+  document.title='Editing setup · Recipes';
+  app.innerHTML=`<a class="back" href="#/">← All recipes</a><h1>Editing setup</h1>
+  <p class="meta">Editing needs a GitHub token saved in this browser. Do this once on your Mac. Phones and other browsers stay read-only.</p>
+  <ol class="steps"><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s new fine-grained token page</a>.</li>
+  <li>Under Repository access, choose Only select repositories and pick this cookbook repo.</li>
+  <li>Under Permissions, set Contents to Read and write. Leave everything else off.</li>
+  <li>Set an expiration (one year is the longest), create the token, and paste it below.</li></ol>
+  <form id="sf" novalidate>
+  <label class="f">Repository<input type="text" name="repo" value="${esc(c.repo||guess)}" placeholder="your-username/repo-name" required></label>
+  <label class="f">Token<input type="password" name="token" value="${esc(c.token||'')}" autocomplete="off" required></label>
+  <p class="act"><button class="btn" type="submit">Save and test</button> ${c.token?'<button class="btn ghost" type="button" id="rm">Remove token from this browser</button>':''}</p></form>`;
+  $('#sf').onsubmit=async ev=>{
+    ev.preventDefault();const f=ev.target,repo=f.repo.value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,''),token=f.token.value.trim();
+    if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){toast('Enter the repository as owner/name and paste the token.',true);return}
+    const old=store.get(KEY);store.set(KEY,{repo,token});
+    const ok=await run(f.querySelector('.btn'),'Testing…',async()=>{
+      const res=await fetch(`https://api.github.com/repos/${repo}`,{headers:{Authorization:`Bearer ${token}`,Accept:'application/vnd.github+json'}});
+      if(res.status===401)throw new Error('GitHub rejected the token.');
+      if(res.status===404)throw new Error('Repo not found, or the token doesn’t cover it.');
+      if(!res.ok)throw new Error('GitHub error '+res.status);
+      const j=await res.json();
+      if(j.permissions&&j.permissions.push===false)throw new Error('The token can read this repo but not write to it. Set Contents to Read and write.');
+    },'Editing is on. Add recipe and Made it now appear.');
+    if(!ok){old?store.set(KEY,old):store.del(KEY)}else location.hash='#/';
+  };
+  if($('#rm'))$('#rm').onclick=()=>{store.del(KEY);toast('Token removed from this browser.');route()};
+  scrollTo(0,0);
+}
+
+function handle(h){
+  if(h==='#/settings'){settings();return true}
+  const edit=h.match(/^#\/edit\/(.+)/);
+  if(h==='#/add'||edit){
+    if(!enabled()){settings();return true}
+    if(h==='#/add'){form(null);return true}
+    const r=R.find(x=>x.id===decodeURIComponent(edit[1]));
+    r?form(r):(location.hash='#/');return true;
+  }
+  return false;
+}
+return{enabled,handle,overlay,homeBar,footer,recipeTools,entryTools,afterRecipe,parsePaste};
+})();

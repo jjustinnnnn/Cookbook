@@ -1,0 +1,36 @@
+{
+  "id": "chickpea-salad",
+  "title": "Chickpea Salad",
+  "source": "https://www.loveandlemons.com/chickpea-salad/",
+  "tags": [],
+  "ingredients": [
+    "2 tablespoons extra-virgin olive oil",
+    "2 tablespoons fresh lemon juice",
+    "1 garlic clove, grated",
+    "1 teaspoon Dijon mustard",
+    "1 teaspoon sea salt",
+    "Freshly ground black pepper",
+    "3 cups cooked chickpeas, drained and rinsed",
+    "2 cups mixed yellow and red grape tomatoes, halved",
+    "1/2 English cucumber, diced",
+    "1/2 cup Pickled Red Onions",
+    "1/2 cup kalamata olives, pitted and halved",
+    "1/2 cup chopped fresh parsley",
+    "1/4 cup chopped fresh dill",
+    "1/4 cup chopped fresh mint, plus whole mint leaves for garnish"
+  ],
+  "steps": [
+    "In a large bowl, whisk together the olive oil, lemon juice, garlic, mustard, salt, and several grinds of pepper.",
+    "Add the chickpeas, tomatoes, cucumber, pickled onions, and olives and toss to coat. Add the parsley, dill, and mint and toss again.",
+    "Season to taste, garnish with fresh mint leaves, and serve."
+  ],
+  "legacy_notes": "Cut dressing in half, soak dry beans night before, try with avocado next time",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "autumn"
+  ],
+  "season_auto": true,
+  "category": "Side & salad",
+  "category_auto": true
+}

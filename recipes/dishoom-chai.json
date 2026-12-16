@@ -1,0 +1,28 @@
+{
+  "id": "dishoom-chai",
+  "title": "Dishoom Chai",
+  "source": "",
+  "tags": [],
+  "ingredients": [
+    "3 heaped tsp of masala chai",
+    "Fresh root ginger to taste",
+    "250ml oat milk (1.06 cups)",
+    "3 heaped tsp granulated white sugar",
+    "For each additional cup of chai, add an extra 1 tsp of masala chai, 200ml of water (0.84 cups), 100ml plant based milk (0.42 cups). At step 4, simmer for longer until reduced by half (this doesn’t apply if you’re using a plant-based milk)"
+  ],
+  "steps": [
+    "Shake or stir to ensure tea and spices are nicely mixed",
+    "Add 500ml (2.11 cups) water and the masala chai to a large saucepan. For particularly good, spicy chai, add in a few slices of ginger if you wish.",
+    "Bring to a boil then let it simmer vigorously for 10 mins",
+    "Add the sugar (2 tsp) and simmer for 5 more minutes, stirring occasionally. Turn the heat down, pour in the milk (250ml) and stir until warmed through. Strain, discard the solids and server. For an extra-nice texture, pulse with a hand blender after straining"
+  ],
+  "legacy_notes": "Use 2 tsp of sugar\nMakes two cups",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "summer"
+  ],
+  "season_auto": true,
+  "category": "Drink",
+  "category_auto": true
+}

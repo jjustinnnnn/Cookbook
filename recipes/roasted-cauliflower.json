@@ -1,0 +1,28 @@
+{
+  "id": "roasted-cauliflower",
+  "title": "Roasted Cauliflower",
+  "source": "",
+  "tags": [
+    "side"
+  ],
+  "ingredients": [
+    "cauliflower",
+    "oil"
+  ],
+  "steps": [
+    "Preheat the oven to 425˚F and line a rimmed baking sheet with parchment paper for easier cleanup.",
+    "Slice the cauliflower into traditional florets.",
+    "Add the cauliflower to the center of your baking sheet, drizzle with oil, and toss to coat. Season the cauliflower and toss again then spread into a single layer.",
+    "Bake for 15-20 minutes, or until desired tenderness and golden at the edges. The baking time may vary depending on the size of your pieces."
+  ],
+  "legacy_notes": "This roasted cauliflower recipe is so easy to make and uses ingredients you most likely already have on hand",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "autumn",
+    "winter"
+  ],
+  "season_auto": true,
+  "category": "Side & salad",
+  "category_auto": true
+}

@@ -1,0 +1,22 @@
+{
+  "id": "roasted-potatoes",
+  "title": "Roasted potatoes",
+  "source": "",
+  "tags": [
+    "side"
+  ],
+  "ingredients": [
+    "potatoes"
+  ],
+  "steps": [],
+  "legacy_notes": "Cook at 450 for 45-50 minutes. The olive oil burned at this temperature - use a neutral oil with a high smoke point next time",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "autumn",
+    "winter"
+  ],
+  "season_auto": true,
+  "category": "Side & salad",
+  "category_auto": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "taco-salad",
+  "title": "Taco Salad",
+  "source": "https://cooking.nytimes.com/recipes/1024304-taco-salad?smid=url-share",
+  "tags": [],
+  "ingredients": [
+    "2 tablespoons neutral oil (such as safflower or canola)",
+    "1 pound ground beef",
+    "1 medium yellow onion, finely chopped",
+    "2 teaspoons ground cumin",
+    "2 teaspoons dried oregano",
+    "1 ½ teaspoons chili powder",
+    "3 garlic cloves, finely chopped",
+    "1(15.5-ounce) can pinto beans, drained, ½ cup bean liquid reserved",
+    "Corn chips (preferably Fritos), as desired",
+    "2 cups / 4 ounces coarsely grated Colby or Cheddar cheese, plus more for serving",
+    "1 small head iceberg lettuce, shredded",
+    "1 large beefsteak tomato, chopped",
+    "1 avocado, chopped",
+    "2 limes, cut into wedges"
+  ],
+  "steps": [
+    "In a large cast-iron or stainless skillet over medium-high, heat the oil until it shimmers. Add the beef and press it into one even layer. Sprinkle evenly with salt and onion, and cook, undisturbed, until the beef is deeply browned on the bottom and still slightly pink on top, and the onions have wilted, 5 to 7 minutes. If there is an excess of fat in the pan at this point, tip the skillet and use a spoon to discard it.",
+    "Sprinkle over the cumin, oregano, chili powder and garlic. Using a wooden spoon, break the meat into small crumbles and stir. Cook, stirring frequently, until the spices are aromatic and the meat has cooked through, about 2 minutes.",
+    "Add the beans and reserved bean liquid, and use the spoon to scrape up any browned bits. Simmer until mostly reduced, about 2 minutes. Remove from heat, taste and add more salt if needed.",
+    "Arrange some corn chips evenly across the bottom of four serving plates. Evenly divide the meat mixture, cheese, lettuce, tomato and avocado on top of the chips. Squeeze lime juice over the top and lightly sprinkle with salt. Top each salad with a handful of crushed corn chips, a big dollop of sour cream, and extra cheese. Serve right away with hot sauce alongside."
+  ],
+  "legacy_notes": "Use romaine lettuce and black beans. We used 2 cans of black beans. 3/4 cups of black bean liquid works. Increased cumin to 3 ½ tsp, and oregano to 3 tsp, decreased chili powder to ½ tsp",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "autumn"
+  ],
+  "season_auto": true,
+  "category": "Side & salad",
+  "category_auto": true
+}

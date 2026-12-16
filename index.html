@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Recipes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5F1;--ink:#1B2A2F;--mute:#5F7176;--line:#D3DBD5;--blue:#2547D0;--lemon:#F4DC5B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Instrument Sans',system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,32px) 80px}
+h1,h2,h3,.t{font-family:'Young Serif',Georgia,serif;font-weight:400}
+a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.mute{color:var(--mute)}
+#q{width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;color:var(--ink);font:400 clamp(28px,6vw,54px)/1.1 'Young Serif',Georgia,serif;padding:6px 0 14px;border-radius:0;outline:none;-webkit-appearance:none}
+#q:focus{border-color:var(--blue)} #q::placeholder{color:#93A5A8}
+#seasons{margin:16px 0 0}
+.bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0 4px}
+.chip{border:1px solid var(--ink);background:none;color:inherit;border-radius:99px;padding:3px 13px;font:inherit;font-size:14px;cursor:pointer;margin:0 6px 6px 0}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select{font:inherit;font-size:14px;background:none;border:1px solid var(--line);border-radius:6px;padding:3px 6px;color:inherit}
+.row{display:block;padding:15px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.row:hover .t{color:var(--blue)}
+.row .t{font-size:22px;line-height:1.25}
+.row .m{color:var(--mute);font-size:14px;margin-left:10px;white-space:nowrap}
+.hits{margin-top:4px;color:var(--mute);font-size:15px}
+mark{background:var(--lemon);color:inherit;padding:0 2px;border-radius:2px}
+.back{display:inline-block;margin-bottom:24px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 8px}
+.meta{color:var(--mute);margin:0 0 28px}
+.rec{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:44px}
+@media(max-width:760px){.rec{grid-template-columns:1fr;gap:24px}}
+aside{align-self:start;position:sticky;top:20px}
+@media(max-width:760px){aside{position:static}}
+h2{font-size:24px;margin:0 0 10px}
+ul.ing{list-style:none;margin:0;padding:0}
+.ing li{padding:6px 0;border-bottom:1px dotted var(--line)}
+.ing li.g{font-weight:600;border:0;padding-top:16px}
+ol.steps{padding-left:1.3em;max-width:64ch;margin:0}
+.steps li{margin-bottom:14px;padding-left:4px}
+section{margin-top:40px}
+.refs a{display:inline-block;margin:0 22px 8px 0;font-weight:500}
+.rh{margin-top:28px}
+.reflist{padding-left:1.1em;max-width:70ch}.reflist li{margin-bottom:8px}
+.entry{border-left:3px solid var(--blue);padding:2px 0 2px 14px;margin:14px 0;max-width:64ch}
+.entry b{display:block} .entry p{margin:2px 0 0}
+.warn{background:var(--lemon);padding:10px 14px;border-radius:4px;margin-bottom:24px}
+.btn{display:inline-block;font:inherit;font-size:15px;background:var(--ink);color:var(--bg);border:1px solid var(--ink);border-radius:6px;padding:8px 16px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:none;color:var(--ink)} .btn:disabled{opacity:.5;cursor:default}
+.lnk{font:inherit;font-size:14px;background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;cursor:pointer} .lnk.danger{color:#9B1C1C}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 28px}
+.et{margin:6px 0 0} .entry .ph{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.entry .ph img,.gal img{height:64px;width:64px;object-fit:cover;border-radius:6px;display:block}
+.gal{display:flex;gap:8px;flex-wrap:wrap}.gal img{height:120px;width:120px}
+.row .th{float:right;width:56px;height:56px;object-fit:cover;border-radius:6px;margin:0 0 0 12px}
+form .f,fieldset.f{display:block;margin:18px 0 0;font-weight:600;border:0;padding:0}
+form .f legend{padding:0;font-weight:600}
+.f input[type=text],.f input[type=url],.f input[type=date],.f input[type=password],.f select,.f textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.f textarea{line-height:1.5}
+.f input[type=file]{display:block;margin-top:6px;font:inherit;font-weight:400}
+.help{display:block;color:var(--mute);font-size:14px;font-weight:400;margin:4px 0 0}
+.checks label{display:inline-block;margin:6px 18px 0 0;font-weight:400}
+.chk{display:inline-block;margin:0 8px 8px 0}.chk img{vertical-align:middle;border-radius:4px;object-fit:cover}
+.act{margin:22px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.paste{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 8px;background:#fff}.paste summary{font-weight:600;cursor:pointer}
+.paste textarea{width:100%;margin-top:10px;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px}
+.prevbox{margin-top:10px;color:var(--mute);font-size:14px}.prevbox li{margin:3px 0}.prevbox small{color:var(--ink)}
+.foot{margin-top:56px;font-size:14px}
+.cf{border:1px solid var(--line);border-radius:8px;padding:4px 18px 18px;background:#fff;max-width:560px;margin-bottom:28px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;max-width:min(92vw,520px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:#8F1D1D}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style></head>
+<body><main id="app"><p class="mute">Loading…</p></main>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STOP=new Set('cup cups tablespoon tablespoons tbsp tsp teaspoon teaspoons pound pounds lb lbs ounce ounces oz clove cloves can cans large small medium fresh fine kosher ground of a the or and plus more to taste about freshly pinch dash package bunch stick sticks'.split(' '));
+const stem=w=>w.replace(/ies$/,'y').replace(/oes$/,'o').replace(/(ch|sh|x)es$/,'$1').replace(/([^s])s$/,'$1');
+// Searchable words come from the title and ingredient lines only; quantities and units are dropped.
+const clean=l=>l.toLowerCase().replace(/[^a-z\s-]/g,' ').split(/[\s-]+/).filter(w=>w.length>1&&!STOP.has(w)).map(stem);
+const noIng=r=>!r.ingredients.some(l=>!l.startsWith('## '));
+const last=r=>r.cooked.reduce((a,c)=>c.date>a?c.date:a,'');
+const fmt=d=>new Date(d+'T00:00').toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+// Astronomical seasons: spring Mar 20, summer Jun 21, autumn Sep 22, winter Dec 21.
+const SEAS=['spring','summer','autumn','winter'], cap=s=>s[0].toUpperCase()+s.slice(1);
+const seasonOf=d=>{const[,m,x]=d.split('-').map(Number),md=m*100+x;return md>=1221||md<320?'winter':md>=922?'autumn':md>=621?'summer':'spring'};
+// A logged date decides the season; the manual flag is used only until a recipe has one.
+const season=r=>last(r)?[seasonOf(last(r))]:[].concat(r.season||[]).filter(Boolean);
+const PH={}; // photos uploaded this session, shown before GitHub finishes publishing
+const phSrc=p=>PH[p]||p, thumb=p=>{const t=p.replace(/\.jpg$/,'-t.jpg');return PH[t]||t};
+const cover=r=>{const c=[...r.cooked].sort((a,b)=>b.date.localeCompare(a.date)).find(c=>(c.photos||[]).length);return c?c.photos[c.photos.length-1]:(r.photos||[]).slice(-1)[0]||''};
+let R=[],REF=[],pat=null,state={q:'',f:'',s:'',c:'',sort:'az'};
+
+function search(q){
+  const w=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const cl=a=>a.map(x=>stem(x.replace(/[^a-z]/g,''))).filter(Boolean);
+  const pos=cl(w.filter(x=>x[0]!='-')), neg=cl(w.filter(x=>x[0]=='-').map(x=>x.slice(1)));
+  pat=pos.length?new RegExp('\\b('+pos.join('|')+')[a-z]*','gi'):null;
+  const hit=(t,s)=>t.some(x=>x.startsWith(s)), out=[];
+  for(const r of R){
+    if(neg.some(s=>hit(r._t,s)||r._i.some(t=>hit(t,s))))continue;
+    let score=0,hits=new Set(),ok=true;
+    for(const s of pos){
+      const th=hit(r._t,s), ih=[];
+      r._i.forEach((t,i)=>{if(hit(t,s))ih.push(i)});
+      if(!th&&!ih.length){ok=false;break}
+      score+=th?3:1; ih.forEach(i=>hits.add(i));
+    }
+    if(ok)out.push({r,s:score,hits:[...hits].slice(0,3).map(i=>r.ingredients[i])});
+  }
+  return out;
+}
+const hl=t=>{t=esc(t);return pat?t.replace(pat,'<mark>$&</mark>'):t};
+
+function row({r,hits}){
+  const d=last(r);
+  return `<a class="row" href="#/r/${encodeURIComponent(r.id)}">${cover(r)?`<img class="th" src="${esc(thumb(cover(r)))}" alt="" loading="lazy">`:''}<span class="t">${hl(r.title)}</span><span class="m">${d?'Last made '+fmt(d):''}</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</a>`;
+}
+
+function home(){
+  document.title='Recipes';
+  app.innerHTML=`<input id="q" type="search" autocomplete="off" placeholder="Search titles and ingredients" aria-label="Search titles and ingredients" value="${esc(state.q)}">
+  <div id="cats"></div><div id="seasons"></div><div class="bar"><div id="chips"></div><label class="mute">Sort <select id="sort"><option value="az">A–Z</option><option value="last">Last made</option></select></label></div>
+  ${window.Editor?Editor.homeBar():''}<p id="count" class="mute"></p><div id="res"></div>${REF.length?`<section class="refs"><h2>Reference</h2>${REF.map(r=>`<a href="#/r/${encodeURIComponent(r.id)}">${esc(r.title)}</a>`).join('')}</section>`:''}${window.Editor?Editor.footer():''}`;
+  $('#sort').value=state.sort;
+  $('#q').oninput=e=>{state.q=e.target.value;update()};
+  $('#sort').onchange=e=>{state.sort=e.target.value;update()};
+  update();
+}
+
+function update(){
+  const q=state.q.trim();
+  let rs=q?search(q):(pat=null,R.map(r=>({r,s:0,hits:[]})));
+  const sc={};R.forEach(r=>{const a=season(r);(a.length?a:['none']).forEach(k=>sc[k]=(sc[k]||0)+1)});
+  $('#seasons').innerHTML=[...SEAS,'none'].map(k=>`<button class="chip" data-s="${k}" aria-pressed="${state.s==k}">${k=='none'?'No season yet':cap(k)} (${sc[k]||0})</button>`).join('');
+  document.querySelectorAll('#seasons .chip').forEach(b=>b.onclick=()=>{state.s=state.s==b.dataset.s?'':b.dataset.s;update()});
+  rs=rs.filter(x=>!state.s||(state.s=='none'?!season(x.r).length:season(x.r).includes(state.s)));
+  const CATS=['Main','Soup & stew','Side & salad','Sauce & basics','Breakfast','Dessert & baking','Drink'], cc={};R.forEach(r=>cc[r.category]=(cc[r.category]||0)+1);
+  $('#cats').innerHTML=CATS.map(k=>`<button class="chip" data-c="${esc(k)}" aria-pressed="${state.c==k}">${esc(k)} (${cc[k]||0})</button>`).join('');
+  document.querySelectorAll('#cats .chip').forEach(b=>b.onclick=()=>{state.c=state.c==b.dataset.c?'':b.dataset.c;update()});
+  rs=rs.filter(x=>!state.c||x.r.category==state.c);
+  rs=rs.filter(x=>!state.f||(state.f=='review'?x.r.review:state.f=='noing'?noIng(x.r):x.r.tags.includes(state.f)));
+  rs.sort((a,b)=>b.s-a.s||(state.sort=='last'?(last(b.r)||'').localeCompare(last(a.r)||''):0)||a.r.title.localeCompare(b.r.title));
+  const tags={};R.forEach(r=>r.tags.forEach(t=>tags[t]=(tags[t]||0)+1));
+  const chips=Object.keys(tags).sort((a,b)=>tags[b]-tags[a]).slice(0,6).map(t=>[t,t]);
+  const ni=R.filter(noIng).length;
+  if(ni)chips.push(['noing',`No ingredients yet (${ni})`]);
+  const nr=R.filter(r=>r.review).length;
+  if(nr)chips.push(['review',`Needs review (${nr})`]);
+  $('#chips').innerHTML=chips.map(([k,l])=>`<button class="chip" data-f="${esc(k)}" aria-pressed="${state.f==k}">${esc(l)}</button>`).join('');
+  document.querySelectorAll('#chips .chip').forEach(b=>b.onclick=()=>{state.f=state.f==b.dataset.f?'':b.dataset.f;update()});
+  $('#count').textContent=`${rs.length} recipe${rs.length==1?'':'s'}`;
+  $('#res').innerHTML=rs.length?rs.map(row).join(''):'<p class="mute">Nothing matches. Try a shorter word, or remove a - exclusion.</p>';
+}
+
+function recipe(id){
+  const r=R.find(x=>x.id==id)||REF.find(x=>x.id==id);
+  if(r&&r.kind=='reference')return ref(r);
+  if(!r){app.innerHTML='<p>That recipe isn’t here. <a href="#/">Back to all recipes</a></p>';return}
+  document.title=r.title+' · Recipes';
+  let host='';try{host=new URL(r.source).hostname.replace(/^www\./,'')}catch(e){}
+  const ing=r.ingredients.map(l=>l.startsWith('## ')?`<li class="g">${esc(l.slice(3))}</li>`:`<li>${esc(l)}</li>`).join('');
+  const ed=window.Editor&&Editor.enabled();
+  const log=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}</b>${c.note?`<p>${esc(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}${ed?Editor.entryTools(r,i):''}</div>`).join('')||'<p class="mute">No cooks logged yet.</p>';
+  const gal=(r.photos||[]).length?`<section><h2>Photos</h2><div class="gal">${r.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>`).join('')}</div></section>`:'';
+  app.innerHTML=`<a class="back" href="#/">← All recipes</a>
+  ${r.review?'<p class="warn">This one may not have imported cleanly. Check it against the original and fix the file in recipes/.</p>':noIng(r)?'<p class="warn">No ingredient list yet, so this recipe won’t turn up when you search by ingredient.</p>':''}
+  <h1>${esc(r.title)}</h1>
+  <p class="meta">${host?`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`:'No source link'}${r.tags.length?' · '+esc(r.tags.join(', ')):''}${last(r)?' · Last made '+fmt(last(r)):''}${r.category?' · '+esc(r.category):''}${season(r).length?' · '+season(r).map(cap).join(' / ')+(!last(r)&&r.season_auto?' (estimated)':''):''}</p>
+  ${ed?Editor.recipeTools(r):''}
+  <div class="rec"><aside><h2>Ingredients</h2><ul class="ing">${ing||'<li class="mute">None listed</li>'}</ul></aside>
+  <div><h2>Steps</h2>${r.steps.length?`<ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'<p class="mute">No steps listed.</p>'}</div></div>
+  <section><h2>Cook log</h2>${log}</section>${gal}
+  ${r.legacy_notes?`<section><h2>Notes</h2><p style="white-space:pre-line;max-width:64ch">${esc(r.legacy_notes)}</p></section>`:''}`;
+  if(ed)Editor.afterRecipe(r);
+  scrollTo(0,0);
+}
+
+const link=t=>t.replace(/(https?:\/\/[^\s<]+)/g,u=>{let h=u;try{h=new URL(u.replace(/&amp;/g,'&')).hostname.replace(/^www\./,'')}catch(e){}return`<a href="${u}" target="_blank" rel="noopener">${h}</a>`});
+function ref(r){
+  document.title=r.title+' · Recipes';
+  app.innerHTML=`<a class="back" href="#/">← All recipes</a><h1>${esc(r.title)}</h1>${r.sections.map(s=>`${s.heading&&s.heading!=r.title?`<h2 class="rh">${esc(s.heading)}</h2>`:''}<ul class="reflist">${s.lines.map(l=>`<li>${link(esc(l))}</li>`).join('')}</ul>`).join('')}`;
+  scrollTo(0,0);
+}
+function route(){if(window.Editor&&Editor.handle(location.hash))return;const m=location.hash.match(/^#\/r\/(.+)/);m?recipe(decodeURIComponent(m[1])):home()}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&$('#q')){e.preventDefault();$('#q').focus()}});
+fetch('index.json').then(r=>r.json()).then(d=>{
+  if(window.Editor)Editor.overlay(d.recipes);
+  REF=d.recipes.filter(r=>r.kind=='reference');R=d.recipes.filter(r=>r.kind!='reference');R.forEach(r=>{r._t=clean(r.title);r._i=r.ingredients.map(l=>l.startsWith('## ')?[]:clean(l))});route();
+}).catch(()=>{app.innerHTML='<p>Couldn’t load index.json. If you opened this file directly, run <code>python3 -m http.server</code> in this folder and visit localhost:8000.</p>'});
+</script>
+<script src="editor.js"></script></body></html>

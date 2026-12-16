@@ -1,0 +1,32 @@
+{
+  "id": "tzatziki-chickpea-salad",
+  "title": "Tzatziki Chickpea Salad",
+  "source": "https://cooking.nytimes.com/recipes/1025698-tzatziki-chickpea-salad",
+  "tags": [],
+  "ingredients": [
+    "1 cup Greek yogurt",
+    "1 garlic clove, grated",
+    "2 tablespoons olive oil, plus more for serving",
+    "2 teaspoons honey",
+    "1 lemon, halved (or more, if desired, for seasoning)",
+    "1 pound Persian cucumbers, halved lengthwise and cut into ½-inch pieces",
+    "2 (15-ounce) cans chickpeas, drained",
+    "Big handful dill, chopped",
+    "Big handful mint leaves, chopped",
+    "2 scallions, thinly sliced"
+  ],
+  "steps": [
+    "To a large bowl, add the yogurt, garlic, olive oil, honey and the juice of ½ lemon; whisk to combine. If it seems too thick, loosen it up with a splash of water or more lemon juice. Season well with salt and pepper.",
+    "To the yogurt, add the cucumbers, chickpeas, dill, mint and scallions, and squeeze the remaining ½ lemon over the mixture. Toss to coat. Taste and season well with salt and pepper.",
+    "To serve, drizzle with additional olive oil."
+  ],
+  "legacy_notes": "mods: halved the honey, reduced the scallions, and next time stick to the recommended amount of chickpeas lol",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "autumn"
+  ],
+  "season_auto": true,
+  "category": "Side & salad",
+  "category_auto": true
+}

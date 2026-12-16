@@ -1,0 +1,30 @@
+{
+  "id": "latkes",
+  "title": "Latkes",
+  "source": "",
+  "tags": [],
+  "ingredients": [
+    "potatoes (a few), shredded",
+    "onion (half), shredded",
+    "salt",
+    "pepper",
+    "egg",
+    "flour",
+    "bread crumbs (really should be matzo meal)",
+    "oil for frying"
+  ],
+  "steps": [
+    "Let the potatoes and onions drain in a colander, squeeze them out a bit, then add the other ingredients",
+    "Mix it all up; it shouldn’t be too wet",
+    "Fry in some oil"
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "winter"
+  ],
+  "season_auto": true,
+  "category": "Side & salad",
+  "category_auto": true
+}

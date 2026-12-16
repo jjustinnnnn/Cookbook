@@ -1,0 +1,23 @@
+{
+  "id": "caramelized-bananas",
+  "title": "Caramelized Bananas",
+  "source": "",
+  "tags": [],
+  "ingredients": [
+    "brown sugar",
+    "butter",
+    "bananas"
+  ],
+  "steps": [
+    "Add brown sugar to pan, then butter, then banana"
+  ],
+  "legacy_notes": "Try cutting the banana thicker next time and cooking longer until they have a hard outer layer",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "winter"
+  ],
+  "season_auto": true,
+  "category": "Dessert & baking",
+  "category_auto": true
+}

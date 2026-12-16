@@ -1,0 +1,32 @@
+{
+  "id": "peaches-soup-recipe",
+  "title": "Peaches Soup Recipe",
+  "source": "",
+  "tags": [],
+  "ingredients": [
+    "2 lbs chicken",
+    "2 cups broth (use less in the instant pot; on the stove top you need this amount)",
+    "salt, pepper, cumin, garlic powder, chili powder (amounts to taste)",
+    "2 cans white beans, drained",
+    "1 can corn, drained",
+    "jalapeño, minced",
+    "½ cup sour cream",
+    "cream cheese (a small amount)",
+    "1 lime, juiced",
+    "cilantro, chopped"
+  ],
+  "steps": [
+    "Since the chicken is already cooked, heat everything together.",
+    "Add sour cream, a small amount of cream cheese, the lime juice and chopped cilantro to make it creamy."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "autumn",
+    "winter"
+  ],
+  "season_auto": true,
+  "category": "Soup & stew",
+  "category_auto": true
+}

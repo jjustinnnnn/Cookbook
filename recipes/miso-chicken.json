@@ -1,0 +1,28 @@
+{
+  "id": "miso-chicken",
+  "title": "Miso Chicken",
+  "source": "https://cooking.nytimes.com/recipes/1017699-miso-chicken",
+  "tags": [],
+  "ingredients": [
+    "4 tablespoons unsalted butter, softened",
+    "½ cup white miso",
+    "2 tablespoons honey",
+    "1 tablespoon rice vinegar (do not use seasoned rice vinegar)",
+    "Black pepper, to taste",
+    "8 skin-on, bone-in chicken thighs, approximately 2 1/2 to 3 pounds"
+  ],
+  "steps": [
+    "Heat oven to 425 degrees. Combine butter, miso, honey, rice vinegar and black pepper in a large bowl and mix with a spatula or spoon until it is well combined.",
+    "Add chicken to the bowl and massage the miso-butter mixture all over it. Place the chicken in a single layer in a roasting pan and slide it into the oven. Roast for 30 to 40 minutes, turning the chicken pieces over once or twice, until the skin is golden brown and crisp, and the internal temperature of the meat is 160 to 165 degrees."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "autumn",
+    "winter"
+  ],
+  "season_auto": true,
+  "category": "Main",
+  "category_auto": true
+}

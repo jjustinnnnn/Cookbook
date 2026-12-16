@@ -1,0 +1,19 @@
+{
+  "id": "popcorn",
+  "title": "Popcorn",
+  "source": "",
+  "tags": [],
+  "ingredients": [
+    "popcorn kernels"
+  ],
+  "steps": [],
+  "legacy_notes": "⅓ cup of kernels is a little too much\n¼ cup is probably ideal for a JJGG serving",
+  "cooked": [],
+  "review": false,
+  "season": [
+    "autumn"
+  ],
+  "season_auto": true,
+  "category": "Sauce & basics",
+  "category_auto": true
+}
