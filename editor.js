@@ -44,8 +44,7 @@ async function api(path,opts={}){
   return res.json();
 }
 // Read the file from GitHub, change it, write it back. Re-reads once if someone else changed it first.
-async function saveRecipe(id,mutate,msg){
-  const path=`recipes/${id}.json`;
+async function saveJson(path,mutate,msg){
   for(let i=0;i<2;i++){
     const f=await api(path);
     const cur=f?JSON.parse(unb64(f.content)):null;
@@ -57,20 +56,21 @@ async function saveRecipe(id,mutate,msg){
   }
   throw new Error('This recipe changed somewhere else while saving. Try again.');
 }
-async function deleteRecipe(id,msg){
-  const path=`recipes/${id}.json`,f=await api(path);
-  if(f)await api(path,{method:'DELETE',body:JSON.stringify({message:msg,sha:f.sha})});
-}
+const saveRecipe=(id,mutate,msg)=>saveJson(`recipes/${id}.json`,mutate,msg);
+async function deleteJson(path,msg){const f=await api(path);if(f)await api(path,{method:'DELETE',body:JSON.stringify({message:msg,sha:f.sha})})}
+const deleteRecipe=(id,msg)=>deleteJson(`recipes/${id}.json`,msg);
 
 // ---- Keep the page current until GitHub finishes republishing ---------
 function pend(id,obj){const p=store.get(PEND)||{};p[id]={t:Date.now(),r:obj};store.set(PEND,p)}
-function overlay(list){
+function overlay(list,menus){
   const p=store.get(PEND)||{},keep={};
   for(const id in p){
     if(Date.now()-p[id].t>TTL)continue;
     keep[id]=p[id];
-    const i=list.findIndex(x=>x.id===id);
-    if(p[id].r===null){if(i>=0)list.splice(i,1)}else if(i>=0)list[i]=p[id].r;else list.push(p[id].r);
+    const isM=id.startsWith('menu:'),L=isM?menus:list,key=isM?id.slice(5):id;
+    if(!L)continue;
+    const i=L.findIndex(x=>(isM?x.date:x.id)===key);
+    if(p[id].r===null){if(i>=0)L.splice(i,1)}else if(i>=0)L[i]=p[id].r;else L.push(p[id].r);
   }
   store.set(PEND,keep);
 }
@@ -117,7 +117,7 @@ async function run(btn,label,fn,done){
 }
 
 // ---- Pieces the main page calls ---------------------------------------
-function homeBar(){return enabled()?'<a class="btn" href="#/add">Add recipe</a>':''}
+function homeBar(){return enabled()?'<span class="acts"><a class="btn ghost" href="#/menu/new">Plan a menu</a><a class="btn" href="#/add">Add recipe</a></span>':''}
 function footer(){const n=enabled()?R.filter(noIng).length+R.filter(r=>r.review).length:0;
   return `<p class="foot">${n?`<a href="#/tidy">To tidy (${n})</a>`:''}<a href="#/settings">${enabled()?'Editing setup':'Set up editing'}</a></p>`}
 function recipeTools(r){
@@ -328,8 +328,88 @@ function settings(){
   scrollTo(0,0);
 }
 
+// ---- Menus: one plain-text box, like the weekly menu you already write -----
+function parseMenu(txt){
+  const out={date:'',sections:[]};let cur=null,first=true;
+  const sec=n=>{cur={name:n,items:[]};out.sections.push(cur)};
+  for(const raw of txt.replace(/\r/g,'').split('\n')){
+    const t=raw.trim();if(!t)continue;
+    const d=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+    if(first){first=false;
+      if(!/^https?:/i.test(t)&&!/:$/.test(t)&&(d||t.toLowerCase().includes(RESTAURANT.toLowerCase()))){
+        if(d){const y=+d[3]<100?2000+ +d[3]:+d[3];out.date=`${y}-${pad2(d[1])}-${pad2(d[2])}`}
+        continue;
+      }}
+    const h=t.match(/^([^:\/]{1,30}):$/);
+    if(h){sec(h[1].trim());continue}
+    if(!cur)sec('Menu');
+    const line=t.replace(/^[-•*]\s*/,''),u=line.match(/https?:\/\/\S+/);
+    if(u){const url=u[0].replace(/[).,]+$/,''),text=line.replace(u[0],'').replace(/[\s\-–:]+$/,'').trim();cur.items.push(text?{text,url}:{url})}
+    else cur.items.push({text:line});
+  }
+  out.sections=out.sections.filter(x=>x.items.length);
+  return out;
+}
+const menuText=m=>m.sections.map(sc=>`${sc.name}:\n${sc.items.map(i=>i.url?(i.text?i.text+' '+i.url:i.url):i.text).join('\n')}`).join('\n\n');
+function defaultMenuDate(){
+  const now=new Date(),t=isoDate(now),dow=now.getDay(),sun=addDays(t,-dow);
+  return MENUS.some(m=>m.date===sun)?addDays(sun,7):(dow===0?t:addDays(t,7-dow));
+}
+function localMenu(date,obj){
+  pend('menu:'+date,obj);
+  const i=MENUS.findIndex(x=>x.date===date);
+  if(obj===null){if(i>=0)MENUS.splice(i,1);return}
+  if(i>=0)MENUS[i]=obj;else MENUS.push(obj);
+}
+function menuForm(m){
+  const isNew=!m;
+  document.title=(isNew?'Plan a menu':'Edit menu')+' · Recipes';
+  app.innerHTML=`<a class="back" href="#/">← Back</a><h1>${isNew?'Plan a menu':'Edit menu'}</h1>
+  <p class="meta">${esc(RESTAURANT)}</p>
+  <form id="mf" novalidate>
+  <label class="f">Week starting<input type="date" name="date" value="${esc(m?m.date:defaultMenuDate())}"${isNew?'':' disabled'} required><span class="help">The Sunday the menu starts. It shows as this week’s menu for seven days from then, and as next week’s menu before that.</span></label>
+  <label class="f">Menu<textarea name="text" rows="16" placeholder="Dinner:&#10;https://cooking.nytimes.com/recipes/…&#10;&#10;Lunch:&#10;Broccoli rabe and Italian sausage&#10;&#10;Treat:&#10;https://…&#10;&#10;Other:&#10;-Make brown rice">${esc(m?menuText(m):'')}</textarea><span class="help">Paste the whole menu. A line ending in a colon starts a section, a recipe link goes on its own line, and anything else is listed as written. A first line with a date, like “43-22 Queens St Recipes - 12/13/26”, sets the week.</span></label>
+  <div id="mprev"></div>
+  <p class="act"><button class="btn" type="submit">Save menu</button> <a class="btn ghost" href="#/">Cancel</a></p>
+  ${isNew?'':'<p class="act"><button class="lnk danger" type="button" id="mdel">Delete this menu</button></p>'}</form>`;
+  const f=$('#mf');let touched=!isNew;
+  f.date.addEventListener('change',()=>touched=true);
+  const prev=()=>{
+    const pm=parseMenu(f.text.value);
+    if(isNew&&!touched&&pm.date)f.date.value=pm.date;
+    $('#mprev').innerHTML=pm.sections.length?`<details open class="prevbox"><summary>How this will read</summary>${pm.sections.map(sc=>`<p><b>${esc(sc.name)}</b></p><ul>${sc.items.map(i=>{const r=i.url&&recipeFor(i.url);return `<li>${r?`${esc(r.title)} <small>in your cookbook</small>`:i.url?`${esc(i.text||slugTitle(i.url))} <small>link, not in your cookbook yet</small>`:esc(i.text)}</li>`}).join('')}</ul>`).join('')}</details>`:'';
+  };
+  f.text.addEventListener('input',prev);prev();
+  f.onsubmit=async ev=>{
+    ev.preventDefault();
+    const pm=parseMenu(f.text.value),date=f.date.value;
+    if(!date){toast('Pick the Sunday this menu starts.',true);f.date.focus();return}
+    if(!pm.sections.length){toast('Add at least one section with something under it.',true);f.text.focus();return}
+    const menu={date,sections:pm.sections};
+    await run(f.querySelector('button[type=submit]'),'Saving…',async()=>{
+      await saveJson(`menus/${date}.json`,cur=>{
+        if(isNew&&cur)throw new Error('A menu for that week already exists. Open it from Past menus and edit it instead.');
+        return menu;
+      },`${isNew?'Plan':'Edit'} menu: ${date}`);
+      localMenu(date,menu);location.hash='#/';
+    });
+  };
+  if(!isNew)$('#mdel').onclick=async()=>{
+    if(!confirm('Delete this menu?'))return;
+    await run($('#mdel'),'Deleting…',async()=>{await deleteJson(`menus/${m.date}.json`,`Delete menu: ${m.date}`);localMenu(m.date,null);location.hash='#/'},'Menu deleted.');
+  };
+  scrollTo(0,0);
+}
+
 function handle(h){
   if(h==='#/settings'){settings();return true}
+  const mn=h.match(/^#\/menu\/(new|edit\/(.+))$/);
+  if(mn){
+    if(!enabled()){settings();return true}
+    if(mn[1]==='new'){menuForm(null);return true}
+    const m=MENUS.find(x=>x.date===decodeURIComponent(mn[2]));
+    m?menuForm(m):(location.hash='#/');return true;
+  }
   const edit=h.match(/^#\/edit\/(.+)/);
   if(h==='#/add'||edit){
     if(!enabled()){settings();return true}

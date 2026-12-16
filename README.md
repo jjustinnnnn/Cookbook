@@ -74,3 +74,11 @@ Editing is built into the site. It switches on only in a browser where you've sa
 ## Step numbering
 
 Steps are shown as a numbered list, so a "Step 1" label or a typed "1." at the start of a step is hidden when the recipe is displayed. The text stays as it was in the recipe file.
+
+## Menus, References, homepage (latest)
+
+- **Menus**: on the homepage choose *Plan a menu*, paste the whole menu as plain text (first line like `43-22 Queens St Recipes - 12/13/26` fills in the date). Section headings end with a colon (`Dinner:`). NYT links that match a saved recipe open that recipe; other links show as plain links. Menus are saved as `menus/<date>.json`. A menu runs 7 days from its date; the following planned menu shows beneath as "Next week's menu". With no menu, the homepage shows only the search. Nothing is logged as "made" from a menu.
+- The name shown above the menu is the `RESTAURANT` constant near the top of the script in `index.html`.
+- **References** (Grilling, To Do, Do not make again) live on `#/references`, linked at the bottom of the homepage.
+- Homepage starts vertically centered with no hint text; a **Clear** button appears once you search or filter.
+- The workflow `.github/workflows/build-index.yml` must watch `menus/**` as well as `recipes/**` so saving a menu rebuilds `index.json`.

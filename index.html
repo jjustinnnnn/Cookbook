@@ -16,10 +16,20 @@ a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset
 #q{width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;color:var(--ink);font:400 clamp(28px,6vw,54px)/1.1 'Young Serif',Georgia,serif;padding:6px 0 14px;border-radius:0;outline:none;-webkit-appearance:none}
 #q:focus{border-color:var(--blue)} #q::placeholder{color:#93A5A8}
 .filters{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
-.fg,.opt,.so{font:inherit;font-size:15px;background:none;border:0;padding:4px 0;color:var(--mute);cursor:pointer}
-.fg:hover,.opt:hover,.so:hover{color:var(--ink)}
+.fg,.opt,.so,.cl{font:inherit;font-size:15px;background:none;border:0;padding:4px 0;color:var(--mute);cursor:pointer}
+.fg:hover,.opt:hover,.so:hover,.cl:hover{color:var(--ink)}
 .fg[aria-expanded=true],.fg.on,.opt[aria-pressed=true],.so[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
-.filters .btn{margin-left:auto}
+.acts{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+main.start{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+.start .opts{min-height:44px}
+.start .refs{margin-top:56px}
+.menu{margin:0 0 40px}.menu+.menu{padding-top:36px;border-top:1px solid var(--line)}
+.mlabel{color:var(--mute);margin:0 0 6px}
+.mdate{color:var(--mute);margin:0 0 8px}
+.ms{font-size:20px;margin:24px 0 6px}
+.mi{list-style:none;margin:0;padding:0;max-width:64ch}.mi li{padding:5px 0}.mi small{color:var(--mute)}
+.find.split{border-top:1px solid var(--line);padding-top:36px}
+.find.split #q{font-size:clamp(22px,4vw,30px);padding-bottom:10px}
 .opts{display:flex;gap:2px 22px;flex-wrap:wrap;margin:8px 0 0}
 .sortbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:15px;margin:22px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 .sortbar .so{margin-left:18px}
@@ -90,6 +100,16 @@ const stem=w=>w.replace(/ies$/,'y').replace(/oes$/,'o').replace(/(ch|sh|x)es$/,'
 const clean=l=>l.toLowerCase().replace(/[^a-z\s-]/g,' ').split(/[\s-]+/).filter(w=>w.length>1&&!STOP.has(w)).map(stem);
 // Steps are shown in a numbered list, so drop any "Step 1" label or "1." typed into the text itself.
 const cleanStep=s=>String(s).replace(/^\s*(step\s*\d+\s*[:.\-–)]?\s*|\d+[.)]\s+)/i,'').trim();
+const RESTAURANT='43-22 Queens St Recipes'; // the fixed name at the top of every menu
+let MENUS=[];
+const pad2=n=>String(n).padStart(2,'0');
+const isoDate=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return isoDate(d)};
+const dayLong=s=>new Date(s+'T00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+// A recipe link matches a saved recipe by web address; NYT links also match by their recipe number.
+const urlKey=u=>{try{const x=new URL(u),h=x.hostname.replace(/^www\./,'').toLowerCase(),m=x.pathname.match(/recipes\/(\d+)/);return m&&h.endsWith('nytimes.com')?'nyt:'+m[1]:h+x.pathname.replace(/\/$/,'').toLowerCase()}catch(e){return ''}};
+const recipeFor=u=>{const k=urlKey(u);return k?R.find(r=>r.source&&urlKey(r.source)===k):null};
+const slugTitle=u=>{try{const t=new URL(u).pathname.split('/').filter(Boolean).pop().replace(/^\d+-/,'').replace(/[-_]+/g,' ').trim();return t?t[0].toUpperCase()+t.slice(1):new URL(u).hostname}catch(e){return u}};
 const noIng=r=>!r.ingredients.some(l=>!l.startsWith('## '));
 const last=r=>r.cooked.reduce((a,c)=>c.date>a?c.date:a,'');
 const fmt=d=>new Date(d+'T00:00').toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
@@ -132,19 +152,55 @@ function row({r,hits}){
   return `<a class="row" href="#/r/${encodeURIComponent(r.id)}">${cover(r)?`<img class="th" src="${esc(thumb(cover(r)))}" alt="" loading="lazy">`:''}<span class="t">${hl(r.title)}</span><span class="m">${d?'Last made '+fmt(d):''}</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</a>`;
 }
 
+function menuItem(it){
+  const r=it.url&&recipeFor(it.url);
+  if(r)return `<li><a href="#/r/${encodeURIComponent(r.id)}">${esc(r.title)}</a>${it.text&&it.text!==r.title?` <small>${esc(it.text)}</small>`:''}</li>`;
+  if(it.url){let h='';try{h=new URL(it.url).hostname.replace(/^www\./,'')}catch(e){}return `<li><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.text||slugTitle(it.url))}</a> <small>${esc(h)}</small></li>`}
+  return `<li>${esc(it.text||'')}</li>`;
+}
+function menuHtml(m,label){
+  const ed=window.Editor&&Editor.enabled();
+  return `<section class="menu">${label?`<p class="mlabel">${esc(label)}</p>`:''}<h1>${esc(RESTAURANT)}</h1><p class="mdate">${esc(dayLong(m.date))}</p>${m.sections.map(sc=>`<h2 class="ms">${esc(sc.name)}</h2><ul class="mi">${sc.items.map(menuItem).join('')}</ul>`).join('')}${ed?`<p><a href="#/menu/edit/${m.date}">Edit menu</a></p>`:''}</section>`;
+}
+// This week's menu runs for seven days from its date; the next planned one shows beneath it.
+function menuBlocks(){
+  const t=isoDate(new Date()),all=[...MENUS].sort((a,b)=>a.date.localeCompare(b.date));
+  const cur=all.filter(m=>m.date<=t&&t<addDays(m.date,7)).pop(),next=all.find(m=>m.date>t);
+  return [cur&&menuHtml(cur,'This week’s menu'),next&&menuHtml(next,'Next week’s menu')].filter(Boolean).join('');
+}
+function menuPage(date){
+  const m=MENUS.find(x=>x.date===date);
+  if(!m){app.innerHTML='<p>That menu isn’t here. <a href="#/menus">All menus</a></p>';return}
+  document.title='Menu · Recipes';
+  app.innerHTML=`<a class="back" href="#/menus">← Menus</a>${menuHtml(m,'')}`;scrollTo(0,0);
+}
+function menusPage(){
+  document.title='Menus · Recipes';
+  const l=[...MENUS].sort((a,b)=>b.date.localeCompare(a.date));
+  app.innerHTML=`<a class="back" href="#/">← Back</a><h1>Menus</h1>${l.map(m=>`<a class="row" href="#/menu/${m.date}"><span class="t">${esc(dayLong(m.date))}</span><span class="m">${m.date.slice(0,4)}</span></a>`).join('')||'<p class="mute">No menus yet.</p>'}`;scrollTo(0,0);
+}
+function references(){
+  document.title='References · Recipes';
+  app.innerHTML=`<a class="back" href="#/">← Back</a><h1>References</h1>${[...REF].sort((a,b)=>a.title.localeCompare(b.title)).map(r=>`<a class="row" href="#/r/${encodeURIComponent(r.id)}"><span class="t">${esc(r.title)}</span></a>`).join('')||'<p class="mute">Nothing here yet.</p>'}`;scrollTo(0,0);
+}
+
 function home(){
   document.title='Recipes';
-  app.innerHTML=`<input id="q" type="search" autocomplete="off" placeholder="Search titles and ingredients" aria-label="Search titles and ingredients" value="${esc(state.q)}">
-  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="t" aria-expanded="false">Type<span></span></button><button class="fg" data-g="s" aria-expanded="false">Season<span></span></button>${window.Editor?Editor.homeBar():''}</div>
-  <div id="opts" class="opts"></div><div id="sortbar" class="sortbar" hidden></div><div id="res"></div>
-  ${REF.length?`<p class="refs">${REF.map(r=>`<a href="#/r/${encodeURIComponent(r.id)}">${esc(r.title)}</a>`).join('')}</p>`:''}${window.Editor?Editor.footer():''}`;
+  const mh=menuBlocks();
+  app.innerHTML=`${mh}<div class="find${mh?' split':''}"><input id="q" type="search" autocomplete="off" placeholder="Search titles and ingredients" aria-label="Search titles and ingredients" value="${esc(state.q)}">
+  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="t" aria-expanded="false">Type<span></span></button><button class="fg" data-g="s" aria-expanded="false">Season<span></span></button><button class="cl" id="clear" hidden>Clear</button>${window.Editor?Editor.homeBar():''}</div>
+  <div id="opts" class="opts"></div><div id="sortbar" class="sortbar" hidden></div><div id="res"></div></div>
+  ${REF.length||MENUS.length?`<p class="refs">${REF.length?'<a href="#/references">References</a>':''}${MENUS.length?'<a href="#/menus">Past menus</a>':''}</p>`:''}${window.Editor?Editor.footer():''}`;
   $('#q').oninput=e=>{state.q=e.target.value;update()};
+  $('#clear').onclick=()=>{state.q='';state.t='';state.s='';state.open='';$('#q').value='';update();$('#q').focus()};
   document.querySelectorAll('.fg').forEach(b=>b.onclick=()=>{state.open=state.open===b.dataset.g?'':b.dataset.g;update()});
   update();
 }
 
 function update(){
   const q=state.q.trim(), active=q||state.t||state.s;
+  app.classList.toggle('start',!active); // nothing searched yet: the page sits centered
+  $('#clear').hidden=!active;
   document.querySelectorAll('.fg').forEach(b=>{
     const g=b.dataset.g,v=g=='t'?state.t:state.s;
     b.setAttribute('aria-expanded',state.open===g);b.classList.toggle('on',!!v);
@@ -154,7 +210,7 @@ function update(){
   $('#opts').innerHTML=opts.map(([k,l])=>`<button class="opt" data-k="${esc(k)}" aria-pressed="${cur==k}">${esc(l)}</button>`).join('');
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=state.open;state[g]=state[g]===b.dataset.k?'':b.dataset.k;state.open='';update()});
   const bar=$('#sortbar');
-  if(!active){bar.hidden=true;$('#res').innerHTML='<p class="mute hint">Search by title or ingredient, or choose a type or season.</p>';return}
+  if(!active){bar.hidden=true;$('#res').innerHTML='';return}
   let rs=q?search(q):(pat=null,R.map(r=>({r,s:0,hits:[]})));
   rs=rs.filter(x=>(!state.t||x.r.category==state.t)&&(!state.s||seasonMatch(x.r,state.s)));
   rs.sort((a,b)=>b.s-a.s||(state.sort=='last'?(last(b.r)||'').localeCompare(last(a.r)||''):0)||a.r.title.localeCompare(b.r.title));
@@ -201,14 +257,25 @@ function recipe(id){
 const link=t=>t.replace(/(https?:\/\/[^\s<]+)/g,u=>{let h=u;try{h=new URL(u.replace(/&amp;/g,'&')).hostname.replace(/^www\./,'')}catch(e){}return`<a href="${u}" target="_blank" rel="noopener">${h}</a>`});
 function ref(r){
   document.title=r.title+' · Recipes';
-  app.innerHTML=`<a class="back" href="#/">← All recipes</a><h1>${esc(r.title)}</h1>${r.sections.map(s=>`${s.heading&&s.heading!=r.title?`<h2 class="rh">${esc(s.heading)}</h2>`:''}<ul class="reflist">${s.lines.map(l=>`<li>${link(esc(l))}</li>`).join('')}</ul>`).join('')}`;
+  app.innerHTML=`<a class="back" href="#/references">← References</a><h1>${esc(r.title)}</h1>${r.sections.map(s=>`${s.heading&&s.heading!=r.title?`<h2 class="rh">${esc(s.heading)}</h2>`:''}<ul class="reflist">${s.lines.map(l=>`<li>${link(esc(l))}</li>`).join('')}</ul>`).join('')}`;
   scrollTo(0,0);
 }
-function route(){if(window.Editor&&Editor.handle(location.hash))return;if(location.hash==='#/tidy')return tidy();const m=location.hash.match(/^#\/r\/(.+)/);m?recipe(decodeURIComponent(m[1])):home()}
+function route(){
+  app.classList.remove('start');
+  if(window.Editor&&Editor.handle(location.hash))return;
+  const h=location.hash;
+  if(h==='#/tidy')return tidy();
+  if(h==='#/references')return references();
+  if(h==='#/menus')return menusPage();
+  const mm=h.match(/^#\/menu\/(\d{4}-\d{2}-\d{2})$/);if(mm)return menuPage(mm[1]);
+  const m=h.match(/^#\/r\/(.+)/);m?recipe(decodeURIComponent(m[1])):home();
+}
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&$('#q')){e.preventDefault();$('#q').focus()}});
 fetch('index.json').then(r=>r.json()).then(d=>{
-  if(window.Editor)Editor.overlay(d.recipes);
+  d.menus=d.menus||[];
+  if(window.Editor)Editor.overlay(d.recipes,d.menus);
+  MENUS=d.menus;
   REF=d.recipes.filter(r=>r.kind=='reference');R=d.recipes.filter(r=>r.kind!='reference');R.forEach(r=>{r._t=clean(r.title);r._i=r.ingredients.map(l=>l.startsWith('## ')?[]:clean(l))});route();
 }).catch(()=>{app.innerHTML='<p>Couldn’t load index.json. If you opened this file directly, run <code>python3 -m http.server</code> in this folder and visit localhost:8000.</p>'});
 </script>
