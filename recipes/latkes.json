@@ -19,7 +19,13 @@
     "Fry in some oil"
   ],
   "legacy_notes": "",
-  "cooked": [],
+  "cooked": [
+    {
+      "date": "2026-12-06",
+      "note": "",
+      "photos": []
+    }
+  ],
   "review": false,
   "season": [
     "winter"
