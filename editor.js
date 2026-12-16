@@ -402,8 +402,50 @@ function menuForm(m){
   scrollTo(0,0);
 }
 
+// ---- One-time import of "last made" dates from the weekly menu emails ----
+const BACKFILL=[
+ ['2025-11-02','persimmon-salad-with-pomegranate-and-walnuts',''],
+ ['2025-11-02','kale-soup-with-potatoes-and-sausage',''],
+ ['2025-11-02','chicken-tortilla-soup',''],
+ ['2025-11-09','charred-cabbage-and-lentil-soup',''],
+ ['2025-11-09','roasted-salmon-glazed-with-brown-sugar-and-mustard',''],
+ ['2025-11-09','roasted-carrots',''],
+ ['2026-10-25','charlie-bird-s-farro-salad','Soo good, very fancy and probably unhealthy. Would be good for company. Double the farro, halve the oil. Can probably use whatever nuts you have on hand; it doesn’t need to be pistachios.'],
+ ['2026-11-01','sheet-pan-chicken-with-potatoes-arugula-and-garlic-yogurt',''],
+ ['2026-11-15','roasted-chicken-with-caramelized-cabbage','Chicken recipe was amazing. Cabbage was burning so we took it out early.'],
+ ['2026-11-15','fennel-apple-salad-with-walnuts','Did 2 fennel bulbs instead of 3 and it was enough.'],
+ ['2026-11-22','curried-red-lentil-soup','This is Gab’s favorite of the lentil soups. Use half the bouillon recommended. Immersion blender was not needed.'],
+ ['2026-11-22','persimmon-salad-with-pomegranate-and-walnuts',''],
+ ['2026-11-29','creamy-white-beans-with-herb-oil',''],
+ ['2026-11-29','labneh-dip-with-sizzled-scallions-and-chile',''],
+ ['2026-12-06','whole-roasted-squash-with-tomato-ginger-chickpeas',''],
+ ['2026-12-06','latkes',''],
+ ['2026-12-13','chicken-and-white-bean-stew','']
+];
+function backfill(){
+  document.title='Import dates · Recipes';
+  const rows=BACKFILL.map(([date,id,note],i)=>{const r=R.find(x=>x.id===id);return{i,date,id,note,r,have:r&&(r.cooked||[]).some(c=>c.date===date)}}).filter(x=>x.r);
+  app.innerHTML=`<a class="back" href="#/">← All recipes</a><h1>Import last-made dates</h1>
+  <p class="meta">From your weekly menu emails. Untick anything that wasn’t actually made. Dates already in a recipe’s Cook Log are skipped.</p>
+  <form id="bf">${rows.map(x=>`<label class="f"><span><input type="checkbox" name="b" value="${x.i}" ${x.have?'disabled':'checked'}> <b>${esc(dayLong(x.date))}</b> · ${esc(x.r.title)}${x.have?' <span class="mute">(already logged)</span>':''}${x.note?`<br><span class="help">${esc(x.note)}</span>`:''}</span></label>`).join('')}
+  <p class="act"><button class="btn" type="submit">Add to Cook Logs</button></p></form>`;
+  $('#bf').onsubmit=async ev=>{
+    ev.preventDefault();const pick=[...ev.target.querySelectorAll('[name=b]:checked')].map(x=>BACKFILL[+x.value]);
+    if(!pick.length){toast('Nothing ticked.',true);return}
+    await run(ev.target.querySelector('button'),'Adding…',async()=>{
+      for(const [date,id,note] of pick){
+        const next=await saveRecipe(id,c=>{c.cooked=c.cooked||[];if(!c.cooked.some(e=>e.date===date))c.cooked.push({date,note,photos:[]});return c},`Log cook: ${id} (${date})`);
+        local(id,next);
+      }
+      location.hash='#/';
+    },'Dates added.');
+  };
+  scrollTo(0,0);
+}
+
 function handle(h){
   if(h==='#/settings'){settings();return true}
+  if(h==='#/backfill'){if(!enabled()){settings();return true}backfill();return true}
   const mn=h.match(/^#\/menu\/(new|edit\/(.+))$/);
   if(mn){
     if(!enabled()){settings();return true}
