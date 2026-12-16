@@ -99,6 +99,8 @@ const stem=w=>w.replace(/ies$/,'y').replace(/oes$/,'o').replace(/(ch|sh|x)es$/,'
 // Searchable words come from the title and ingredient lines only; quantities and units are dropped.
 const clean=l=>l.toLowerCase().replace(/[^a-z\s-]/g,' ').split(/[\s-]+/).filter(w=>w.length>1&&!STOP.has(w)).map(stem);
 // Steps are shown in a numbered list, so drop any "Step 1" label or "1." typed into the text itself.
+// Undated notes minus any text already shown in a dated entry (older saves stored a note in both places).
+function legacyText(r){let s=(r.legacy_notes||'').trim();for(const c of r.cooked||[]){const n=(c.note||'').trim();if(n&&s.includes(n))s=s.replace(n,'').trim()}return s}
 const cleanStep=s=>String(s).replace(/^\s*(step\s*\d+\s*[:.\-–)]?\s*|\d+[.)]\s+)/i,'').trim();
 const RESTAURANT='43-22 Queens St Recipes'; // the fixed name at the top of every menu
 let MENUS=[];
@@ -240,7 +242,7 @@ function recipe(id){
   const ing=r.ingredients.map(l=>l.startsWith('## ')?`<li class="g">${esc(l.slice(3))}</li>`:`<li>${esc(l)}</li>`).join('');
   const ed=window.Editor&&Editor.enabled();
   const entries=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}${c.note?'':' <span class="ck" role="img" aria-label="Made">✓</span>'}</b>${c.note?`<p>${esc(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}${ed?Editor.entryTools(r,i):''}</div>`).join('');
-  const undated=r.legacy_notes?`<div class="entry"><b>Notes</b><p>${esc(r.legacy_notes)}</p></div>`:'';
+  const ln=legacyText(r),undated=ln?`<div class="entry"><b>Notes</b><p>${esc(ln)}</p></div>`:'';
   const log=entries+undated||'<p class="mute">Nothing logged yet.</p>';
   const gal=(r.photos||[]).length?`<section><h2>Photos</h2><div class="gal">${r.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>`).join('')}</div></section>`:'';
   app.innerHTML=`<a class="back" href="#/">← All recipes</a>
