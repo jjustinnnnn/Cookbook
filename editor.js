@@ -235,7 +235,8 @@ function form(r){
   ${isNew?`<fieldset class="f"><legend>Made on</legend><input type="date" name="madeon" value="${today()}"><label class="chk2"><input type="checkbox" name="notmade"> I haven’t made it yet</label><span class="help">The date and the notes below are saved together as the first entry in the cook log.</span></fieldset>
   <label class="f">Notes from this cook<textarea name="cooknote" rows="4" placeholder="What you changed, how it turned out"></textarea></label>
   <label class="f">Photos<input type="file" name="photos" accept="image/*" multiple></label>`
-  :`<label class="f">Notes<textarea name="notes" rows="4">${esc(legacyText(r))}</textarea><span class="help">Notes without a date. Dated notes live in the cook log.</span></label>`}
+  :`<label class="f">Notes<textarea name="notes" rows="4">${esc(legacyText(r))}</textarea><span class="help">Notes without a date. Dated notes are in the cook log below.</span></label>
+  ${(r.cooked||[]).length?`<fieldset class="f"><legend>Cook Log</legend>${[...r.cooked].map((e,k)=>`<div class="entry"><input type="date" name="ed${k}" value="${esc(e.date)}" required><textarea name="en${k}" rows="3" aria-label="Notes for ${esc(e.date)}">${esc(e.note||'')}</textarea><label class="chk2"><input type="checkbox" name="er${k}"> Delete this entry${(e.photos||[]).length?' (its photos stay in the repo)':''}</label></div>`).join('')}<span class="help">Change a date or note, or tick Delete. Saved with the rest of the recipe.</span></fieldset>`:''}`}
   <p class="act"><button class="btn" type="submit">${isNew?'Add recipe':'Save changes'}</button> <a class="btn ghost" href="${isNew?'#/':'#/r/'+encodeURIComponent(r.id)}">Cancel</a></p>
   ${isNew?'':'<p class="act"><button class="lnk danger" type="button" id="del">Delete this recipe</button></p>'}
   </form>`;
@@ -271,6 +272,8 @@ function form(r){
     ev.preventDefault();const v=val();
     if(!v.title){toast('Add a title first.',true);f.title.focus();return}
     const made=isNew&&!f.notmade.checked;
+    const orig=isNew?[]:(r.cooked||[]).map((e,k)=>({e,k,date:f['ed'+k].value,note:f['en'+k].value.trim(),del:f['er'+k].checked}));
+    const bad=orig.find(o=>!o.del&&!o.date);if(bad){toast('Every cook log entry needs a date, or tick Delete.',true);f['ed'+bad.k].focus();return}
     if(made&&!f.madeon.value){toast('Pick the date you made it, or tick “I haven’t made it yet”.',true);f.madeon.focus();return}
     let id=r.id;
     if(isNew){id=slug(v.title);for(let n=2;R.some(x=>x.id===id)||REF.some(x=>x.id===id);n++)id=slug(v.title)+'-'+n}
@@ -284,6 +287,8 @@ function form(r){
         if(wantAY||!locked)c.season=v.season;else if(hadAY)c.season=[];
         if(JSON.stringify(c.season||[])!==prev)delete c.season_auto;
         Object.assign(c,{title:v.title,source:v.source,category:v.category,tags:v.tags,ingredients:v.ingredients,steps:v.steps,legacy_notes:v.notes,review:false});c.legacy_notes=legacyText(c);
+        if(!isNew)for(const o of orig){const i=(c.cooked||[]).findIndex(x=>x.date===o.e.date&&(x.note||'')===(o.e.note||''));if(i<0)continue;if(o.del)c.cooked.splice(i,1);else c.cooked[i]={...c.cooked[i],date:o.date,note:o.note}}
+        c.legacy_notes=legacyText(c);
         if(isNew){c.cooked=made?[{date:f.madeon.value,note:f.cooknote.value.trim(),photos:added}]:[];c.season=v.season.includes('all-year')?['all-year']:made?[]:v.season;c.legacy_notes=''}
         return c;
       },`${isNew?'Add':'Edit'} recipe: ${v.title}`);
