@@ -10,7 +10,13 @@
   ],
   "steps": [],
   "legacy_notes": "Cook at 450 for 15-30 minutes",
-  "cooked": [],
+  "cooked": [
+    {
+      "date": "2025-11-09",
+      "note": "",
+      "photos": []
+    }
+  ],
   "review": false,
   "season": [
     "autumn",
