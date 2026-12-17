@@ -1,17 +1,32 @@
 {
   "id": "salmon",
-  "title": "Salmon",
+  "title": "Gochujang Oven Salmon",
   "source": "https://www.reddit.com/r/Cooking/comments/1mwfnz3/whats_that_one_extremely_simple_dish_you_make_and/",
   "tags": [],
-  "ingredients": [],
-  "steps": [],
-  "legacy_notes": "Pat dry a 1lb salmon fillet (I like Atlantic salmon more personally), and put on a foiled baking sheet skin side down. Preheat Oven to 410ish (at my old apt I needed 420, and my new its 400 - kinda depends on if your over is totally accurate)\nMix 2 tbsp gochujang, 1 tbsp brown sugar, 1/2 tbsp sesame oil, 1.5/2 tbsp soy sauce, and grated ginger to taste (like a 1 in piece usually). Add a pinch of msg, and a spoon of gochugaru if you like it spicier. Slather this all over the salmon.\nBake for about 15 minutes (you kinda gotten do it by feel based on the thickness of your fish) and then set the over to low broil for about another 5 min to caramelize the sauce. The sauce that has dripped off the fish will char some, its okay you can easily pull that away from the side of the fillet. The fish should barely be done by then - turn off the oven and let it sit for about 4 minutes. Top with sesame seeds and finely chopped scallions.",
+  "ingredients": [
+    "Salmon",
+    "2tbsp Gochujang",
+    "1tbsp Brown Sugar",
+    "1/2 tbsp Sesame Oil",
+    "2tbsp Soy Sauce",
+    "Ginger"
+  ],
+  "steps": [
+    "Pat dry a 1lb salmon fillet (I like Atlantic salmon more personally), and put on a foiled baking sheet skin side down.",
+    "Preheat Oven to 400°F",
+    "Mix 2 tbsp gochujang, 1 tbsp brown sugar, 1/2 tbsp sesame oil, 1.5/2 tbsp soy sauce, and grated ginger to taste (like a 1 in piece usually). Slather this all over the salmon.",
+    "Bake for about 15 minutes",
+    "Then set the over to low broil for about another 5 min to caramelize the sauce. The sauce that has dripped off the fish will char some, its okay you can easily pull that away from the side of the fillet.",
+    "The fish should barely be done by then - turn off the oven and let it sit for about 4 minutes. Top with sesame seeds and finely chopped scallions."
+  ],
+  "legacy_notes": "",
   "cooked": [],
   "review": false,
   "season": [
+    "summer",
+    "autumn",
     "winter"
   ],
-  "season_auto": true,
   "category": "Main",
   "category_auto": true
 }
