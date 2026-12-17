@@ -119,7 +119,7 @@ async function run(btn,label,fn,done){
 // ---- Pieces the main page calls ---------------------------------------
 function homeBar(){return enabled()?'<span class="acts"><a class="btn ghost" href="#/menu/new">Plan a menu</a><a class="btn" href="#/add">Add recipe</a></span>':''}
 function footer(){const n=enabled()?R.filter(noIng).length+R.filter(r=>r.review).length:0;
-  return `<p class="foot">${n?`<a href="#/tidy">To tidy (${n})</a>`:''}<a href="#/settings">${enabled()?'Editing setup':'Set up editing'}</a></p>`}
+  return `<p class="foot">${n?`<a href="#/tidy">To tidy (${n})</a>`:''}</p>`}
 function recipeTools(r){
   if(!enabled())return'';
   return `<div class="tools"><button class="btn" id="madeBtn">Made it</button><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit recipe</a><button class="btn ghost" id="photoBtn">Add photos</button><input type="file" id="photoIn" accept="image/*" multiple hidden></div><div id="cookForm"></div>`;

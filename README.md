@@ -40,7 +40,7 @@ A recipe's season comes from its last cooked date. Until a recipe has a date, se
 
 ### Pre-set seasons
 
-Existing recipes have no dates, so their seasons were estimated and marked `"season_auto": true` (the site shows "(estimated)"). The estimate assumes recipes were made on Sundays in the order they appear in the original document, ending with Chicken and White Bean Stew on Dec 13, 2026, at roughly 1.5 recipes per week. Then: anything grilled is summer; soups, stews and anything that uses the oven are autumn and winter; everything else takes the season of its estimated date. Change `"season"` in a recipe file to correct one. A recipe can list more than one season.
+Existing recipes have no dates, so their seasons were estimated and marked `"season_auto": true`. The estimate assumes recipes were made on Sundays in the order they appear in the original document, ending with Chicken and White Bean Stew on Dec 13, 2026, at roughly 1.5 recipes per week. Then: anything grilled is summer; soups, stews and anything that uses the oven are autumn and winter; everything else takes the season of its estimated date. Change `"season"` in a recipe file to correct one. A recipe can list more than one season.
 
 ## Reference pages
 
@@ -58,7 +58,7 @@ Search only reads titles and ingredient lines. Recipes that are just a link plus
 
 Editing is built into the site. It switches on only in a browser where you've saved a GitHub token, so your phone and anyone else with the link see a read-only cookbook.
 
-**One-time setup:** open the site, click "Set up editing" at the bottom of the home page, and follow the steps there. In short: create a fine-grained GitHub token limited to this one repo with Contents set to Read and write, then paste it in with the repo name (`username/repo`). The token is stored only in that browser. Tokens expire (one year at most), so repeat this when it does. "Remove token from this browser" turns editing off again.
+**One-time setup:** open `https://<your-username>.github.io/<repo>/#/settings` (bookmark it; there is deliberately no link to it on the site) and follow the steps there. In short: create a fine-grained GitHub token limited to this one repo with Contents set to Read and write, then paste it in with the repo name (`username/repo`). The token is stored only in that browser. Tokens expire (one year at most), so repeat this when it does. "Remove token from this browser" turns editing off again.
 
 **What you can do:**
 - **Add recipe:** paste the whole recipe and click Fill the form, or type it in. It splits out the title, link, ingredients, steps and notes for you to check. Set the Made on date (it starts as today) and the notes from that cook; they are saved together as the first entry in the cook log. Tick "I haven't made it yet" to add a recipe with no entry, and pick its season by hand. A panel shows how search will read each ingredient, and a warning appears if the title or link is already in the cookbook. Add measurements to the steps by hand.
