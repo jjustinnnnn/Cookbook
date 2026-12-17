@@ -3,8 +3,22 @@
   "title": "Poor Man’s Soup (Jook, Cognee)",
   "source": "https://www.madewithlau.com/recipes/chicken-congee",
   "tags": [],
-  "ingredients": [],
-  "steps": [],
+  "ingredients": [
+    "Congee: white rice, water, ginger",
+    "Chicken Marinade: chicken, cornstarch, oyster sauce, water, chicken bouillon, vegetable oil",
+    "Additional Seasonings: salt, chicken bouillon",
+    "Garnishes: green onion, cilantro"
+  ],
+  "steps": [
+    "Wash rice",
+    "Boil water, chop veggies",
+    "Cut the chicken (12 oz) into thin slices and place it in a bowl to marinate. Add oyster sauce (1 Tbsp), cornstarch (2 tsp), chicken bouillon (½ tsp), and water (2 Tbsp). Mix and massage the chicken and the marinade together for 30 seconds until there's no liquid left. Then, add vegetable oil (2 Tbsp) to the bowl and mix it around with chopsticks for another 20 to 30 seconds. The cornstarch helps glue the flavors to the chicken, and lock the juices inside the meat. The oil helps prevent the chicken from clumping together, and also helps seal the juices inside the chicken as well.",
+    "Pour the boiled water (8 cup) from earlier into a pot, set on high heat, and wait for the pot to boil before adding the rice (1 rice cup). It's important not to add the rice before the pot starts boiling. Once the pot (water only) is boiling, add the rice and stir it around a bit. Another important tip: Don't stir the rice once the pot is boiling yet again, otherwise it will be more likely to stick to the bottom of the pot. We'll cover the pot (water and rice) and wait until it's boiling again. Once the pot is boiling again, we'll partially cover the pot and let it cook at medium heat for 25 minutes. Depending on what \"medium heat\" is for your stove, you might need to cook it for longer than that.",
+    "Once we've hit 25 minutes, we can either proceed with this step or cook it for longer. When my wife and I recreated this recipe using my dad's instructions, I had to cook it for another 10 minutes longer because my \"medium heat\" wasn't hot enough. Our grains of rice were still fairly solid. It really depends on your stove, and a bit of trial and error. Anyway, if you're happy with where your rice is at, start whisking the pot rapidly and constantly for 2 to 3 minutes. This helps speed up our cooking time, and helps break down the rice into smaller, fluffier pieces.",
+    "Set the stove to high heat, and slowly add the chicken over the course of 30 to 60 seconds, stirring constantly as you go. If you add it all at once, it will clump up. Stir the chicken around for another 1 to 2 minutes. Once the pot is boiling again, check to see that the chicken is cooked through.",
+    "Almost there! Add the strips of ginger, as well as salt (1 tsp) and chicken bouillon (1 tsp). Stir everything around for 20 to 30 seconds.",
+    "Turn off the heat, and pour the jook into your favorite bowl. Garnish with the green onions and cilantro. Call your loved ones over - it's time to eat!"
+  ],
   "legacy_notes": "Used beef broth instead of chicken bouillon. Might be better to cook chicken separately, didn’t like the texture of it boiled",
   "cooked": [],
   "review": false,
