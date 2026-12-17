@@ -79,6 +79,7 @@ form .f legend{padding:0;font-weight:600}
 .f input[type=text],.f input[type=url],.f input[type=date],.f input[type=password],.f select,.f textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
 .f textarea{line-height:1.5}
 .f input[type=file]{display:block;margin-top:6px;font:inherit;font-weight:400}
+.linkbtn{display:block;margin:4px 0 0;padding:0;border:0;background:none;color:var(--blue);font:inherit;font-size:14px;font-weight:400;text-decoration:underline;cursor:pointer}
 .help{display:block;color:var(--mute);font-size:14px;font-weight:400;margin:4px 0 0}
 .checks label{display:inline-block;margin:6px 18px 0 0;font-weight:400}
 .chk{display:inline-block;margin:0 8px 8px 0}.chk img{vertical-align:middle;border-radius:4px;object-fit:cover}
@@ -97,6 +98,12 @@ fieldset.f input[type=date]{max-width:220px}
 <body><main id="app"><p class="mute">Loading…</p></main>
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
+// Links in recipe text: [words](https://…) or a bare https://… address.
+const rich=s=>esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g,(m,t,u,b)=>{
+  if(u)return`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  let d=b;try{d=new URL(b.replace(/&amp;/g,'&')).hostname.replace(/^www\./,'')}catch(e){}
+  return`<a href="${b}" target="_blank" rel="noopener">${d}</a>`});
+const plain=s=>String(s).replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g,'$1').replace(/https?:\/\/\S+/g,' ');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STOP=new Set('cup cups tablespoon tablespoons tbsp tsp teaspoon teaspoons pound pounds lb lbs ounce ounces oz clove cloves can cans large small medium fresh fine kosher ground of a the or and plus more to taste about freshly pinch dash package bunch stick sticks'.split(' '));
 const stem=w=>w.replace(/ies$/,'y').replace(/oes$/,'o').replace(/(ch|sh|x)es$/,'$1').replace(/([^s])s$/,'$1');
@@ -118,7 +125,7 @@ const normHead=l=>{const h=headOf(l);return h===null?l:'## '+h};
 // Steps list: a line starting with ## is a heading; numbering restarts under each heading.
 function stepsHtml(steps){
   const out=[];let items=[];
-  const flush=()=>{if(items.length){out.push(`<ol class="steps">${items.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`);items=[]}};
+  const flush=()=>{if(items.length){out.push(`<ol class="steps">${items.map(s=>`<li>${rich(s)}</li>`).join('')}</ol>`);items=[]}};
   for(const raw of steps||[]){const s=cleanStep(raw);if(!s)continue;if(headOf(s)!==null){flush();out.push(`<h3 class="sh">${esc(headOf(s))}</h3>`)}else items.push(s)}
   flush();return out.join('');
 }
@@ -152,8 +159,8 @@ let R=[],REF=[],pat=null,state={q:'',t:'',s:'',l:false,sort:'az',open:''};
 // Search index for one recipe: title words, one word list per ingredient line, and one per note.
 function prep(r){
   r._t=clean(r.title);
-  r._i=r.ingredients.map(l=>headOf(l)!==null?[]:clean(l));
-  r._n=[...(r.cooked||[]).map(c=>c.note),r.legacy_notes].map(s=>(s||'').trim()).filter(Boolean).map(s=>({text:s,w:clean(s)}));
+  r._i=r.ingredients.map(l=>headOf(l)!==null?[]:clean(plain(l)));
+  r._n=[...(r.cooked||[]).map(c=>c.note),r.legacy_notes].map(s=>(s||'').trim()).filter(Boolean).map(s=>({text:s,w:clean(plain(s))}));
   return r;
 }
 function noteSnippet(text){ // a short stretch of the note around the first match
@@ -295,10 +302,10 @@ function recipe(id){
   if(!r){app.innerHTML='<p>That recipe isn’t here. <a href="#/">Back to all recipes</a></p>';return}
   document.title=r.title+' · Recipes';
   let host='';try{host=new URL(r.source).hostname.replace(/^www\./,'')}catch(e){}
-  const ing=r.ingredients.map(l=>headOf(l)!==null?`<li class="g">${esc(headOf(l))}</li>`:`<li>${esc(l)}</li>`).join('');
+  const ing=r.ingredients.map(l=>headOf(l)!==null?`<li class="g">${esc(headOf(l))}</li>`:`<li>${rich(l)}</li>`).join('');
   const ed=window.Editor&&Editor.enabled();
-  const entries=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}${c.note?'':' <span class="ck" role="img" aria-label="Made">✓</span>'}</b>${c.note?`<p>${esc(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}${ed?Editor.entryTools(r,i):''}</div>`).join('');
-  const ln=legacyText(r),undated=ln?`<div class="entry"><b>Notes</b><p>${esc(ln)}</p></div>`:'';
+  const entries=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}${c.note?'':' <span class="ck" role="img" aria-label="Made">✓</span>'}</b>${c.note?`<p>${rich(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}${ed?Editor.entryTools(r,i):''}</div>`).join('');
+  const ln=legacyText(r),undated=ln?`<div class="entry"><b>Notes</b><p>${rich(ln)}</p></div>`:'';
   const log=entries+undated||'<p class="mute">Nothing logged yet.</p>';
   const gal=(r.photos||[]).length?`<section><h2>Photos</h2><div class="gal">${r.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>`).join('')}</div></section>`:'';
   app.innerHTML=`<a class="back" href="#/">← All recipes</a>

@@ -230,7 +230,7 @@ function form(r){
   <fieldset class="f"><legend>Season</legend><div class="checks">${SEAS.map(s=>`<label><input type="checkbox" name="season" value="${s}"${seas.includes(s)?' checked':''}${(isNew&&locked)||seas.includes('all-year')?' disabled':''}> ${cap(s)}</label>`).join('')}<label><input type="checkbox" name="season" value="all-year"${seas.includes('all-year')?' checked':''}> All year</label></div>
    <p class="help" id="seasonHelp"></p></fieldset>
   <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).join(', '))}" placeholder="dinner, weeknight"><span class="help">Separate with commas.</span></label>
-  <label class="f">Ingredients<textarea name="ingredients" rows="10">${esc((r.ingredients||[]).join('\n'))}</textarea><span class="help">One per line. Start a line with ## for a group heading, like ## For the sauce. Search reads only these lines and the title.</span></label>
+  <label class="f">Ingredients<textarea name="ingredients" rows="10">${esc((r.ingredients||[]).join('\n'))}</textarea><span class="help">One per line. Start a line with ## for a group heading, like ## For the sauce. Search reads only these lines and the title. For a link, use Add link or type [words](https://…).</span></label>
   <div id="prev"></div>
   <label class="f">Steps<textarea name="steps" rows="14">${esc((r.steps||[]).map(cleanStep).filter(Boolean).join('\n\n'))}</textarea><span class="help">Leave a blank line between steps. Start a line with ## for a heading, like ## For the sauce. Type amounts into the steps yourself if you want them there.</span></label>
   <div id="sprev"></div>
@@ -255,10 +255,20 @@ function form(r){
     el.innerHTML=d.length?`Already in the cookbook: ${d.map(x=>`<a href="#/r/${encodeURIComponent(x.id)}">${esc(x.title)}</a>`).join(', ')}.`:'';
     const ing=v.ingredients.filter(l=>headOf(l)===null);
     const setPrev=(id,html)=>{const el=$('#'+id),was=el.querySelector('details');const open=was?was.open:false;el.innerHTML=html;if(open&&el.querySelector('details'))el.querySelector('details').open=true};
-    setPrev('prev',ing.length?`<details class="prevbox"><summary>Formatted preview</summary><ul>${ing.slice(0,40).map(l=>`<li>${esc(l)} <small>→ ${esc(clean(l).join(' ')||'nothing searchable')}</small></li>`).join('')}</ul></details>`:'<p class="help">No ingredients yet, so ingredient searches won’t find this recipe.</p>');
+    setPrev('prev',ing.length?`<details class="prevbox"><summary>Formatted preview</summary><ul>${ing.slice(0,40).map(l=>`<li>${rich(l)} <small>→ ${esc(clean(plain(l)).join(' ')||'nothing searchable')}</small></li>`).join('')}</ul></details>`:'<p class="help">No ingredients yet, so ingredient searches won’t find this recipe.</p>');
     const st=v.steps.map(cleanStep).filter(Boolean);
     setPrev('sprev',st.length?`<details class="prevbox"><summary>Formatted preview</summary>${stepsHtml(st)}</details>`:'');
   }
+  // "Add link" button under every free-text box: wraps the selected words as [words](address).
+  f.querySelectorAll('textarea').forEach(t=>{
+    if(!/^(ingredients|steps|notes|mnote|note|en\d+)$/.test(t.name))return;
+    const b=document.createElement('button');b.type='button';b.className='linkbtn';b.textContent='Add link';
+    b.onclick=()=>{
+      const a=t.selectionStart,z=t.selectionEnd;let words=t.value.slice(a,z);
+      if(!words)words=prompt('Words to show as the link')||'';if(!words)return;
+      const url=(prompt('Web address (https://…)')||'').trim();if(!/^https?:\/\/\S+$/.test(url))return toast('That needs to start with https://');
+      t.setRangeText('['+words+']('+url+')',a,z,'end');t.dispatchEvent(new Event('input',{bubbles:true}));t.focus()};
+    t.insertAdjacentElement('afterend',b)});
   f.addEventListener('input',check);check();
   if(!isNew)f.madeit.onchange=()=>{$('#madeFields').hidden=!f.madeit.checked};
   const ayBox=f.querySelector('[name=season][value=all-year]');
