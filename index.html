@@ -13,7 +13,7 @@ main{max-width:960px;margin:0 auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,3
 h1,h2,h3,.t{font-family:'Young Serif',Georgia,serif;font-weight:400}
 a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .mute{color:var(--mute)}
-#q{width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;color:var(--ink);font:400 clamp(28px,6vw,54px)/1.1 'Young Serif',Georgia,serif;padding:6px 0 14px;border-radius:0;outline:none;-webkit-appearance:none}
+#q{text-align:center;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;color:var(--ink);font:400 clamp(24px,5vw,54px)/1.1 'Young Serif',Georgia,serif;padding:6px 0 14px;border-radius:0;outline:none;-webkit-appearance:none}
 #q:focus{border-color:var(--blue)} #q::placeholder{color:#93A5A8}
 .filters{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
 .fg,.opt,.so,.cl{font:inherit;font-size:15px;background:none;border:0;padding:4px 0;color:var(--mute);cursor:pointer}
@@ -48,7 +48,7 @@ mark{background:var(--lemon);color:inherit;padding:0 2px;border-radius:2px}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 8px}
 .meta{color:var(--mute);margin:0 0 28px}
 .rec{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:44px}
-@media(max-width:600px){#q{font-size:clamp(18px,5.6vw,28px)}}
+@media(max-width:600px){#q{font-size:clamp(15px,4.6vw,26px)}}
 @media(max-width:760px){.rec{grid-template-columns:1fr;gap:24px}}
 aside{align-self:start;position:sticky;top:20px}
 @media(max-width:760px){aside{position:static}}
@@ -138,22 +138,40 @@ const phSrc=p=>PH[p]||p, thumb=p=>{const t=p.replace(/\.jpg$/,'-t.jpg');return P
 const cover=r=>{const c=[...r.cooked].sort((a,b)=>b.date.localeCompare(a.date)).find(c=>(c.photos||[]).length);return c?c.photos[c.photos.length-1]:(r.photos||[]).slice(-1)[0]||''};
 let R=[],REF=[],pat=null,state={q:'',t:'',s:'',l:false,sort:'az',open:''};
 
+// Search index for one recipe: title words, one word list per ingredient line, and one per note.
+function prep(r){
+  r._t=clean(r.title);
+  r._i=r.ingredients.map(l=>l.startsWith('## ')?[]:clean(l));
+  r._n=[...(r.cooked||[]).map(c=>c.note),r.legacy_notes].map(s=>(s||'').trim()).filter(Boolean).map(s=>({text:s,w:clean(s)}));
+  return r;
+}
+function noteSnippet(text){ // a short stretch of the note around the first match
+  const m=pat&&new RegExp(pat.source,'i').exec(text);if(!m)return 'Note: '+text.slice(0,110);
+  const a=Math.max(0,m.index-45),b=Math.min(text.length,m.index+m[0].length+65);
+  return 'Note: '+(a?'…':'')+text.slice(a,b).replace(/\s+/g,' ').trim()+(b<text.length?'…':'');
+}
 function search(q){
-  const w=q.toLowerCase().split(/\s+/).filter(Boolean);
+  // A word that STARTS with a dash excludes (-onion). Dashes inside a word (tomato-ginger) just join two search words.
   const cl=a=>a.map(x=>stem(x.replace(/[^a-z]/g,''))).filter(Boolean);
-  const pos=cl(w.filter(x=>x[0]!='-')), neg=cl(w.filter(x=>x[0]=='-').map(x=>x.slice(1)));
+  const pw=[],nw=[];
+  for(const tok of q.toLowerCase().split(/\s+/).filter(Boolean)){
+    const ex=/^[-–—]+[a-z]/.test(tok);
+    (ex?nw:pw).push(...tok.split(/[-–—]+/).filter(Boolean));
+  }
+  const pos=cl(pw),neg=cl(nw);
   pat=pos.length?new RegExp('\\b('+pos.join('|')+')[a-z]*','gi'):null;
   const hit=(t,s)=>t.some(x=>x.startsWith(s)), out=[];
   for(const r of R){
     if(neg.some(s=>hit(r._t,s)||r._i.some(t=>hit(t,s))))continue;
-    let score=0,hits=new Set(),ok=true;
+    let score=0,hits=new Set(),nh=new Set(),ok=true;
     for(const s of pos){
-      const th=hit(r._t,s), ih=[];
+      const th=hit(r._t,s), ih=[], nn=[];
       r._i.forEach((t,i)=>{if(hit(t,s))ih.push(i)});
-      if(!th&&!ih.length){ok=false;break}
-      score+=th?3:1; ih.forEach(i=>hits.add(i));
+      (r._n||[]).forEach((n,i)=>{if(hit(n.w,s))nn.push(i)});
+      if(!th&&!ih.length&&!nn.length){ok=false;break}
+      score+=th?3:ih.length?1:0.5; ih.forEach(i=>hits.add(i)); nn.forEach(i=>nh.add(i));
     }
-    if(ok)out.push({r,s:score,hits:[...hits].slice(0,3).map(i=>r.ingredients[i])});
+    if(ok)out.push({r,s:score,hits:[...hits].slice(0,3).map(i=>r.ingredients[i]),notes:[...nh].slice(0,1).map(i=>r._n[i].text)});
   }
   // Reference pages (Grilling, To Do, Do not make again): title or any line, same rules
   for(const r of REF){
@@ -172,10 +190,10 @@ function search(q){
 }
 const hl=t=>{t=esc(t);return pat?t.replace(pat,'<mark>$&</mark>'):t};
 
-function row({r,hits}){
+function row({r,hits,notes}){
   if(r.kind=='reference')return `<a class="row" href="#/r/${encodeURIComponent(r.id)}"><div class="rb"><span class="t">${hl(r.title)}</span><span class="m">Reference</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</div></a>`;
   const d=last(r);
-  return `<a class="row" href="#/r/${encodeURIComponent(r.id)}"><div class="rb"><span class="t">${hl(r.title)}</span><span class="m">${d?fmt(d):''}</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</div>${cover(r)?`<img class="th" src="${esc(thumb(cover(r)))}" alt="" loading="lazy">`:''}</a>`;
+  return `<a class="row" href="#/r/${encodeURIComponent(r.id)}"><div class="rb"><span class="t">${hl(r.title)}</span><span class="m">${d?fmt(d):''}</span>${hits.length||(notes||[]).length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}${(notes||[]).map(n=>`<div>${hl(noteSnippet(n))}</div>`).join('')}</div>`:''}</div>${cover(r)?`<img class="th" src="${esc(thumb(cover(r)))}" alt="" loading="lazy">`:''}</a>`;
 }
 
 function menuItem(it){
@@ -213,7 +231,7 @@ function references(){
 function home(){
   document.title='Recipes';
   const mh=menuBlocks();
-  app.innerHTML=`<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search titles and ingredients" aria-label="Search titles and ingredients" value="${esc(state.q)}">
+  app.innerHTML=`<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search titles, ingredients and notes" aria-label="Search titles, ingredients and notes" value="${esc(state.q)}">
   <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="t" aria-expanded="false">Type<span></span></button><button class="fg" data-g="s" aria-expanded="false">Season<span></span></button><button class="fg" data-g="l" aria-pressed="false">Last made<span></span></button><button class="cl" id="clear" hidden>Clear</button>${window.Editor?Editor.homeBar():''}</div>
   <div id="opts" class="opts"></div><div id="sortbar" class="sortbar" hidden></div><div id="res"></div></div>
   <div id="menus"${''}>${mh}</div>
@@ -243,11 +261,10 @@ function update(){
   rs=rs.filter(x=>x.r.kind=='reference'?!state.t&&!state.s&&!state.l:(!state.t||x.r.category==state.t)&&(!state.s||seasonMatch(x.r,state.s)));
   const ld=x=>x.r.kind=='reference'?'':last(x.r)||'';
   if(state.l)rs=rs.filter(x=>ld(x)).sort((a,b)=>ld(b).localeCompare(ld(a))||b.s-a.s||a.r.title.localeCompare(b.r.title)).slice(0,10); // the ten most recently made
-  else rs.sort((a,b)=>(state.sort=='last'?ld(b).localeCompare(ld(a)):0)||b.s-a.s||a.r.title.localeCompare(b.r.title));
+  else rs.sort((a,b)=>b.s-a.s||a.r.title.localeCompare(b.r.title));
   bar.hidden=false;
   const nr=rs.filter(x=>x.r.kind=='reference').length,nn=rs.length-nr;
-  bar.innerHTML=`<span>${state.l?'Showing the '+nn+' most recent':nn+' recipe'+(nn==1?'':'s')}${nr?` + ${nr} reference${nr==1?'':'s'}`:''}</span>${state.l?'':`<span>Sort<button class="so" data-sort="az" aria-pressed="${state.sort=='az'}">A–Z</button><button class="so" data-sort="last" aria-pressed="${state.sort=='last'}">Last made</button></span>`}`;
-  bar.querySelectorAll('.so').forEach(b=>b.onclick=()=>{state.sort=b.dataset.sort;update()});
+  bar.innerHTML=`<span>${state.l?'Showing the '+nn+' most recent':nn+' recipe'+(nn==1?'':'s')}${nr?` + ${nr} reference${nr==1?'':'s'}`:''}</span>`;
   $('#res').innerHTML=rs.length?rs.map(row).join(''):'<p class="mute">Nothing matches. Try a shorter word, or remove a - exclusion.</p>';
 }
 
@@ -308,7 +325,7 @@ fetch('index.json').then(r=>r.json()).then(d=>{
   d.menus=d.menus||[];
   if(window.Editor)Editor.overlay(d.recipes,d.menus);
   MENUS=d.menus;
-  REF=d.recipes.filter(r=>r.kind=='reference');R=d.recipes.filter(r=>r.kind!='reference');R.forEach(r=>{foldNotes(r);r._t=clean(r.title);r._i=r.ingredients.map(l=>l.startsWith('## ')?[]:clean(l))});route();
+  REF=d.recipes.filter(r=>r.kind=='reference');R=d.recipes.filter(r=>r.kind!='reference');R.forEach(r=>{foldNotes(r);prep(r)});route();
 }).catch(()=>{app.innerHTML='<p>Couldn’t load index.json. If you opened this file directly, run <code>python3 -m http.server</code> in this folder and visit localhost:8000.</p>'});
 </script>
 <script src="editor.js"></script></body></html>
