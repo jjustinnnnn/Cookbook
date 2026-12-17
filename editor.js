@@ -238,26 +238,29 @@ function form(r){
   <label class="f">Notes from this cook<textarea name="cooknote" rows="4" placeholder="What you changed, how it turned out"></textarea></label>
   <label class="f">Photos<input type="file" name="photos" accept="image/*" multiple></label>`
   :`${(r.cooked||[]).length?'':`<label class="f">Notes<textarea name="notes" rows="4">${esc(legacyText(r))}</textarea><span class="help">Notes without a date. Once you log a cook, they move into the first entry.</span></label>`}
-  ${(r.cooked||[]).length?`<fieldset class="f"><legend>Cook Log</legend>${[...r.cooked].map((e,k)=>`<div class="entry"><input type="date" name="ed${k}" value="${esc(e.date)}" required><textarea name="en${k}" rows="3" aria-label="Notes for ${esc(e.date)}">${esc(e.note||'')}</textarea><label class="chk2"><input type="checkbox" name="er${k}"> Delete this entry${(e.photos||[]).length?' (its photos stay in the repo)':''}</label></div>`).join('')}<span class="help">Change a date or note, or tick Delete. Saved with the rest of the recipe.</span></fieldset>`:''}`}
+  ${(r.cooked||[]).length?`<fieldset class="f"><legend>Cook Log</legend>${[...r.cooked].map((e,k)=>`<div class="entry"><input type="date" name="ed${k}" value="${esc(e.date)}" required><textarea name="en${k}" rows="3" aria-label="Notes for ${esc(e.date)}">${esc(e.note||'')}</textarea><label class="chk2"><input type="checkbox" name="er${k}"> Delete this entry${(e.photos||[]).length?' (its photos stay in the repo)':''}</label></div>`).join('')}<span class="help">Change a date or note, or tick Delete. Saved with the rest of the recipe.</span></fieldset>`:''}
+  <fieldset class="f" id="madeSet"><legend>Made it</legend><label class="chk2"><input type="checkbox" name="madeit"> Add a new entry to the Cook Log</label>
+  <div id="madeFields" hidden><label class="f">Made on<input type="date" name="mdate" value="${today()}"></label><label class="f">Notes<textarea name="mnote" rows="3" placeholder="What you changed, how it turned out"></textarea></label><label class="f">Photos<input type="file" name="mphotos" accept="image/*" multiple></label></div></fieldset>`}
   <p class="act"><button class="btn" type="submit">${isNew?'Add recipe':'Save changes'}</button> <a class="btn ghost" href="${isNew?'#/':'#/r/'+encodeURIComponent(r.id)}">Cancel</a></p>
   ${isNew?'':'<p class="act"><button class="lnk danger" type="button" id="del">Delete this recipe</button></p>'}
   </form>`;
   const f=$('#rf');
   const val=()=>({title:f.title.value.trim(),source:f.source.value.trim(),category:f.category.value,
     season:[...f.querySelectorAll('[name=season]:checked')].map(x=>x.value),tags:f.tags.value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),
-    ingredients:lines(f.ingredients.value),steps:lines(f.steps.value),notes:f.notes?f.notes.value.trim():''});
+    ingredients:lines(f.ingredients.value).map(normHead),steps:lines(f.steps.value).map(normHead),notes:f.notes?f.notes.value.trim():''});
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,''),base=u=>u.split('?')[0].replace(/\/$/,'');
   function check(){
     const v=val(),d=R.filter(x=>x.id!==r.id&&((v.title&&norm(x.title)===norm(v.title))||(v.source&&x.source&&base(x.source)===base(v.source))));
     const el=$('#dup');el.hidden=!d.length;
     el.innerHTML=d.length?`Already in the cookbook: ${d.map(x=>`<a href="#/r/${encodeURIComponent(x.id)}">${esc(x.title)}</a>`).join(', ')}.`:'';
-    const ing=v.ingredients.filter(l=>!l.startsWith('## '));
+    const ing=v.ingredients.filter(l=>headOf(l)===null);
     const setPrev=(id,html)=>{const el=$('#'+id),was=el.querySelector('details');const open=was?was.open:false;el.innerHTML=html;if(open&&el.querySelector('details'))el.querySelector('details').open=true};
     setPrev('prev',ing.length?`<details class="prevbox"><summary>Formatted preview</summary><ul>${ing.slice(0,40).map(l=>`<li>${esc(l)} <small>→ ${esc(clean(l).join(' ')||'nothing searchable')}</small></li>`).join('')}</ul></details>`:'<p class="help">No ingredients yet, so ingredient searches won’t find this recipe.</p>');
     const st=v.steps.map(cleanStep).filter(Boolean);
     setPrev('sprev',st.length?`<details class="prevbox"><summary>Formatted preview</summary>${stepsHtml(st)}</details>`:'');
   }
   f.addEventListener('input',check);check();
+  if(!isNew)f.madeit.onchange=()=>{$('#madeFields').hidden=!f.madeit.checked};
   const ayBox=f.querySelector('[name=season][value=all-year]');
   const syncSeason=()=>{
     const ay=ayBox.checked,made=isNew?!f.notmade.checked:locked;
@@ -276,14 +279,15 @@ function form(r){
   f.onsubmit=async ev=>{
     ev.preventDefault();const v=val();
     if(!v.title){toast('Add a title first.',true);f.title.focus();return}
-    const made=isNew&&!f.notmade.checked;
+    const made=isNew&&!f.notmade.checked,madeIt=!isNew&&f.madeit.checked;
+    if(madeIt&&!f.mdate.value){toast('Pick the date you made it.',true);f.mdate.focus();return}
     const orig=isNew?[]:(r.cooked||[]).map((e,k)=>({e,k,date:f['ed'+k].value,note:f['en'+k].value.trim(),del:f['er'+k].checked}));
     const bad=orig.find(o=>!o.del&&!o.date);if(bad){toast('Every cook log entry needs a date, or tick Delete.',true);f['ed'+bad.k].focus();return}
     if(made&&!f.madeon.value){toast('Pick the date you made it, or tick “I haven’t made it yet”.',true);f.madeon.focus();return}
     let id=r.id;
     if(isNew){id=slug(v.title);for(let n=2;R.some(x=>x.id===id)||REF.some(x=>x.id===id);n++)id=slug(v.title)+'-'+n}
     await run(f.querySelector('button[type=submit]'),'Saving…',async()=>{
-      const added=made?await uploadPhotos(id,f.photos.files):[];
+      const added=made?await uploadPhotos(id,f.photos.files):(madeIt?await uploadPhotos(id,f.mphotos.files):[]);
       const next=await saveRecipe(id,cur=>{
         if(isNew&&cur)throw new Error('A recipe with this file name already exists. Change the title slightly.');
         const c=cur||{id,source:'',tags:[],ingredients:[],steps:[],legacy_notes:'',season:[],category:'Main',cooked:[],photos:[]};
@@ -297,7 +301,8 @@ function form(r){
         if(!isNew&&locked&&!wantAY){const ds=(c.cooked||[]).map(x=>x.date).sort().pop(),der=ds?seasonOf(ds):null;
           if(v.season.length&&!(v.season.length===1&&v.season[0]===der)){c.season=v.season;c.season_override=true}else{c.season=[];delete c.season_override}
           delete c.season_auto}
-        c.legacy_notes=legacyText(c);
+        if(madeIt)(c.cooked=c.cooked||[]).push({date:f.mdate.value,note:f.mnote.value.trim(),photos:added});
+        foldNotes(c);c.legacy_notes=legacyText(c);
         if(isNew){c.cooked=made?[{date:f.madeon.value,note:f.cooknote.value.trim(),photos:added}]:[];c.season=v.season.includes('all-year')?['all-year']:made?[]:v.season;c.legacy_notes=''}
         return c;
       },`${isNew?'Add':'Edit'} recipe: ${v.title}`);
@@ -464,7 +469,7 @@ function refParse(txt){
   const out=[];let cur=null;
   for(const raw of txt.split('\n')){
     const l=raw.trim();if(!l)continue;
-    if(l.startsWith('## ')){cur={heading:l.slice(3).trim(),lines:[]};out.push(cur);continue}
+    if(headOf(l)!==null){cur={heading:headOf(l),lines:[]};out.push(cur);continue}
     if(!cur){cur={heading:'',lines:[]};out.push(cur)}
     cur.lines.push(l);
   }

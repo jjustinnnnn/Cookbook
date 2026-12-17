@@ -112,11 +112,14 @@ function foldNotes(c){
   if(ln){let k=0;c.cooked.forEach((e,i)=>{if(e.date<c.cooked[k].date)k=i});const e=c.cooked[k];e.note=[(e.note||'').trim(),ln].filter(Boolean).join('\n\n')}
   c.legacy_notes='';return c;
 }
+// "##Prep" and "## Prep" both mean a heading.
+const headOf=l=>{const m=/^\s*##\s*(\S.*)$/.exec(l||'');return m?m[1].trim():null};
+const normHead=l=>{const h=headOf(l);return h===null?l:'## '+h};
 // Steps list: a line starting with ## is a heading; numbering restarts under each heading.
 function stepsHtml(steps){
   const out=[];let items=[];
   const flush=()=>{if(items.length){out.push(`<ol class="steps">${items.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`);items=[]}};
-  for(const raw of steps||[]){const s=cleanStep(raw);if(!s)continue;if(s.startsWith('## ')){flush();out.push(`<h3 class="sh">${esc(s.slice(3))}</h3>`)}else items.push(s)}
+  for(const raw of steps||[]){const s=cleanStep(raw);if(!s)continue;if(headOf(s)!==null){flush();out.push(`<h3 class="sh">${esc(headOf(s))}</h3>`)}else items.push(s)}
   flush();return out.join('');
 }
 const cleanStep=s=>String(s).replace(/^\s*(step\s*\d+\s*[:.\-–)]?\s*|\d+[.)]\s+)/i,'').trim();
@@ -130,7 +133,7 @@ const dayLong=s=>new Date(s+'T00:00').toLocaleDateString(undefined,{weekday:'lon
 const urlKey=u=>{try{const x=new URL(u),h=x.hostname.replace(/^www\./,'').toLowerCase(),m=x.pathname.match(/recipes\/(\d+)/);return m&&h.endsWith('nytimes.com')?'nyt:'+m[1]:h+x.pathname.replace(/\/$/,'').toLowerCase()}catch(e){return ''}};
 const recipeFor=u=>{const k=urlKey(u);return k?R.find(r=>r.source&&urlKey(r.source)===k):null};
 const slugTitle=u=>{try{const t=new URL(u).pathname.split('/').filter(Boolean).pop().replace(/^\d+-/,'').replace(/[-_]+/g,' ').trim();return t?t[0].toUpperCase()+t.slice(1):new URL(u).hostname}catch(e){return u}};
-const noIng=r=>!r.ingredients.some(l=>!l.startsWith('## '));
+const noIng=r=>!r.ingredients.some(l=>headOf(l)===null);
 const last=r=>r.cooked.reduce((a,c)=>c.date>a?c.date:a,'');
 const fmt=d=>new Date(d+'T00:00').toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
 // Astronomical seasons: spring Mar 20, summer Jun 21, autumn Sep 22, winter Dec 21.
@@ -149,7 +152,7 @@ let R=[],REF=[],pat=null,state={q:'',t:'',s:'',l:false,sort:'az',open:''};
 // Search index for one recipe: title words, one word list per ingredient line, and one per note.
 function prep(r){
   r._t=clean(r.title);
-  r._i=r.ingredients.map(l=>l.startsWith('## ')?[]:clean(l));
+  r._i=r.ingredients.map(l=>headOf(l)!==null?[]:clean(l));
   r._n=[...(r.cooked||[]).map(c=>c.note),r.legacy_notes].map(s=>(s||'').trim()).filter(Boolean).map(s=>({text:s,w:clean(s)}));
   return r;
 }
@@ -292,7 +295,7 @@ function recipe(id){
   if(!r){app.innerHTML='<p>That recipe isn’t here. <a href="#/">Back to all recipes</a></p>';return}
   document.title=r.title+' · Recipes';
   let host='';try{host=new URL(r.source).hostname.replace(/^www\./,'')}catch(e){}
-  const ing=r.ingredients.map(l=>l.startsWith('## ')?`<li class="g">${esc(l.slice(3))}</li>`:`<li>${esc(l)}</li>`).join('');
+  const ing=r.ingredients.map(l=>headOf(l)!==null?`<li class="g">${esc(headOf(l))}</li>`:`<li>${esc(l)}</li>`).join('');
   const ed=window.Editor&&Editor.enabled();
   const entries=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}${c.note?'':' <span class="ck" role="img" aria-label="Made">✓</span>'}</b>${c.note?`<p>${esc(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}${ed?Editor.entryTools(r,i):''}</div>`).join('');
   const ln=legacyText(r),undated=ln?`<div class="entry"><b>Notes</b><p>${esc(ln)}</p></div>`:'';
