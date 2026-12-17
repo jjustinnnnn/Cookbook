@@ -13,7 +13,7 @@ main{max-width:960px;margin:0 auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,3
 h1,h2,h3,.t{font-family:'Young Serif',Georgia,serif;font-weight:400}
 a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .mute{color:var(--mute)}
-#q{text-align:center;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;color:var(--ink);font:400 clamp(24px,5vw,54px)/1.1 'Young Serif',Georgia,serif;padding:6px 0 14px;border-radius:0;outline:none;-webkit-appearance:none}
+#q{text-align:left;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;color:var(--ink);font:400 clamp(24px,5vw,54px)/1.1 'Young Serif',Georgia,serif;padding:6px 0 14px;border-radius:0;outline:none;-webkit-appearance:none}
 #q:focus{border-color:var(--blue)} #q::placeholder{color:#93A5A8}
 .filters{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
 .fg,.opt,.so,.cl{font:inherit;font-size:15px;background:none;border:0;padding:4px 0;color:var(--mute);cursor:pointer}
@@ -231,7 +231,7 @@ function references(){
 function home(){
   document.title='Recipes';
   const mh=menuBlocks();
-  app.innerHTML=`<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search titles, ingredients and notes" aria-label="Search titles, ingredients and notes" value="${esc(state.q)}">
+  app.innerHTML=`<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search recipes or ingredients" aria-label="Search recipes or ingredients" value="${esc(state.q)}">
   <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="t" aria-expanded="false">Type<span></span></button><button class="fg" data-g="s" aria-expanded="false">Season<span></span></button><button class="fg" data-g="l" aria-pressed="false">Last made<span></span></button><button class="cl" id="clear" hidden>Clear</button>${window.Editor?Editor.homeBar():''}</div>
   <div id="opts" class="opts"></div><div id="sortbar" class="sortbar" hidden></div><div id="res"></div></div>
   <div id="menus"${''}>${mh}</div>
