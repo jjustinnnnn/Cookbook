@@ -23,7 +23,7 @@ a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset
 main.start{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
 .start .opts{min-height:44px}
 .start .refs{margin-top:56px}
-.menu{margin:0 0 40px}.menu+.menu{padding-top:36px;border-top:1px solid var(--line)}#menus{margin-top:44px}#menus:empty{display:none}
+.rlabel{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:36px 0 6px}.menu{margin:0 0 40px}.menu+.menu{padding-top:36px;border-top:1px solid var(--line)}#menus{margin-top:44px}#menus:empty{display:none}
 .mlabel{color:var(--mute);margin:0 0 6px}
 .mdate{color:var(--mute);margin:0 0 8px}
 .ms{font-size:20px;margin:24px 0 6px}
@@ -32,6 +32,7 @@ main.start{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column
 
 .opts{display:flex;gap:2px 22px;flex-wrap:wrap;margin:8px 0 0}
 .sortbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:15px;margin:22px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.sortbar[hidden]{display:none}
 .sortbar .so{margin-left:18px}
 .hint{margin-top:44px;max-width:44ch}
 .refs{margin-top:72px;font-size:15px}.refs a{margin-right:22px;color:var(--mute)}.refs a:hover{color:var(--blue)}
@@ -47,6 +48,7 @@ mark{background:var(--lemon);color:inherit;padding:0 2px;border-radius:2px}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 8px}
 .meta{color:var(--mute);margin:0 0 28px}
 .rec{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:44px}
+@media(max-width:600px){#q{font-size:clamp(18px,5.6vw,28px)}}
 @media(max-width:760px){.rec{grid-template-columns:1fr;gap:24px}}
 aside{align-self:start;position:sticky;top:20px}
 @media(max-width:760px){aside{position:static}}
@@ -223,7 +225,8 @@ function home(){
 
 function update(){
   const q=state.q.trim(), active=q||state.t||state.s;
-  app.classList.toggle('start',!active&&!$('#menus').innerHTML.trim());$('#menus').hidden=!!active; // nothing searched yet: the page sits centered
+  const recent=R.filter(r=>last(r)).sort((a,b)=>last(b).localeCompare(last(a))||a.title.localeCompare(b.title)).slice(0,10);
+  app.classList.toggle('start',!active&&!$('#menus').innerHTML.trim()&&!recent.length);$('#menus').hidden=!!active; // nothing searched yet: the page sits centered
   $('#clear').hidden=!active;
   document.querySelectorAll('.fg').forEach(b=>{
     const g=b.dataset.g,v=g=='t'?state.t:state.s;
@@ -234,10 +237,11 @@ function update(){
   $('#opts').innerHTML=opts.map(([k,l])=>`<button class="opt" data-k="${esc(k)}" aria-pressed="${cur==k}">${esc(l)}</button>`).join('');
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=state.open;state[g]=state[g]===b.dataset.k?'':b.dataset.k;state.open='';update()});
   const bar=$('#sortbar');
-  if(!active){bar.hidden=true;$('#res').innerHTML='';return}
+  if(!active){bar.hidden=true;$('#res').innerHTML=recent.length?`<p class="rlabel">Last made</p>${recent.map(r=>row({r,hits:[]})).join('')}`:'';return}
   let rs=q?search(q):(pat=null,R.map(r=>({r,s:0,hits:[]})));
   rs=rs.filter(x=>x.r.kind=='reference'?!state.t&&!state.s:(!state.t||x.r.category==state.t)&&(!state.s||seasonMatch(x.r,state.s)));
-  rs.sort((a,b)=>b.s-a.s||(state.sort=='last'?(b.r.kind=='reference'?'':last(b.r)||'').localeCompare(a.r.kind=='reference'?'':last(a.r)||''):0)||a.r.title.localeCompare(b.r.title));
+  const ld=x=>x.r.kind=='reference'?'':last(x.r)||'';
+  rs.sort((a,b)=>(state.sort=='last'?ld(b).localeCompare(ld(a)):0)||b.s-a.s||a.r.title.localeCompare(b.r.title));
   bar.hidden=false;
   const nr=rs.filter(x=>x.r.kind=='reference').length,nn=rs.length-nr;
   bar.innerHTML=`<span>${nn} recipe${nn==1?'':'s'}${nr?` + ${nr} reference${nr==1?'':'s'}`:''}</span><span>Sort<button class="so" data-sort="az" aria-pressed="${state.sort=='az'}">A–Z</button><button class="so" data-sort="last" aria-pressed="${state.sort=='last'}">Last made</button></span>`;
