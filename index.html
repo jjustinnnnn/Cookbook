@@ -104,6 +104,7 @@ const rich=s=>esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[
   let d=b;try{d=new URL(b.replace(/&amp;/g,'&')).hostname.replace(/^www\./,'')}catch(e){}
   return`<a href="${b}" target="_blank" rel="noopener">${d}</a>`});
 const plain=s=>String(s).replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g,'$1').replace(/https?:\/\/\S+/g,' ');
+const capTag=s=>String(s).trim().replace(/(^|[\s\-\/(])([a-z\u00e0-\u00ff])/g,(m,p,c)=>p+c.toUpperCase());
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const STOP=new Set('cup cups tablespoon tablespoons tbsp tsp teaspoon teaspoons pound pounds lb lbs ounce ounces oz clove cloves can cans large small medium fresh fine kosher ground of a the or and plus more to taste about freshly pinch dash package bunch stick sticks'.split(' '));
 const stem=w=>w.replace(/ies$/,'y').replace(/oes$/,'o').replace(/(ch|sh|x)es$/,'$1').replace(/([^s])s$/,'$1');
@@ -311,7 +312,7 @@ function recipe(id){
   app.innerHTML=`<a class="back" href="#/">← All recipes</a>
   ${r.review?'<p class="warn">This one may not have imported cleanly. Check it against the original and fix the file in recipes/.</p>':noIng(r)?'<p class="warn">No ingredient list yet, so this recipe won’t turn up when you search by ingredient.</p>':''}
   <h1>${esc(r.title)}</h1>
-  <p class="meta">${[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r.category&&esc(r.category),season(r).length&&season(r).map(seasonLabel).join(' / '),last(r)&&'Last made '+fmt(last(r)),r.tags.length&&esc(r.tags.join(', '))].filter(Boolean).join(' · ')}</p>
+  <p class="meta">${[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r.category&&esc(r.category),season(r).length&&season(r).map(seasonLabel).join(' / '),last(r)&&'Last made '+fmt(last(r)),r.tags.length&&esc(r.tags.map(capTag).join(', '))].filter(Boolean).join(' · ')}</p>
   ${ed?Editor.recipeTools(r):''}
   <div class="rec"><aside><h2>Ingredients</h2><ul class="ing">${ing||'<li class="mute">None listed</li>'}</ul></aside>
   <div><h2>Steps</h2>${stepsHtml(r.steps)||'<p class="mute">No steps listed.</p>'}</div></div>

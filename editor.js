@@ -229,7 +229,7 @@ function form(r){
   <label class="f">Category<select name="category">${CATS.map(c=>`<option${c===r.category?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
   <fieldset class="f"><legend>Season</legend><div class="checks">${SEAS.map(s=>`<label><input type="checkbox" name="season" value="${s}"${seas.includes(s)?' checked':''}${(isNew&&locked)||seas.includes('all-year')?' disabled':''}> ${cap(s)}</label>`).join('')}<label><input type="checkbox" name="season" value="all-year"${seas.includes('all-year')?' checked':''}> All year</label></div>
    <p class="help" id="seasonHelp"></p></fieldset>
-  <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).join(', '))}" placeholder="dinner, weeknight"><span class="help">Separate with commas.</span></label>
+  <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).map(capTag).join(', '))}" placeholder="Dinner, Weeknight"><span class="help">Separate with commas.</span></label>
   <label class="f">Ingredients<textarea name="ingredients" rows="10">${esc((r.ingredients||[]).join('\n'))}</textarea><span class="help">One per line. Start a line with ## for a group heading, like ## For the sauce. Search reads only these lines and the title. For a link, use Add link or type [words](https://…).</span></label>
   <div id="prev"></div>
   <label class="f">Steps<textarea name="steps" rows="14">${esc((r.steps||[]).map(cleanStep).filter(Boolean).join('\n\n'))}</textarea><span class="help">Leave a blank line between steps. Start a line with ## for a heading, like ## For the sauce. Type amounts into the steps yourself if you want them there.</span></label>
@@ -246,7 +246,7 @@ function form(r){
   </form>`;
   const f=$('#rf');
   const val=()=>({title:f.title.value.trim(),source:f.source.value.trim(),category:f.category.value,
-    season:[...f.querySelectorAll('[name=season]:checked')].map(x=>x.value),tags:f.tags.value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean),
+    season:[...f.querySelectorAll('[name=season]:checked')].map(x=>x.value),tags:f.tags.value.split(',').map(x=>capTag(x)).filter(Boolean),
     ingredients:lines(f.ingredients.value).map(normHead),steps:lines(f.steps.value).map(normHead),notes:f.notes?f.notes.value.trim():''});
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,''),base=u=>u.split('?')[0].replace(/\/$/,'');
   function check(){
