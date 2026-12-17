@@ -23,7 +23,7 @@ a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset
 main.start{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
 .start .opts{min-height:44px}
 .start .refs{margin-top:56px}
-.rlabel{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:36px 0 6px}.menu{margin:0 0 40px}.menu+.menu{padding-top:36px;border-top:1px solid var(--line)}#menus{margin-top:44px}#menus:empty{display:none}
+.menu{margin:0 0 40px}.menu+.menu{padding-top:36px;border-top:1px solid var(--line)}#menus{margin-top:44px}#menus:empty{display:none}
 .mlabel{color:var(--mute);margin:0 0 6px}
 .mdate{color:var(--mute);margin:0 0 8px}
 .ms{font-size:20px;margin:24px 0 6px}
@@ -38,7 +38,7 @@ main.start{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column
 .refs{margin-top:72px;font-size:15px}.refs a{margin-right:22px;color:var(--mute)}.refs a:hover{color:var(--blue)}
 .foot a{margin-right:22px}
 .ck{color:var(--blue);font-weight:600}
-.row{display:block;padding:15px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.row{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
 .row:hover .t{color:var(--blue)}
 .row .t{font-size:22px;line-height:1.25}
 .row .m{color:var(--mute);font-size:14px;margin-left:10px;white-space:nowrap}
@@ -71,7 +71,8 @@ section{margin-top:40px}
 .et{margin:6px 0 0} .entry .ph{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .entry .ph img,.gal img{height:64px;width:64px;object-fit:cover;border-radius:6px;display:block}
 .gal{display:flex;gap:8px;flex-wrap:wrap}.gal img{height:120px;width:120px}
-.row .th{float:right;width:56px;height:56px;object-fit:cover;border-radius:6px;margin:0 0 0 12px}
+.row .rb{flex:1;min-width:0}
+.row .th{flex:none;width:56px;height:56px;object-fit:cover;border-radius:6px}
 form .f,fieldset.f{display:block;margin:18px 0 0;font-weight:600;border:0;padding:0}
 form .f legend{padding:0;font-weight:600}
 .f input[type=text],.f input[type=url],.f input[type=date],.f input[type=password],.f select,.f textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
@@ -135,7 +136,7 @@ const seasonMatch=(r,k)=>{const a=season(r);return a.includes(k)||(k!=='all-year
 const PH={}; // photos uploaded this session, shown before GitHub finishes publishing
 const phSrc=p=>PH[p]||p, thumb=p=>{const t=p.replace(/\.jpg$/,'-t.jpg');return PH[t]||t};
 const cover=r=>{const c=[...r.cooked].sort((a,b)=>b.date.localeCompare(a.date)).find(c=>(c.photos||[]).length);return c?c.photos[c.photos.length-1]:(r.photos||[]).slice(-1)[0]||''};
-let R=[],REF=[],pat=null,state={q:'',t:'',s:'',sort:'az',open:''};
+let R=[],REF=[],pat=null,state={q:'',t:'',s:'',l:false,sort:'az',open:''};
 
 function search(q){
   const w=q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -172,9 +173,9 @@ function search(q){
 const hl=t=>{t=esc(t);return pat?t.replace(pat,'<mark>$&</mark>'):t};
 
 function row({r,hits}){
-  if(r.kind=='reference')return `<a class="row" href="#/r/${encodeURIComponent(r.id)}"><span class="t">${hl(r.title)}</span><span class="m">Reference</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</a>`;
+  if(r.kind=='reference')return `<a class="row" href="#/r/${encodeURIComponent(r.id)}"><div class="rb"><span class="t">${hl(r.title)}</span><span class="m">Reference</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</div></a>`;
   const d=last(r);
-  return `<a class="row" href="#/r/${encodeURIComponent(r.id)}">${cover(r)?`<img class="th" src="${esc(thumb(cover(r)))}" alt="" loading="lazy">`:''}<span class="t">${hl(r.title)}</span><span class="m">${d?'Last made '+fmt(d):''}</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</a>`;
+  return `<a class="row" href="#/r/${encodeURIComponent(r.id)}"><div class="rb"><span class="t">${hl(r.title)}</span><span class="m">${d?fmt(d):''}</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</div>${cover(r)?`<img class="th" src="${esc(thumb(cover(r)))}" alt="" loading="lazy">`:''}</a>`;
 }
 
 function menuItem(it){
@@ -213,38 +214,39 @@ function home(){
   document.title='Recipes';
   const mh=menuBlocks();
   app.innerHTML=`<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search titles and ingredients" aria-label="Search titles and ingredients" value="${esc(state.q)}">
-  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="t" aria-expanded="false">Type<span></span></button><button class="fg" data-g="s" aria-expanded="false">Season<span></span></button><button class="cl" id="clear" hidden>Clear</button>${window.Editor?Editor.homeBar():''}</div>
+  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="t" aria-expanded="false">Type<span></span></button><button class="fg" data-g="s" aria-expanded="false">Season<span></span></button><button class="fg" data-g="l" aria-pressed="false">Last made<span></span></button><button class="cl" id="clear" hidden>Clear</button>${window.Editor?Editor.homeBar():''}</div>
   <div id="opts" class="opts"></div><div id="sortbar" class="sortbar" hidden></div><div id="res"></div></div>
   <div id="menus"${''}>${mh}</div>
   ${REF.length||MENUS.length?`<p class="refs">${REF.length?'<a href="#/references">References</a>':''}${MENUS.length?'<a href="#/menus">Past menus</a>':''}</p>`:''}${window.Editor?Editor.footer():''}`;
   $('#q').oninput=e=>{state.q=e.target.value;update()};
-  $('#clear').onclick=()=>{state.q='';state.t='';state.s='';state.open='';$('#q').value='';update();$('#q').focus()};
-  document.querySelectorAll('.fg').forEach(b=>b.onclick=()=>{state.open=state.open===b.dataset.g?'':b.dataset.g;update()});
+  $('#clear').onclick=()=>{state.q='';state.t='';state.s='';state.l=false;state.open='';$('#q').value='';update();$('#q').focus()};
+  document.querySelectorAll('.fg').forEach(b=>b.onclick=()=>{if(b.dataset.g==='l'){state.l=!state.l;state.open='';update();return}state.open=state.open===b.dataset.g?'':b.dataset.g;update()});
   update();
 }
 
 function update(){
-  const q=state.q.trim(), active=q||state.t||state.s;
-  const recent=R.filter(r=>last(r)).sort((a,b)=>last(b).localeCompare(last(a))||a.title.localeCompare(b.title)).slice(0,10);
-  app.classList.toggle('start',!active&&!$('#menus').innerHTML.trim()&&!recent.length);$('#menus').hidden=!!active; // nothing searched yet: the page sits centered
+  const q=state.q.trim(), active=q||state.t||state.s||state.l;
+  app.classList.toggle('start',!active&&!$('#menus').innerHTML.trim());$('#menus').hidden=!!active; // nothing searched yet: the page sits centered
   $('#clear').hidden=!active;
   document.querySelectorAll('.fg').forEach(b=>{
-    const g=b.dataset.g,v=g=='t'?state.t:state.s;
-    b.setAttribute('aria-expanded',state.open===g);b.classList.toggle('on',!!v);
-    b.lastChild.textContent=v?': '+(g=='t'?v:seasonLabel(v)):'';
+    const g=b.dataset.g,v=g=='t'?state.t:g=='s'?state.s:state.l;
+    if(g=='l')b.setAttribute('aria-pressed',!!v);else b.setAttribute('aria-expanded',state.open===g);
+    b.classList.toggle('on',!!v);
+    b.lastChild.textContent=g=='l'||!v?'':': '+(g=='t'?v:seasonLabel(v));
   });
   const opts=state.open=='t'?TYPES.map(k=>[k,k]):state.open=='s'?[...SEAS,'all-year'].map(k=>[k,seasonLabel(k)]):[], cur=state.open=='t'?state.t:state.s;
   $('#opts').innerHTML=opts.map(([k,l])=>`<button class="opt" data-k="${esc(k)}" aria-pressed="${cur==k}">${esc(l)}</button>`).join('');
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const g=state.open;state[g]=state[g]===b.dataset.k?'':b.dataset.k;state.open='';update()});
   const bar=$('#sortbar');
-  if(!active){bar.hidden=true;$('#res').innerHTML=recent.length?`<p class="rlabel">Last made</p>${recent.map(r=>row({r,hits:[]})).join('')}`:'';return}
+  if(!active){bar.hidden=true;$('#res').innerHTML='';return}
   let rs=q?search(q):(pat=null,R.map(r=>({r,s:0,hits:[]})));
-  rs=rs.filter(x=>x.r.kind=='reference'?!state.t&&!state.s:(!state.t||x.r.category==state.t)&&(!state.s||seasonMatch(x.r,state.s)));
+  rs=rs.filter(x=>x.r.kind=='reference'?!state.t&&!state.s&&!state.l:(!state.t||x.r.category==state.t)&&(!state.s||seasonMatch(x.r,state.s)));
   const ld=x=>x.r.kind=='reference'?'':last(x.r)||'';
-  rs.sort((a,b)=>(state.sort=='last'?ld(b).localeCompare(ld(a)):0)||b.s-a.s||a.r.title.localeCompare(b.r.title));
+  if(state.l)rs=rs.filter(x=>ld(x)).sort((a,b)=>ld(b).localeCompare(ld(a))||b.s-a.s||a.r.title.localeCompare(b.r.title)).slice(0,10); // the ten most recently made
+  else rs.sort((a,b)=>(state.sort=='last'?ld(b).localeCompare(ld(a)):0)||b.s-a.s||a.r.title.localeCompare(b.r.title));
   bar.hidden=false;
   const nr=rs.filter(x=>x.r.kind=='reference').length,nn=rs.length-nr;
-  bar.innerHTML=`<span>${nn} recipe${nn==1?'':'s'}${nr?` + ${nr} reference${nr==1?'':'s'}`:''}</span><span>Sort<button class="so" data-sort="az" aria-pressed="${state.sort=='az'}">A–Z</button><button class="so" data-sort="last" aria-pressed="${state.sort=='last'}">Last made</button></span>`;
+  bar.innerHTML=`<span>${state.l?'Showing the '+nn+' most recent':nn+' recipe'+(nn==1?'':'s')}${nr?` + ${nr} reference${nr==1?'':'s'}`:''}</span>${state.l?'':`<span>Sort<button class="so" data-sort="az" aria-pressed="${state.sort=='az'}">A–Z</button><button class="so" data-sort="last" aria-pressed="${state.sort=='last'}">Last made</button></span>`}`;
   bar.querySelectorAll('.so').forEach(b=>b.onclick=()=>{state.sort=b.dataset.sort;update()});
   $('#res').innerHTML=rs.length?rs.map(row).join(''):'<p class="mute">Nothing matches. Try a shorter word, or remove a - exclusion.</p>';
 }
