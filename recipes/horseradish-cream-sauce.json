@@ -2,16 +2,29 @@
   "id": "horseradish-cream-sauce",
   "title": "Horseradish Cream Sauce",
   "source": "https://www.seriouseats.com/sauced-horseradish-cream-sauce",
-  "tags": [],
-  "ingredients": [],
-  "steps": [],
-  "legacy_notes": "This was great. It didn’t hurt Justin’s stomach",
+  "tags": [
+    "holiday"
+  ],
+  "ingredients": [
+    "1/2 cup heavy cream",
+    "1/2 cup crème fraîche or sour cream",
+    "1/2 cup store-bought or homemade preserved horseradish",
+    "2 tablespoons minced chives",
+    "1 tablespoon freshly squeezed lemon juice",
+    "Kosher salt",
+    "Freshly ground black pepper"
+  ],
+  "steps": [
+    "In a medium bowl, whisk heavy cream until thickened, but not yet at soft peaks.",
+    "Fold in crème fraîche, horseradish, chives, lemon juice, salt, and pepper. Refrigerate for 30 to 60 minutes before using, or transfer to airtight container and refrigerate up to 2 weeks."
+  ],
+  "legacy_notes": "The side cream for the Prime Rib Roast. This was great! It didn’t hurt Justin’s stomach",
   "cooked": [],
   "review": false,
   "season": [
-    "spring"
+    "autumn",
+    "winter"
   ],
-  "season_auto": true,
   "category": "Sauce & basics",
   "category_auto": true
 }
