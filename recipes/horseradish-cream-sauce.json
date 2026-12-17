@@ -21,7 +21,7 @@
   "legacy_notes": "",
   "cooked": [
     {
-      "date": "2024-12-25",
+      "date": "2025-12-25",
       "note": "The side cream for the Prime Rib Roast. This was great! It didn’t hurt Justin’s stomach",
       "photos": []
     }
@@ -32,5 +32,6 @@
     "winter"
   ],
   "category": "Sauce & basics",
-  "category_auto": true
+  "category_auto": true,
+  "season_override": true
 }
