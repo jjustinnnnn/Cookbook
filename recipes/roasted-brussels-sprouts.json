@@ -3,7 +3,10 @@
   "title": "Roasted Brussels Sprouts",
   "source": "",
   "tags": [],
-  "ingredients": [],
+  "ingredients": [
+    "Brussels sprouts",
+    "Bacon"
+  ],
   "steps": [
     "Slice Brussels sprouts in half - sprouts should be completely dry",
     "Season with oil, pepper",
