@@ -57,6 +57,7 @@ ul.ing{list-style:none;margin:0;padding:0}
 .ing li{padding:6px 0;border-bottom:1px dotted var(--line)}
 .ing li.g{font-weight:600;border:0;padding-top:16px}
 ol.steps{padding-left:1.3em;max-width:64ch;margin:0}
+h3.sh{font-size:17px;font-weight:600;line-height:1.3;margin:24px 0 10px}h3.sh:first-child{margin-top:0}
 .steps li{margin-bottom:14px;padding-left:4px}
 section{margin-top:40px}
 .rh{margin-top:28px}
@@ -110,6 +111,13 @@ function foldNotes(c){
   const ln=legacyText(c);
   if(ln){let k=0;c.cooked.forEach((e,i)=>{if(e.date<c.cooked[k].date)k=i});const e=c.cooked[k];e.note=[(e.note||'').trim(),ln].filter(Boolean).join('\n\n')}
   c.legacy_notes='';return c;
+}
+// Steps list: a line starting with ## is a heading; numbering restarts under each heading.
+function stepsHtml(steps){
+  const out=[];let items=[];
+  const flush=()=>{if(items.length){out.push(`<ol class="steps">${items.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`);items=[]}};
+  for(const raw of steps||[]){const s=cleanStep(raw);if(!s)continue;if(s.startsWith('## ')){flush();out.push(`<h3 class="sh">${esc(s.slice(3))}</h3>`)}else items.push(s)}
+  flush();return out.join('');
 }
 const cleanStep=s=>String(s).replace(/^\s*(step\s*\d+\s*[:.\-–)]?\s*|\d+[.)]\s+)/i,'').trim();
 const RESTAURANT='43-22 Queens St Recipes'; // the fixed name at the top of every menu
@@ -293,10 +301,10 @@ function recipe(id){
   app.innerHTML=`<a class="back" href="#/">← All recipes</a>
   ${r.review?'<p class="warn">This one may not have imported cleanly. Check it against the original and fix the file in recipes/.</p>':noIng(r)?'<p class="warn">No ingredient list yet, so this recipe won’t turn up when you search by ingredient.</p>':''}
   <h1>${esc(r.title)}</h1>
-  <p class="meta">${host?`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`:'No source link'}${r.category?' · '+esc(r.category):''}${season(r).length?' · '+season(r).map(seasonLabel).join(' / '):''}${last(r)?' · Last made '+fmt(last(r)):''}${r.tags.length?' · '+esc(r.tags.join(', ')):''}</p>
+  <p class="meta">${[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r.category&&esc(r.category),season(r).length&&season(r).map(seasonLabel).join(' / '),last(r)&&'Last made '+fmt(last(r)),r.tags.length&&esc(r.tags.join(', '))].filter(Boolean).join(' · ')}</p>
   ${ed?Editor.recipeTools(r):''}
   <div class="rec"><aside><h2>Ingredients</h2><ul class="ing">${ing||'<li class="mute">None listed</li>'}</ul></aside>
-  <div><h2>Steps</h2>${r.steps.map(cleanStep).filter(Boolean).length?`<ol class="steps">${r.steps.map(cleanStep).filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:'<p class="mute">No steps listed.</p>'}</div></div>
+  <div><h2>Steps</h2>${stepsHtml(r.steps)||'<p class="mute">No steps listed.</p>'}</div></div>
   <section><h2>Cook Log</h2>${log}</section>${gal}`;
   if(ed)Editor.afterRecipe(r);
   scrollTo(0,0);

@@ -232,7 +232,7 @@ function form(r){
   <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).join(', '))}" placeholder="dinner, weeknight"><span class="help">Separate with commas.</span></label>
   <label class="f">Ingredients<textarea name="ingredients" rows="10">${esc((r.ingredients||[]).join('\n'))}</textarea><span class="help">One per line. Start a line with ## for a group heading, like ## For the sauce. Search reads only these lines and the title.</span></label>
   <div id="prev"></div>
-  <label class="f">Steps<textarea name="steps" rows="14">${esc((r.steps||[]).map(cleanStep).filter(Boolean).join('\n\n'))}</textarea><span class="help">Leave a blank line between steps. Type amounts into the steps yourself if you want them there.</span></label>
+  <label class="f">Steps<textarea name="steps" rows="14">${esc((r.steps||[]).map(cleanStep).filter(Boolean).join('\n\n'))}</textarea><span class="help">Leave a blank line between steps. Start a line with ## for a heading, like ## For the sauce. Type amounts into the steps yourself if you want them there.</span></label>
   <div id="sprev"></div>
   ${isNew?`<fieldset class="f"><legend>Made on</legend><input type="date" name="madeon" value="${today()}"><label class="chk2"><input type="checkbox" name="notmade"> I haven’t made it yet</label><span class="help">The date and the notes below are saved together as the first entry in the cook log.</span></fieldset>
   <label class="f">Notes from this cook<textarea name="cooknote" rows="4" placeholder="What you changed, how it turned out"></textarea></label>
@@ -255,7 +255,7 @@ function form(r){
     const setPrev=(id,html)=>{const el=$('#'+id),was=el.querySelector('details');const open=was?was.open:false;el.innerHTML=html;if(open&&el.querySelector('details'))el.querySelector('details').open=true};
     setPrev('prev',ing.length?`<details class="prevbox"><summary>Formatted preview</summary><ul>${ing.slice(0,40).map(l=>`<li>${esc(l)} <small>→ ${esc(clean(l).join(' ')||'nothing searchable')}</small></li>`).join('')}</ul></details>`:'<p class="help">No ingredients yet, so ingredient searches won’t find this recipe.</p>');
     const st=v.steps.map(cleanStep).filter(Boolean);
-    setPrev('sprev',st.length?`<details class="prevbox"><summary>Formatted preview</summary><ol class="steps">${st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`:'');
+    setPrev('sprev',st.length?`<details class="prevbox"><summary>Formatted preview</summary>${stepsHtml(st)}</details>`:'');
   }
   f.addEventListener('input',check);check();
   const ayBox=f.querySelector('[name=season][value=all-year]');
