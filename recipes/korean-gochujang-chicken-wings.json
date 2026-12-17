@@ -21,15 +21,17 @@
   "cooked": [
     {
       "date": "2025-02-09",
-      "note": "Super Bowl 2025 - made the gochujang sauce - can probably cut it in half depending on how many wings you want to make with the sauce. \n\nSuper Bowl 2026 - can cut half in half!\nA nice side to the gochujang stew",
+      "note": "Super Bowl 2025 - made the gochujang sauce - can probably cut it in half depending on how many wings you want to make with the sauce.",
+      "photos": []
+    },
+    {
+      "date": "2026-02-08",
+      "note": "Super Bowl 2026 - can cut half in half!\nA nice side to the gochujang stew",
       "photos": []
     }
   ],
   "review": false,
-  "season": [
-    "spring"
-  ],
-  "season_auto": true,
+  "season": [],
   "category": "Main",
   "category_auto": true
 }
