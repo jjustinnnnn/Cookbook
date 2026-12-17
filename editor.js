@@ -122,14 +122,13 @@ function footer(){const n=enabled()?R.filter(noIng).length+R.filter(r=>r.review)
   return `<p class="foot">${n?`<a href="#/tidy">To tidy (${n})</a>`:''}</p>`}
 function recipeTools(r){
   if(!enabled())return'';
-  return `<div class="tools"><button class="btn" id="madeBtn">Made it</button><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit recipe</a><button class="btn ghost" id="photoBtn">Add photos</button><input type="file" id="photoIn" accept="image/*" multiple hidden></div><div id="cookForm"></div>`;
+  return `<div class="tools"><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit recipe</a><button class="btn ghost" id="photoBtn">Add photos</button><input type="file" id="photoIn" accept="image/*" multiple hidden></div><div id="cookForm"></div>`;
 }
 function entryTools(r,i){
   return enabled()?`<p class="et"><button class="lnk" data-ee="${i}">Edit</button> <button class="lnk" data-de="${i}">Delete</button></p>`:'';
 }
 function afterRecipe(r){
   if(!enabled())return;
-  $('#madeBtn').onclick=()=>cookForm(r,-1);
   $('#photoBtn').onclick=()=>$('#photoIn').click();
   $('#photoIn').onchange=async e=>{
     const files=e.target.files;if(!files.length)return;
@@ -351,7 +350,7 @@ function settings(){
       if(!res.ok)throw new Error('GitHub error '+res.status);
       const j=await res.json();
       if(j.permissions&&j.permissions.push===false)throw new Error('The token can read this repo but not write to it. Set Contents to Read and write.');
-    },'Editing is on. Add recipe and Made it now appear.');
+    },'Editing is on. Add recipe and Edit recipe now appear.');
     if(!ok){old?store.set(KEY,old):store.del(KEY)}else location.hash='#/';
   };
   if($('#rm'))$('#rm').onclick=()=>{store.del(KEY);toast('Token removed from this browser.');route()};
