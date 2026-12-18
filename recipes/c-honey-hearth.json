@@ -1,0 +1,29 @@
+{
+  "id": "honey-hearth",
+  "kind": "cocktail",
+  "title": "Honey & Hearth",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "1 ½ ounces (45 ml) Angel’s Envy Bourbon",
+    "¾ ounce (20 ml) fresh, strained lemon juice",
+    "¾ ounce (20 ml) ginger liqueur (storebought or homemade, below)",
+    "¾ ounce (20 ml) yellow Chartreuse",
+    "ice",
+    "cinnamon stick"
+  ],
+  "steps": [
+    "Combine the bourbon, lemon juice, ginger liqueur, and chartreuse in a cocktail shaker.",
+    "Fill with ice and shake or stir for a few seconds to chill the drink. Strain into a lowball glass filled with ice.",
+    "Light the cinnamon stick on fire briefly and extinguish in the cocktail to garnish."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

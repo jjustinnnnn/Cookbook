@@ -1,0 +1,22 @@
+{
+  "id": "whiskey-fix",
+  "kind": "cocktail",
+  "title": "Whiskey Fix",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "",
+  "credit": "Dutch Kills, Long Island City, NY",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "3/4 oz lemon juice",
+    "3/4 oz simple syrup",
+    "2 oz Wild Turkey bourbon"
+  ],
+  "steps": [],
+  "legacy_notes": "Doubled: 1.5 oz lemon juice, 1.5 oz simple syrup, 4 oz bourbon.",
+  "cooked": [],
+  "photos": []
+}

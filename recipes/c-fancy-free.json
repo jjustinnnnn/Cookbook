@@ -1,0 +1,25 @@
+{
+  "id": "fancy-free",
+  "kind": "cocktail",
+  "title": "Fancy-Free",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "Orange twist",
+  "credit": "Death & Co",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 oz Rittenhouse 100 Rye",
+    "½ oz Luxardo schino Liqueur",
+    "1 dash angostura bitters",
+    "1 dash house orange bitters"
+  ],
+  "steps": [
+    "Stir all the ingredients over ice, then strain into double rocks glass over 1 large ice cube. Garnish with the orange twist."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

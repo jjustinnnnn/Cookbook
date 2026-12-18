@@ -1,0 +1,26 @@
+{
+  "id": "jamaican-old-fashioned",
+  "kind": "cocktail",
+  "title": "Jamaican Old Fashioned",
+  "source": "https://www.liberandcompany.com/collections/recipes/products/jamaican-old-fashioned",
+  "base": "",
+  "glass": "Rocks",
+  "garnish": "orange peel",
+  "credit": "",
+  "intro": "A melding of nutmeg-filled Jamaican punches and a classic Old Fashioned, this cocktail is brimming with warming spices and heady rum.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "¼ oz Classic Gum Syrup",
+    "2 oz Jamaican rum",
+    "¼ allspice dram",
+    "grated nutmeg"
+  ],
+  "steps": [
+    "Add all ingredients in a rocks glass",
+    "Add 1-3 large pieces of ice and stir for 20 seconds"
+  ],
+  "legacy_notes": "Very strong! Nice and spice-y though",
+  "cooked": [],
+  "photos": []
+}

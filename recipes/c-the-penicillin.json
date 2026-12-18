@@ -1,0 +1,26 @@
+{
+  "id": "the-penicillin",
+  "kind": "cocktail",
+  "title": "The Penicillin",
+  "source": "https://imbibemagazine.com/penicillin-cocktail/",
+  "base": "",
+  "glass": "Rocks",
+  "garnish": "candied ginger (from Trader Joe’s)",
+  "credit": "Sam Ross, Attaboy, NYC",
+  "intro": "Ross honed his mixing talents in Melbourne before heading to New York City, where at Milk & Honey, Little Branch, Pegu Club and now at Attaboy, he’s created several enduring drink recipes, among them the Penicillin cocktail: a smoky, spicy mix of Scotch, honey and ginger.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "¾ oz. honey syrup",
+    "2 oz. blended Scotch whiskey",
+    "¾ oz. fresh lemon juice",
+    "¼ oz. smoky Islay single-malt Scotch whiskey",
+    "2-3 quarter-size slices fresh ginger"
+  ],
+  "steps": [
+    "Muddle fresh ginger in a shaker and add the remaining ingredients, except for the Islay whiskey. Fill the shaker with ice and shake to chill; double-strain into an ice-filled rocks glass. Float the whiskey on top and garnish."
+  ],
+  "legacy_notes": "Round measurements up\n\nTools: muddler, shaker, strainer, fine strainer",
+  "cooked": [],
+  "photos": []
+}

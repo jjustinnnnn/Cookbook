@@ -1,0 +1,24 @@
+{
+  "id": "frozen-paloma",
+  "kind": "cocktail",
+  "title": "Frozen Paloma",
+  "source": "https://www.supercall.com/recipe/frozen-paloma-recipe",
+  "base": "",
+  "glass": "",
+  "garnish": "",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 oz blanco tequila",
+    ".5 oz simple syrup",
+    ".5 oz lime juice",
+    "4 oz grapefruit juice",
+    "1 cup ice"
+  ],
+  "steps": [],
+  "legacy_notes": "Didn’t make it frozen. Shake and pour over ice",
+  "cooked": [],
+  "photos": []
+}

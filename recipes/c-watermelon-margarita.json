@@ -1,0 +1,22 @@
+{
+  "id": "watermelon-margarita",
+  "kind": "cocktail",
+  "title": "Watermelon Margarita",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "Sliced watermelon",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 oz fresh watermelon juice",
+    "1 oz fresh lime juice",
+    "1.5 oz tequila"
+  ],
+  "steps": [],
+  "legacy_notes": "Our fave watermelon juice recipe^^",
+  "cooked": [],
+  "photos": []
+}

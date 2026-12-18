@@ -1,0 +1,24 @@
+{
+  "id": "watermelon-guava-margarita",
+  "kind": "cocktail",
+  "title": "Watermelon Guava Margarita",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "Sliced Watermelon",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 ounces Cazadores Reposado Tequila",
+    "2 ounces Guava Nectar",
+    "2 ounces Fresh Squeezed Watermelon Juice",
+    "Pinch of Sea salt",
+    "Crushed Ice"
+  ],
+  "steps": [],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

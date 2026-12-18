@@ -1,0 +1,27 @@
+{
+  "id": "coki-beach",
+  "kind": "cocktail",
+  "title": "Coki Beach",
+  "source": "",
+  "base": "",
+  "glass": "Coupe",
+  "garnish": "ground cinnamon",
+  "credit": "",
+  "intro": "A perfectly balanced daiquiri riff that combines baking spice and toasted coconut. This spec is slightly adapted from French Scott Marshall's Bacardi Legacy winning recipe.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "¾ oz Toasted Coconut Syrup",
+    "1 ½ oz aged rum (Bacardi 8 recommended)",
+    "¾ oz lime juice",
+    "¼ oz allspice dram"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker",
+    "Add ice and shake hard for 10 seconds",
+    "Strain into a chilled coupe"
+  ],
+  "legacy_notes": "^ This was decent. Used the old Bacardi from Vivian",
+  "cooked": [],
+  "photos": []
+}

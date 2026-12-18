@@ -1,0 +1,26 @@
+{
+  "id": "surf-liner",
+  "kind": "cocktail",
+  "title": "Surf Liner",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "",
+  "credit": "Liber & Co",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "¾ oz Almond Orgeat Syrup",
+    "2 oz rye whiskey",
+    "1 oz pineapple juice",
+    "¾ oz lemon juice",
+    "2 dash Peychaud's bitters"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker. Add ice and shake hard for 20 seconds. Strain into a rocks glass over crushed ice. Garnish pineapple frond, cherry, lemon wheel."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

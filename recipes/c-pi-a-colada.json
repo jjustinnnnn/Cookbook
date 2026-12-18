@@ -1,0 +1,24 @@
+{
+  "id": "pi-a-colada",
+  "kind": "cocktail",
+  "title": "Piña Colada",
+  "source": "https://cooking.nytimes.com/recipes/1016363-pina-colada",
+  "base": "Rum",
+  "glass": "",
+  "garnish": "",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "Rum",
+    "Frozen pineapple chunks",
+    "Cream of coconut or coco lopez",
+    "Square ice"
+  ],
+  "steps": [],
+  "legacy_notes": "Confirmed. Square ice: must use same-sized ice, do not mix.\n\nAttempt 1: Add ice at end. The drink was very diluted, maybe because we used moon cubes. Needs to be sweeter. Initially used coconut milk and Trader Joe’s pineapple. Next time try cream of coconut, real pineapple (maybe frozen chunks), and square ice.\n\nAttempt 2: Ube extract - used 1 tbsp, start with a few drops next time. Cream of coconut was good. 1 cup of frozen pineapple chunks was enough, add a few more pineapple chunks next time.\n\nPair with shrimp or taro chips.",
+  "cooked": [],
+  "photos": [],
+  "review": true
+}

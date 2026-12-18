@@ -1,0 +1,30 @@
+{
+  "id": "five-and-dime",
+  "kind": "cocktail",
+  "title": "Five and Dime",
+  "source": "https://www.liberandcompany.com/products/five-and-dime?_pos=1&_fid=752312f2f&_ss=c",
+  "base": "",
+  "glass": "",
+  "garnish": "",
+  "credit": "",
+  "intro": "This boozy, refreshing, and ice cold cocktail has plenty of acid and a lovely color. From a recipe by Zac Pease.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "½ oz Almond Orgeat Syrup",
+    "1 ½ oz gin",
+    "¾ oz fresh lemon juice",
+    "½ oz apricot liqueur",
+    "2 dashes aromatic bitters",
+    "2 dashes orange bitters"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker",
+    "Add ice and shake hard for 10 seconds",
+    "Strain into a chilled rocks glass",
+    "Garnish with cherries and and orange slice"
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

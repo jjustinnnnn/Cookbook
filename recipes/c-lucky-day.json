@@ -1,0 +1,28 @@
+{
+  "id": "lucky-day",
+  "kind": "cocktail",
+  "title": "Lucky Day",
+  "source": "",
+  "base": "",
+  "glass": "Coupe",
+  "garnish": "basil leaf",
+  "credit": "",
+  "intro": "This cocktail is a great example of a well crafted drink. The potent ingredients are balanced to create a punch of flavor without being overpowering and it's delightfully easy to drink.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "½ oz Pineapple Gum Syrup",
+    "1 ½ oz gin",
+    "½ oz lime juice",
+    "¼ oz Green Chartreuse",
+    "one basil leaf torn in half"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker",
+    "Add ice and shake for 10 seconds",
+    "Strain into a chilled glass"
+  ],
+  "legacy_notes": "Next time: muddle the basil\n\nAlso works on the rocks in a highball - double the recipe for extra fun",
+  "cooked": [],
+  "photos": []
+}

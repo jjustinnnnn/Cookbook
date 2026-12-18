@@ -1,0 +1,29 @@
+{
+  "id": "shirley-heights",
+  "kind": "cocktail",
+  "title": "Shirley Heights",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "Strawberry, mint plouche",
+  "credit": "NoMad Bar",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 medium strawberries",
+    "1 tsp passionfruit syrup",
+    "1/4 ounce vanilla syrup",
+    "1/2 ounce Orgeat",
+    "1/2 ounce lime juice",
+    "3/4 ounce Aperol",
+    "1 ounce Lustau Jarana fino sherry",
+    "1 ounce English Harbour rum"
+  ],
+  "steps": [
+    "Muddle a strawberry and add remaining ingredients. Shake and strain over crushed ice. Garnish with mint plouche and remaining strawberry."
+  ],
+  "legacy_notes": "Use one strawberry for muddling and one for garnish.",
+  "cooked": [],
+  "photos": []
+}

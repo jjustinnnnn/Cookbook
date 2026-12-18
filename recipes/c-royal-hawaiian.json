@@ -1,0 +1,26 @@
+{
+  "id": "royal-hawaiian",
+  "kind": "cocktail",
+  "title": "Royal Hawaiian",
+  "source": "https://www.instagram.com/p/CHY8FoelKUx/?igshid=1gne6e0763idn",
+  "base": "",
+  "glass": "",
+  "garnish": "",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "1½ oz Empress 1908 Gin",
+    "1 oz Unsweetened Pineapple Juice",
+    "½ oz Lemon Juice",
+    "½ oz Orgeat (or Amaretto Liqueur)",
+    "Pineapple Slice"
+  ],
+  "steps": [
+    "Shake all ingredients except gin with ice. Strain into a collins glass with crushed ice, layer gin on top. Garnish with a pineapple wedge."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

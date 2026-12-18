@@ -1,0 +1,26 @@
+{
+  "id": "blood-and-smoke",
+  "kind": "cocktail",
+  "title": "Blood and Smoke",
+  "source": "http://www.garnishblog.com/2016/01/mixology-monday-blood-and-smoke.html",
+  "base": "",
+  "glass": "",
+  "garnish": "",
+  "credit": "",
+  "intro": "",
+  "rating": "skip",
+  "tags": [],
+  "ingredients": [
+    "2 oz. rye whiskey",
+    "1 oz. blood orange juice",
+    "1/4 – 1/2 oz. simple syrup (depends a fair bit on the tartness of your blood oranges)",
+    "1 dash Angostura bitters",
+    "Scotch rinse (use a smoky single malt like Lagavulin or Laphroig)"
+  ],
+  "steps": [
+    "Combine rye, blood orange juice, simple syrup, and bitters in a mixing glass. Add ice and stir until well-chilled. Strain into an Old Fashioned glass that has been generously rinsed with the Scotch. Add one large ice cube. Garnish with a slice of blood orange."
+  ],
+  "legacy_notes": "Justin says wouldn’t make again - weird to mix whiskey with sweet",
+  "cooked": [],
+  "photos": []
+}

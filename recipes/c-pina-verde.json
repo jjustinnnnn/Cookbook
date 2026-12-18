@@ -1,0 +1,27 @@
+{
+  "id": "pina-verde",
+  "kind": "cocktail",
+  "title": "Pina Verde",
+  "source": "https://www.liberandcompany.com/products/pina-verde",
+  "base": "",
+  "glass": "Rocks or tiki mug",
+  "garnish": "mint spring",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "½ oz Toasted Coconut Syrup",
+    "1 ½ oz Green Chartreuse",
+    "1 ½ oz pineapple juice",
+    "½ oz lime juice"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker",
+    "Fill with ice and shake for 20 seconds",
+    "Strain into a chilled glass"
+  ],
+  "legacy_notes": "Good flavor but was a little syrupy (used pineapple syrup instead of juice which may have been the reason)",
+  "cooked": [],
+  "photos": []
+}

@@ -1,0 +1,22 @@
+{
+  "id": "vodka-martini",
+  "kind": "cocktail",
+  "title": "Vodka Martini",
+  "source": "https://www.liquor.com/vodka-martini-cocktail-recipe-5076791",
+  "base": "",
+  "glass": "",
+  "garnish": "lemon twist or olive or both",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 ½ oz vodka",
+    "½ oz dry vermouth",
+    "1 dash orange bitters or ½ oz of olive brine to make it dirty"
+  ],
+  "steps": [],
+  "legacy_notes": "Get better olives. 365 isn’t doing it!",
+  "cooked": [],
+  "photos": []
+}

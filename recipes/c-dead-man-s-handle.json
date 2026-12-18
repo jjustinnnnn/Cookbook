@@ -1,0 +1,28 @@
+{
+  "id": "dead-man-s-handle",
+  "kind": "cocktail",
+  "title": "Dead Man's Handle",
+  "source": "",
+  "base": "",
+  "glass": "Tulip",
+  "garnish": "Tajín seasoning (a blend of lime, ground mild chili peppers, and salt)",
+  "credit": "",
+  "intro": "Tequila and Aperol are a delicious pair, and orgeat nudges this toward Mai Tai territory. Tajin for a garnish nudges it back away from tiki and toward bring a great cocktail for Taco Tuesdays. This great cocktail is from Tiffany Kirk at Miss Carousel in Houston.",
+  "rating": "skip",
+  "tags": [],
+  "ingredients": [
+    "½ oz Almond Orgeat Syrup",
+    "1 ½ oz tequila",
+    "¾ oz Aperol",
+    "½ oz lime juice"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker",
+    "Add ice and shake hard for 10 seconds",
+    "Strain into a chilled tulip glass",
+    "Top with crushed ice"
+  ],
+  "legacy_notes": "(Not our favorite)",
+  "cooked": [],
+  "photos": []
+}

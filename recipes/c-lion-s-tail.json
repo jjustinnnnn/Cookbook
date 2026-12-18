@@ -1,0 +1,28 @@
+{
+  "id": "lion-s-tail",
+  "kind": "cocktail",
+  "title": "Lion's Tail",
+  "source": "https://www.liquor.com/recipes/lions-tail/",
+  "base": "",
+  "glass": "",
+  "garnish": "",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 oz Bourbon",
+    "1/2 oz lime juice",
+    "1/2 oz allspice dram",
+    "1 tsp simple syrup"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker.",
+    "Add ice and shake hard for 8 to 10 seconds.",
+    "Strain off the ice into a cocktail or coupe glass.",
+    "Garnish with an orange twist"
+  ],
+  "legacy_notes": "Haven’t made this yet",
+  "cooked": [],
+  "photos": []
+}

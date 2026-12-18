@@ -1,0 +1,28 @@
+{
+  "id": "all-fall-down",
+  "kind": "cocktail",
+  "title": "All Fall Down",
+  "source": "https://www.liberandcompany.com/collections/recipes/products/all-fall-down",
+  "base": "",
+  "glass": "Rocks",
+  "garnish": "nutmeg",
+  "credit": "",
+  "intro": "The fall-flavored cocktail that's guaranteed to please!",
+  "rating": "fav",
+  "tags": [],
+  "ingredients": [
+    "¾ oz Almond Orgeat Syrup",
+    "1 ½ oz brandy",
+    "¾ oz St. George Spiced Pear Liqueur",
+    "¾ oz lemon juice"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker",
+    "Add ice and shake hard for 10 seconds",
+    "Strain into a rocks glass filled with ice",
+    "Garnish with freshly grated nutmeg"
+  ],
+  "legacy_notes": "excellent and so autumnal! Used Martell VSOP.",
+  "cooked": [],
+  "photos": []
+}

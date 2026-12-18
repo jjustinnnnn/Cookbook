@@ -1,0 +1,26 @@
+{
+  "id": "danny-ocean",
+  "kind": "cocktail",
+  "title": "Danny Ocean",
+  "source": "https://www.thespruceeats.com/danny-ocean-cocktail-recipe-3867105",
+  "base": "",
+  "glass": "",
+  "garnish": "",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "1 1/2 parts Casamigos Reposado Tequila",
+    "3/4 parts fresh lemon juice",
+    "3/4 parts fresh pink grapefruit juice",
+    "1/2 part agave nectar",
+    "1/4 part schino liqueur"
+  ],
+  "steps": [
+    "Pour the ingredients into a cocktail shaker filled with ice."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

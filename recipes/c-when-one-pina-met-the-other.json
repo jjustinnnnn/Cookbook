@@ -1,0 +1,28 @@
+{
+  "id": "when-one-pina-met-the-other",
+  "kind": "cocktail",
+  "title": "When One Pina Met The Other",
+  "source": "",
+  "base": "",
+  "glass": "Coupe",
+  "garnish": "lime wheel or additional cayenne",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "½ oz Pineapple Gum Syrup (liber and company)",
+    "1 oz Mezcal",
+    "¾ oz lime juice",
+    "¾ oz Amaro",
+    "dash of cayenne"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker",
+    "Add ice and shake for 10 seconds",
+    "Strain into a chilled glass"
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

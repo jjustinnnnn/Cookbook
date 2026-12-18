@@ -1,0 +1,28 @@
+{
+  "id": "rye-tai",
+  "kind": "cocktail",
+  "title": "Rye Tai",
+  "source": "https://www.liberandcompany.com/products/rye-tai",
+  "base": "",
+  "glass": "Highball",
+  "garnish": "fresh mint and pineapple",
+  "credit": "",
+  "intro": "",
+  "rating": "fav",
+  "tags": [],
+  "ingredients": [
+    "¾ oz Almond Orgeat Syrup",
+    "2 oz rye whiskey",
+    "¾ oz pineapple juice",
+    "¾ oz lemon juice",
+    "5-6 dashes aromatic bitters"
+  ],
+  "steps": [
+    "Add all ingredients except bitters to a cocktail shaker",
+    "Add ice and shake hard for 10 seconds",
+    "Strain into a highball filled with crushed ice"
+  ],
+  "legacy_notes": "We really loved this one",
+  "cooked": [],
+  "photos": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "pineapple-margarita",
+  "kind": "cocktail",
+  "title": "Pineapple Margarita",
+  "source": "https://theblondcook.com/pineapple-margarita/",
+  "base": "",
+  "glass": "",
+  "garnish": "Optional lime and pineapple wedges",
+  "credit": "",
+  "intro": "",
+  "rating": "fav",
+  "tags": [],
+  "ingredients": [
+    "Kosher salt for rimming glass",
+    "2 oz silver tequila",
+    "4 oz pineapple juice",
+    "1/2 oz triple sec",
+    "1/4 oz lime juice"
+  ],
+  "steps": [
+    "Rim glass with kosher salt.",
+    "In a shaker with ice, add tequila, pineapple juice, triple sec and lime juice. Shake vigorously and pour into rimmed glass. Garnish with lime and pineapple wedge, if desired."
+  ],
+  "legacy_notes": "Used Trader Joe’s pineapple juice\n\nSans triple sec\n\nGab says this was amazing!\n\nTrader Joe’s limeade worked well for margaritas",
+  "cooked": [],
+  "photos": []
+}

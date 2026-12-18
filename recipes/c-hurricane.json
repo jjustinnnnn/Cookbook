@@ -1,0 +1,26 @@
+{
+  "id": "hurricane",
+  "kind": "cocktail",
+  "title": "Hurricane",
+  "source": "https://www.liberandcompany.com/collections/recipes/products/hurricane",
+  "base": "",
+  "glass": "Highball",
+  "garnish": "brandied cherry",
+  "credit": "",
+  "intro": "Storm's brewin'! Passionfruit syrup and rum are the dynamic duo in this New Orleans classic.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "¾ oz Tropical Passionfruit Syrup",
+    "2 oz dark rum",
+    "¾ oz lemon juice"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker",
+    "Add ice and shake hard for 5 seconds",
+    "Strain into a highball glass filled with crushed ice"
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

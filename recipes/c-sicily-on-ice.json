@@ -1,0 +1,26 @@
+{
+  "id": "sicily-on-ice",
+  "kind": "cocktail",
+  "title": "Sicily on Ice",
+  "source": "",
+  "base": "",
+  "glass": "Rocks",
+  "garnish": "lemon wheel",
+  "credit": "",
+  "intro": "A negroni's fruitier, frozen cousin.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 oz Blood Orange Cordial",
+    "1½ oz gin",
+    "¾ oz Campari",
+    "½ oz lemon",
+    "1 cup ice"
+  ],
+  "steps": [
+    "Combine all ingredients and blend until smooth"
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

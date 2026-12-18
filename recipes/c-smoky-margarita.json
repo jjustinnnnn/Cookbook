@@ -1,0 +1,26 @@
+{
+  "id": "smoky-margarita",
+  "kind": "cocktail",
+  "title": "Smoky Margarita",
+  "source": "https://www.cocktailcourier.com/account/recipe/?cocktail_id=1638&kit_id=2232&size_id=classic",
+  "base": "",
+  "glass": "",
+  "garnish": "Orange swath",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "1.5 oz tequila",
+    "0.5 oz combier liqueur d'orange",
+    "0.5 oz lemon juice",
+    "0.5 oz lapsang souchong syrup"
+  ],
+  "steps": [
+    "Chill double old fashioned glass by placing in fridge/freezer or by filling with ice water and setting aside for 5 minutes. Juice lemons and set aside. Measure and add all ingredients (except for garnish) to cobbler shaker. Fill shaker with ice and shake vigorously for 10 seconds. Remove double old fashioned glass from fridge/freezer or if using ice water, empty glass. Fill double old fashioned glass with ice and strain contents into the glass. Garnish with an orange swath.",
+    "Use a knife or potato peeler to cut a long quarter sized peel from an orange. Squeeze the peel between thumb and forefinger downwards over the drink, so that the oils in the outside of the skin express onto the drink, then place it in the drink."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

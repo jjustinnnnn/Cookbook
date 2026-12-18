@@ -1,0 +1,29 @@
+{
+  "id": "return-of-the-bramble",
+  "kind": "cocktail",
+  "title": "Return of the Bramble",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "1 lemon wedge",
+  "credit": "Gab Ginsberg, Justin Jesena, Long Island City NY",
+  "intro": "",
+  "rating": "fav",
+  "tags": [],
+  "ingredients": [
+    "2 oz Gin",
+    "0.75 oz fresh lemon juice",
+    "0.25 oz simple syrup",
+    "0.5 oz C. Cassis blackcurrant liqueur"
+  ],
+  "steps": [
+    "Add gin, lemon juice and simple syrup to a cocktail shaker.",
+    "Add ice and shake until chilled.",
+    "Strain over crushed ice into a rocks glass.",
+    "Drizzle blackcurrant liqueur over top.",
+    "Finally, garnish with lemon wedge."
+  ],
+  "legacy_notes": "So good and will make you buzzzzzed.",
+  "cooked": [],
+  "photos": []
+}

@@ -1,0 +1,28 @@
+{
+  "id": "the-gold-rush",
+  "kind": "cocktail",
+  "title": "The Gold Rush",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "lemon peel",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 ounces bourbon",
+    "1 ounce honey syrup",
+    "3/4 ounce fresh lemon juice",
+    "Optional: 1 oz Laphroaig (Campfire Gold Rush)"
+  ],
+  "steps": [
+    "Add all the ingredients into a shaker with ice and shake for 30 seconds.",
+    "Strain into a chilled rocks glass with one large ice cube.",
+    "Garnish with a lemon peel.",
+    "Honey syrup: Add 1/2 cup honey and 1/2 cup water to a small saucepan over medium heat. (You can experiment and decide how much of a honey flavor you want in your syrup. The more honey you use, the thicker the syrup and stronger in flavor it will be.) Stir until blended. Strain into a jar and seal tightly with a lid. Will keep for 1 month in the refrigerator."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

@@ -1,0 +1,28 @@
+{
+  "id": "tradewinds",
+  "kind": "cocktail",
+  "title": "Tradewinds",
+  "source": "https://www.liberandcompany.com/products/tradewinds",
+  "base": "",
+  "glass": "Highball or tiki",
+  "garnish": "lemon wedge and umbrella",
+  "credit": "",
+  "intro": "A delicious tiki cocktail is blowing in!",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "1 oz Toasted Coconut Syrup",
+    "1 oz black rum",
+    "1 oz aged rum",
+    "½ oz apricot liqueur",
+    "1 oz lemon juice"
+  ],
+  "steps": [
+    "Add add ingredients with ice to a cocktail shaker",
+    "Shake until chilled, about 10 seconds",
+    "Strain over crushed ice into a chilled glass"
+  ],
+  "legacy_notes": "made over ice and was still great",
+  "cooked": [],
+  "photos": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "bee-s-knees",
+  "kind": "cocktail",
+  "title": "Bee's Knees",
+  "source": "",
+  "base": "",
+  "glass": "Rocks",
+  "garnish": "",
+  "credit": "Death & Co",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 oz Plymouth gin",
+    "3/4 oz lemon juice",
+    "3/4 oz honey syrup",
+    "3 dashes lavender bitters"
+  ],
+  "steps": [],
+  "legacy_notes": "Serve on the rocks.",
+  "cooked": [],
+  "photos": []
+}

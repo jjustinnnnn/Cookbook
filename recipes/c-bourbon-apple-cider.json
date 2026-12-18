@@ -1,0 +1,24 @@
+{
+  "id": "bourbon-apple-cider",
+  "kind": "cocktail",
+  "title": "Bourbon Apple Cider",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "apple slice, thyme sprig and cinnamon stick",
+  "credit": "",
+  "intro": "",
+  "rating": "skip",
+  "tags": [],
+  "ingredients": [
+    "3 ounces apple cider",
+    "2 ounces bourbon",
+    "1/2 teaspoon lemon juice",
+    "2 ounces ginger beer or ginger ale",
+    "¼ oz allspice dram"
+  ],
+  "steps": [],
+  "legacy_notes": "Gab did not like. Stick to just spiking cider with whatever alcohol is on hand.\n\nTry with spiced liquor, allspice, cinnamon.",
+  "cooked": [],
+  "photos": []
+}

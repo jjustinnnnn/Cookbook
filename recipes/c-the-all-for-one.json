@@ -1,0 +1,29 @@
+{
+  "id": "the-all-for-one",
+  "kind": "cocktail",
+  "title": "The All For One",
+  "source": "https://www.liberandcompany.com/products/all-for-one",
+  "base": "",
+  "glass": "Highball or goblet",
+  "garnish": "fresh mint",
+  "credit": "",
+  "intro": "A few dashes of allspice and a split citrus base makes for a tasty, tiki treat.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "½ oz Tropical Passionfruit Syrup",
+    "¼ oz Fiery Ginger Syrup",
+    "2 oz rum",
+    "¼ oz lemon juice",
+    "¼ oz lime juice",
+    "2 dashes of ground allspice"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker",
+    "Add ice and shake hard for 5 seconds",
+    "Strain into a glass filled with crushed ice"
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

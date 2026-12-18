@@ -1,0 +1,27 @@
+{
+  "id": "cuy-colada",
+  "kind": "cocktail",
+  "title": "Cuyá Colada",
+  "source": "https://www.liberandcompany.com/products/cuya-colada",
+  "base": "",
+  "glass": "Rocks",
+  "garnish": "tiki umbrella",
+  "credit": "",
+  "intro": "A lighter, more complex take on the famous Piña Colada.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "½ oz Tropical Passionfruit Syrup",
+    "1 oz Pineapple Gum Syrup",
+    "2 oz gold rum",
+    "1½ oz lime juice",
+    "2 oz coconut milk",
+    "1 cup ice"
+  ],
+  "steps": [
+    "Combine all ingredients and blend until smooth."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "army-navy",
+  "kind": "cocktail",
+  "title": "Army Navy",
+  "source": "https://www.liberandcompany.com/products/army-navy",
+  "base": "",
+  "glass": "Coupe",
+  "garnish": "lemon peel",
+  "credit": "",
+  "intro": "A bright, citrusy gin sour that's balanced by warm undertones of roasted almonds and spicy bitters.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "½ oz Almond Orgeat Syrup",
+    "1½ oz gin",
+    "¾ oz lemon juice",
+    "1 dash aromatic bitters"
+  ],
+  "steps": [
+    "Shake all with ice for 10 seconds. Strain into a cocktail glass. Garnish."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

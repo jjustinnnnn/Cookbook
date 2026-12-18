@@ -1,0 +1,30 @@
+{
+  "id": "blood-orange-gin-sour",
+  "kind": "cocktail",
+  "title": "Blood Orange Gin Sour",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 oz Gin",
+    "½ oz Blood orange juice",
+    "¼ oz Lemon Juice",
+    "¾ oz Simple Syrup",
+    "3 dashes Bitters",
+    "Egg white (optional)"
+  ],
+  "steps": [
+    "Add all ingredients into a shaker tin.",
+    "Dry shake for 15 seconds.",
+    "Add ice into the shaker and shake until completely chilled.",
+    "Strain into a rocks glass and garnish with a slice of dried orange or orange peel."
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "18th-parallel",
+  "kind": "cocktail",
+  "title": "18th Parallel",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "Pineapple fronds",
+  "credit": "NoMad Bar",
+  "intro": "",
+  "rating": "fav",
+  "tags": [],
+  "ingredients": [
+    "1 orange slice",
+    "4 dashes cacao bitters",
+    "1/4 oz heavy cream",
+    "1/4 oz Passionfruit syrup",
+    "1/4 oz vanilla syrup",
+    "1/2 oz guava syrup",
+    "1/2 oz amaro nonino quintessentia",
+    "1/2 oz lime juice",
+    "3/4 oz pineapple juice",
+    "3/4 oz tequila",
+    "3/4 oz overproof rum"
+  ],
+  "steps": [
+    "Combine in a tin with three ice cubes, shake, and strain into glass with crushed ice. Add garnish."
+  ],
+  "legacy_notes": "For next time: use fresh pineapple juice instead of dole. Get correct rum.",
+  "cooked": [],
+  "photos": []
+}

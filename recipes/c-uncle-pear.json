@@ -1,0 +1,25 @@
+{
+  "id": "uncle-pear",
+  "kind": "cocktail",
+  "title": "Uncle Pear",
+  "source": "",
+  "base": "",
+  "glass": "",
+  "garnish": "Apple slice",
+  "credit": "Gab Ginsberg, Justin Jesena, Long Island City NY",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "4oz rye",
+    "1.5oz st George spiced pear liqueur",
+    "1oz simple syrup",
+    "1oz lemon juice"
+  ],
+  "steps": [
+    "Garnish with apple slice because you never have pear"
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "amaretto-sour",
+  "kind": "cocktail",
+  "title": "Amaretto Sour",
+  "source": "https://www.diffordsguide.com/cocktails/recipe/53/amaretto-sour",
+  "base": "",
+  "glass": "",
+  "garnish": "",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "2 fl oz Disaronno Originale amaretto",
+    "1 fl oz Freshly squeezed lemon juice",
+    "1 dash Angostura or other aromatic bitters",
+    "1/2 fl oz Pasteurised egg white"
+  ],
+  "steps": [
+    "Shake all ingredients with ice and strain back into shaker. Then dry shake, pour over glass of ice using fine strainer."
+  ],
+  "legacy_notes": "Can also try this one: https://www.liquor.com/recipes/amaretto-sour/",
+  "cooked": [],
+  "photos": []
+}

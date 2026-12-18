@@ -1,0 +1,27 @@
+{
+  "id": "el-diablo",
+  "kind": "cocktail",
+  "title": "El Diablo",
+  "source": "https://www.liberandcompany.com/products/el-diablo?_pos=1&_fid=f3360e43b&_ss=c",
+  "base": "",
+  "glass": "Collins",
+  "garnish": "lime wheel",
+  "credit": "",
+  "intro": "",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "½ oz Fiery Ginger Syrup",
+    "1 ½ oz blanco tequila",
+    "½ oz cassis",
+    "¾ lime juice",
+    "club soda"
+  ],
+  "steps": [
+    "Add all ingredients to a collins glass with ice",
+    "Stir to combine and chill while topping with club soda"
+  ],
+  "legacy_notes": "This was decent ^",
+  "cooked": [],
+  "photos": []
+}

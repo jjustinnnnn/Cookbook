@@ -1,0 +1,29 @@
+{
+  "id": "matee-tai",
+  "kind": "cocktail",
+  "title": "Matee Tai",
+  "source": "https://www.liberandcompany.com/products/matee-tai",
+  "base": "",
+  "glass": "Rocks",
+  "garnish": "mint sprig",
+  "credit": "",
+  "intro": "Blood orange transforms your Mai Tai.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "½ oz Blood Orange Cordial",
+    "½ oz Almond Orgeat Syrup",
+    "1 oz rhum agricole",
+    "1 oz aged rum",
+    "1 oz lime juice",
+    "2 dashes Angostura Bitters"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker",
+    "Fill with ice and shake for 10 seconds",
+    "Strain into a chilled rocks glass filled with crushed ice"
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}

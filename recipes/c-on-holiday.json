@@ -1,0 +1,28 @@
+{
+  "id": "on-holiday",
+  "kind": "cocktail",
+  "title": "On Holiday",
+  "source": "",
+  "base": "",
+  "glass": "Fizz",
+  "garnish": "Lime wedge",
+  "credit": "",
+  "intro": "This fun cocktail is full of light tropical fruit flavor that's balanced by the hint of bitterness in Aperol.",
+  "rating": "",
+  "tags": [],
+  "ingredients": [
+    "¾ oz Pineapple Gum Syrup",
+    "1 oz vodka",
+    "1 oz coconut liqueur",
+    "½ oz Aperol",
+    "¾ oz lime juice"
+  ],
+  "steps": [
+    "Add all ingredients to a cocktail shaker",
+    "Add ice and shake for 10 seconds",
+    "Strain into a glass filled with crushed ice"
+  ],
+  "legacy_notes": "",
+  "cooked": [],
+  "photos": []
+}
