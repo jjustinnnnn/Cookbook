@@ -16,7 +16,14 @@
     "2 oz Wild Turkey bourbon"
   ],
   "steps": [],
-  "legacy_notes": "Doubled: 1.5 oz lemon juice, 1.5 oz simple syrup, 4 oz bourbon.",
-  "cooked": [],
-  "photos": []
+  "legacy_notes": "",
+  "cooked": [
+    {
+      "date": "2026-12-12",
+      "note": "This drink remains the best!\n\nDoubled: 1.5 oz lemon juice, 1.5 oz simple syrup, 4 oz bourbon.",
+      "photos": []
+    }
+  ],
+  "photos": [],
+  "review": false
 }
