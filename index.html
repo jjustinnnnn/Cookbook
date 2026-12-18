@@ -205,7 +205,8 @@ function needName(line){
   if(/optional/i.test(raw)||/\bgarnish\b/i.test(raw))return '';
   if(/\b(slices?|wedges?|twist|peel|shavings?|cherry|fronds?|umbrella|swath)\b/i.test(raw)&&!/juice|cucumber|jalape|ginger/i.test(raw))return ''; // slices and twists are garnish
   let s=raw.toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[*^]/g,'').replace(/^[\s\-⁃•☼❄︎·]+/,'');
-  s=s.split(/\s+or\s+|,|;|\s+and\/or\s+|\s+[–-]\s+/)[0];
+  s=s.replace(/\b(freshly squeezed|freshly|fresh|strained|squeezed|chilled|cold(?! brew)|homemade|store-?bought)\b\s*,?/g,' ').replace(/^[\s,]+/,'');
+  s=s.split(/\s+or\s+|,|;|\s+and\/or\s+|(?<![\d¼½¾⅓⅔⅛])\s+[–-]\s+/)[0];
   for(let i=0;i<10;i++){const n=s.replace(/^[\d.¼½¾⅓⅔⅛\/\-–\s]+/,'').replace(UNITRE,'');if(n===s)break;s=n}
   s=s.trim().replace(/\s+/g,' ');
   if(!s)return '';
