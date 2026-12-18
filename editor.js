@@ -122,23 +122,13 @@ function footer(){const n=enabled()?R.filter(noIng).length+R.filter(r=>r.review)
   return `<p class="foot">${n?`<a href="#/tidy">To tidy (${n})</a>`:''}</p>`}
 function recipeTools(r){
   if(!enabled())return'';
-  return `<div class="tools"><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit recipe</a><button class="btn ghost" id="photoBtn">Add photos</button><input type="file" id="photoIn" accept="image/*" multiple hidden></div><div id="cookForm"></div>`;
+  return `<div class="tools"><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit recipe</a></div><div id="cookForm"></div>`;
 }
 function entryTools(r,i){
   return enabled()?`<p class="et"><button class="lnk" data-ee="${i}">Edit</button> <button class="lnk" data-de="${i}">Delete</button></p>`:'';
 }
 function afterRecipe(r){
   if(!enabled())return;
-  $('#photoBtn').onclick=()=>$('#photoIn').click();
-  $('#photoIn').onchange=async e=>{
-    const files=e.target.files;if(!files.length)return;
-    const b=$('#photoBtn');
-    await run(b,'Uploading…',async()=>{
-      const paths=await uploadPhotos(r.id,files);
-      const next=await saveRecipe(r.id,cur=>{const c=foldNotes(cur||r);c.photos=[...(c.photos||[]),...paths];return c},`Add photos: ${r.title}`);
-      local(r.id,next);route();
-    });
-  };
   document.querySelectorAll('[data-ee]').forEach(b=>b.onclick=()=>cookForm(r,+b.dataset.ee));
   document.querySelectorAll('[data-de]').forEach(b=>b.onclick=async()=>{
     const i=+b.dataset.de,e=r.cooked[i];
@@ -239,7 +229,8 @@ function form(r){
   :`${(r.cooked||[]).length?'':`<label class="f">Notes<textarea name="notes" rows="4">${esc(legacyText(r))}</textarea><span class="help">Notes without a date. Once you log a cook, they move into the first entry.</span></label>`}
   ${(r.cooked||[]).length?`<fieldset class="f"><legend>Cook Log</legend>${[...r.cooked].map((e,k)=>`<div class="entry"><input type="date" name="ed${k}" value="${esc(e.date)}" required><textarea name="en${k}" rows="3" aria-label="Notes for ${esc(e.date)}">${esc(e.note||'')}</textarea><label class="chk2"><input type="checkbox" name="er${k}"> Delete this entry${(e.photos||[]).length?' (its photos stay in the repo)':''}</label></div>`).join('')}<span class="help">Change a date or note, or tick Delete. Saved with the rest of the recipe.</span></fieldset>`:''}
   <fieldset class="f" id="madeSet"><legend>Made it</legend><label class="chk2"><input type="checkbox" name="madeit"> Add a new entry to the Cook Log</label>
-  <div id="madeFields" hidden><label class="f">Made on<input type="date" name="mdate" value="${today()}"></label><label class="f">Notes<textarea name="mnote" rows="3" placeholder="What you changed, how it turned out"></textarea></label><label class="f">Photos<input type="file" name="mphotos" accept="image/*" multiple></label></div></fieldset>`}
+  <div id="madeFields" hidden><label class="f">Made on<input type="date" name="mdate" value="${today()}"></label><label class="f">Notes<textarea name="mnote" rows="3" placeholder="What you changed, how it turned out"></textarea></label><label class="f">Photos<input type="file" name="mphotos" accept="image/*" multiple></label></div></fieldset>
+  <label class="f">Add photos<input type="file" name="gphotos" accept="image/*" multiple><span class="help">Photos for the recipe itself, not tied to a cook. They show in the Photos section.</span></label>`}
   <p class="act"><button class="btn" type="submit">${isNew?'Add recipe':'Save changes'}</button> <a class="btn ghost" href="${isNew?'#/':'#/r/'+encodeURIComponent(r.id)}">Cancel</a></p>
   ${isNew?'':'<p class="act"><button class="lnk danger" type="button" id="del">Delete this recipe</button></p>'}
   </form>`;
@@ -296,6 +287,7 @@ function form(r){
     let id=r.id;
     if(isNew){id=slug(v.title);for(let n=2;R.some(x=>x.id===id)||REF.some(x=>x.id===id);n++)id=slug(v.title)+'-'+n}
     await run(f.querySelector('button[type=submit]'),'Saving…',async()=>{
+      const gp=!isNew&&f.gphotos.files.length?await uploadPhotos(id,f.gphotos.files):[];
       const added=made?await uploadPhotos(id,f.photos.files):(madeIt?await uploadPhotos(id,f.mphotos.files):[]);
       const next=await saveRecipe(id,cur=>{
         if(isNew&&cur)throw new Error('A recipe with this file name already exists. Change the title slightly.');
@@ -310,6 +302,7 @@ function form(r){
         if(!isNew&&locked&&!wantAY){const ds=(c.cooked||[]).map(x=>x.date).sort().pop(),der=ds?seasonOf(ds):null;
           if(v.season.length&&!(v.season.length===1&&v.season[0]===der)){c.season=v.season;c.season_override=true}else{c.season=[];delete c.season_override}
           delete c.season_auto}
+        if(gp.length)c.photos=[...(c.photos||[]),...gp];
         if(madeIt)(c.cooked=c.cooked||[]).push({date:f.mdate.value,note:f.mnote.value.trim(),photos:added});
         foldNotes(c);c.legacy_notes=legacyText(c);
         if(isNew){c.cooked=made?[{date:f.madeon.value,note:f.cooknote.value.trim(),photos:added}]:[];c.season=v.season.includes('all-year')?['all-year']:made?[]:v.season;c.legacy_notes=''}
