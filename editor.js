@@ -132,6 +132,14 @@ function entryTools(r,i){
 }
 function afterRecipe(r){
   if(!enabled())return;
+  const okRev=$('#okRev');
+  if(okRev)okRev.onclick=async()=>{
+    // "It looks fine": clear the flag without opening the edit form
+    await run(okRev,'Saving…',async()=>{
+      const next=await saveRecipe(r.id,c=>{c.review=false;return c},`Mark reviewed: ${r.title}`,r.kind);
+      local(r.id,next,r.kind);route();
+    },'Marked as reviewed.');
+  };
   document.querySelectorAll('[data-ee]').forEach(b=>b.onclick=()=>cookForm(r,+b.dataset.ee));
   document.querySelectorAll('[data-de]').forEach(b=>b.onclick=async()=>{
     const i=+b.dataset.de,e=r.cooked[i];
@@ -230,7 +238,7 @@ function form(r,kind){
   <fieldset class="f"><legend>Season</legend><div class="checks">${SEAS.map(s=>`<label><input type="checkbox" name="season" value="${s}"${seas.includes(s)?' checked':''}${(isNew&&locked)||seas.includes('all-year')?' disabled':''}> ${cap(s)}</label>`).join('')}<label><input type="checkbox" name="season" value="all-year"${seas.includes('all-year')?' checked':''}> All year</label></div>
    <p class="help" id="seasonHelp"></p></fieldset>
 `}
-  <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).map(capTag).join(', '))}" placeholder="Dinner, Weeknight"><span class="help">Separate with commas.</span></label>
+  <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).map(capTag).join(', '))}" placeholder="${cx?'Weeknight, Entertaining':'Dinner, Weeknight'}"><span class="help">Separate with commas.</span></label>
   <label class="f">Ingredients<textarea name="ingredients" rows="10">${esc((r.ingredients||[]).join('\n'))}</textarea><span class="help">One per line. Start a line with ## for a group heading, like ## For the sauce. Search reads only these lines and the title. For a link, use Add link or type [words](https://…).</span></label>
   <div id="prev"></div>
   <label class="f">Steps<textarea name="steps" rows="14">${esc((r.steps||[]).map(cleanStep).filter(Boolean).join('\n\n'))}</textarea><span class="help">Leave a blank line between steps. Start a line with ## for a heading, like ## For the sauce. Type amounts into the steps yourself if you want them there.</span></label>
@@ -512,8 +520,16 @@ function refForm(r){
 }
 
 // ---- My bar: what you have on hand, saved once for the "What I have" filter ----
-function barPage(){
+// The saved bar is read straight from GitHub when editing is on, so ticks never depend on the site having republished yet.
+async function freshBar(){
+  if(!enabled())return false;
+  try{const f=await api('recipes/_bar.json');if(f){BAR=JSON.parse(unb64(f.content));pend('bar',BAR);return true}}catch(e){}
+  return false;
+}
+function refreshBar(){freshBar().then(ok=>{if(ok&&/^#\/(cocktails|c\/)/.test(location.hash))route()})}
+async function barPage(){
   const ed=enabled();
+  await freshBar();
   document.title='My bar · Cocktails';
   const uses={};COCKTAILS.forEach(c=>(c._need||[]).forEach(n=>{if(!ALWAYS.has(n))uses[n]=(uses[n]||0)+1}));
   const names=[...new Set([...Object.keys(uses),...BAR.have])].sort(),have=new Set(BAR.have);
@@ -560,5 +576,5 @@ function handle(h){
   }
   return false;
 }
-return{enabled,handle,overlay,homeBar,cHomeBar,footer,recipeTools,entryTools,afterRecipe,parsePaste};
+return{enabled,handle,overlay,homeBar,cHomeBar,refreshBar,footer,recipeTools,entryTools,afterRecipe,parsePaste};
 })();
