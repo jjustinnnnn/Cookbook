@@ -82,3 +82,14 @@ Steps are shown as a numbered list, so a "Step 1" label or a typed "1." at the s
 - **References** (Grilling, To Do, Do not make again) live on `#/references`, linked at the bottom of the homepage.
 - Homepage starts vertically centered with no hint text; a **Clear** button appears once you search or filter.
 - The workflow `.github/workflows/build-index.yml` must watch `menus/**` as well as `recipes/**` so saving a menu rebuilds `index.json`.
+
+
+## Cocktails
+
+A second section, reached from the Recipes | Cocktails switch at the top of the home page, with its own colors.
+
+- Each cocktail is `recipes/c-<name>.json` (kind `cocktail`): title, source, base spirit, glass, garnish, ingredients, steps, notes and cook log. The `c-` prefix keeps them apart from food recipes, so nothing else about the build changes.
+- **What I have** works from My bar (`#/bar`), a checklist saved as `recipes/_bar.json`. Spirits and liqueurs you tick once; syrups and juices you untick as they run out. Ice, water, salt and sugar are always assumed. The filter shows cocktails you can make now, or ones missing up to 1, 2 or 3 ingredients, with the missing items listed.
+- Each cocktail's needs are worked out from its ingredient lines ("1 ½ oz Casamigos Reposado Tequila" counts as tequila). The Formatted preview on the edit page shows what each line counts as. Slices, twists and anything marked optional or garnish are not counted.
+- Base spirit follows the biggest spirit in the ingredients unless you pick one. Search covers title, ingredients and notes, like recipes. Last made and Made it work the same way.
+- Cocktail reference pages ("To try", "Stocking a home bar") are ordinary reference pages with `"section": "cocktail"`, so they show in the Cocktails section instead of References.

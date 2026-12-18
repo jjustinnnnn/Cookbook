@@ -56,9 +56,10 @@ async function saveJson(path,mutate,msg){
   }
   throw new Error('This recipe changed somewhere else while saving. Try again.');
 }
-const saveRecipe=(id,mutate,msg)=>saveJson(`recipes/${id}.json`,mutate,msg);
+const pathOf=(id,kind)=>kind==='cocktail'?`recipes/c-${id}.json`:`recipes/${id}.json`;
+const saveRecipe=(id,mutate,msg,kind)=>saveJson(pathOf(id,kind),mutate,msg);
 async function deleteJson(path,msg){const f=await api(path);if(f)await api(path,{method:'DELETE',body:JSON.stringify({message:msg,sha:f.sha})})}
-const deleteRecipe=(id,msg)=>deleteJson(`recipes/${id}.json`,msg);
+const deleteRecipe=(id,msg,kind)=>deleteJson(pathOf(id,kind),msg);
 
 // ---- Keep the page current until GitHub finishes republishing ---------
 function pend(id,obj){const p=store.get(PEND)||{};p[id]={t:Date.now(),r:obj};store.set(PEND,p)}
@@ -67,20 +68,21 @@ function overlay(list,menus){
   for(const id in p){
     if(Date.now()-p[id].t>TTL)continue;
     keep[id]=p[id];
-    const isM=id.startsWith('menu:'),L=isM?menus:list,key=isM?id.slice(5):id;
+    const isM=id.startsWith('menu:'),isC=id.startsWith('cocktail:'),isB=id==='bar',L=isM?menus:list,key=isM?id.slice(5):isC?id.slice(9):id;
     if(!L)continue;
-    const i=L.findIndex(x=>(isM?x.date:x.id)===key);
+    const i=L.findIndex(x=>isM?x.date===key:isC?x.kind==='cocktail'&&x.id===key:isB?x.kind==='bar':x.id===key&&x.kind!=='cocktail'&&x.kind!=='bar');
     if(p[id].r===null){if(i>=0)L.splice(i,1)}else if(i>=0)L[i]=p[id].r;else L.push(p[id].r);
   }
   store.set(PEND,keep);
 }
-function local(id,obj){
-  pend(id,obj);
-  const i=R.findIndex(x=>x.id===id);
-  if(obj===null){if(i>=0)R.splice(i,1);return}
+function local(id,obj,kind){
+  const cx=kind==='cocktail',LIST=cx?COCKTAILS:R;
+  pend(cx?'cocktail:'+id:id,obj);
+  const i=LIST.findIndex(x=>x.id===id);
+  if(obj===null){if(i>=0)LIST.splice(i,1);return}
   const o=JSON.parse(JSON.stringify(obj));
   prep(o);
-  if(i>=0)R[i]=o;else R.push(o);
+  if(i>=0)LIST[i]=o;else LIST.push(o);
 }
 
 // ---- Photos -----------------------------------------------------------
@@ -118,11 +120,12 @@ async function run(btn,label,fn,done){
 
 // ---- Pieces the main page calls ---------------------------------------
 function homeBar(){return enabled()?'<span class="acts"><a class="btn ghost" href="#/menu/new">Plan a menu</a><a class="btn" href="#/add">Add recipe</a></span>':''}
+function cHomeBar(){return enabled()?'<span class="acts"><a class="btn" href="#/cadd">Add cocktail</a></span>':''}
 function footer(){const n=enabled()?R.filter(noIng).length+R.filter(r=>r.review).length:0;
   return `<p class="foot">${n?`<a href="#/tidy">To tidy (${n})</a>`:''}</p>`}
 function recipeTools(r){
   if(!enabled())return'';
-  return `<div class="tools"><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit recipe</a></div><div id="cookForm"></div>`;
+  return `<div class="tools"><a class="btn ghost" href="${r.kind==='cocktail'?'#/cedit/':'#/edit/'}${encodeURIComponent(r.id)}">Edit ${r.kind==='cocktail'?'cocktail':'recipe'}</a></div><div id="cookForm"></div>`;
 }
 function entryTools(r,i){
   return enabled()?`<p class="et"><button class="lnk" data-ee="${i}">Edit</button> <button class="lnk" data-de="${i}">Delete</button></p>`:'';
@@ -135,8 +138,8 @@ function afterRecipe(r){
     if(!confirm(`Delete the ${fmt(e.date)} entry?`))return;
     await run(b,'Deleting…',async()=>{
       const next=await saveRecipe(r.id,cur=>{const c=foldNotes(cur||r),k=c.cooked.findIndex(x=>x.date===e.date&&(x.note||'')===(e.note||''));
-        if(k<0)throw new Error('That entry has already changed. Reload and try again.');c.cooked.splice(k,1);return c},`Delete cook: ${r.title}`);
-      local(r.id,next);route();
+        if(k<0)throw new Error('That entry has already changed. Reload and try again.');c.cooked.splice(k,1);return c},`Delete cook: ${r.title}`,r.kind);
+      local(r.id,next,r.kind);route();
     },'Entry deleted.');
   });
 }
@@ -167,8 +170,8 @@ function cookForm(r,idx){
           c.cooked[k]={date,note,photos:[...keep,...added]}}
         c.legacy_notes=legacyText(c);
         return foldNotes(c);
-      },`Log cook: ${r.title}`);
-      local(r.id,next);route();
+      },`Log cook: ${r.title}`,r.kind);
+      local(r.id,next,r.kind);route();
     });
   };
 }
@@ -202,22 +205,31 @@ function parsePaste(txt){
   }
   return out;
 }
-function form(r){
+const GLASSES=['Coupe','Rocks','Highball','Collins','Martini','Nick and Nora','Tulip','Tiki mug','Wine glass','Flute'];
+const RATINGS=[['','—'],['fav','Favorite'],['skip','Not again']];
+function form(r,kind){
+  const cx=kind==='cocktail',LIST=cx?COCKTAILS:R,noun=cx?'cocktail':'recipe';
   const isNew=!r;
-  r=r||{title:'',source:'',category:'Main',season:[],tags:[],ingredients:[],steps:[],legacy_notes:'',cooked:[],photos:[]};
-  const locked=(r.cooked||[]).length>0,lastD=(r.cooked||[]).map(x=>x.date).sort().pop(),
+  r=r||(cx?{kind:'cocktail',title:'',source:'',base:'',glass:'',garnish:'',credit:'',intro:'',rating:'',tags:[],ingredients:[],steps:[],legacy_notes:'',cooked:[],photos:[]}:{title:'',source:'',category:'Main',season:[],tags:[],ingredients:[],steps:[],legacy_notes:'',cooked:[],photos:[]});
+  const locked=!cx&&(r.cooked||[]).length>0,lastD=(r.cooked||[]).map(x=>x.date).sort().pop(),
     seas=locked&&!(r.season||[]).includes('all-year')?(r.season_override&&(r.season||[]).length?[].concat(r.season):[seasonOf(lastD)]):[].concat(r.season||[]);
-  document.title=(isNew?'Add recipe':'Edit '+r.title)+' · Recipes';
-  app.innerHTML=`<a class="back" href="${isNew?'#/':'#/r/'+encodeURIComponent(r.id)}">← ${isNew?'All recipes':'Back to recipe'}</a>
-  <h1>${isNew?'Add a recipe':'Edit recipe'}</h1>
-  ${isNew?`<details open class="paste"><summary>Paste a whole recipe</summary><textarea id="paste" rows="8" placeholder="Title, link, Ingredients, then the steps"></textarea><p class="act"><button class="btn ghost" type="button" id="fill">Fill the form</button></p><p class="help">Splits the text into title, link, ingredients, steps and notes. Check the result below, then add amounts to the steps if you want them.</p></details>`:''}
+  document.title=(isNew?'Add '+noun:'Edit '+r.title)+(cx?' · Cocktails':' · Recipes');
+  app.innerHTML=`<a class="back" href="${isNew?(cx?'#/cocktails':'#/'):(cx?'#/c/':'#/r/')+encodeURIComponent(r.id)}">← ${isNew?(cx?'All cocktails':'All recipes'):'Back to '+noun}</a>
+  <h1>${isNew?'Add a '+noun:'Edit '+noun}</h1>
+  ${isNew?`<details open class="paste"><summary>Paste a whole ${noun}</summary><textarea id="paste" rows="8" placeholder="Title, link, Ingredients, then the steps"></textarea><p class="act"><button class="btn ghost" type="button" id="fill">Fill the form</button></p><p class="help">Splits the text into title, link, ingredients, steps and notes. Check the result below, then add amounts to the steps if you want them.</p></details>`:''}
   <form id="rf" novalidate>
   <label class="f">Title<input type="text" name="title" value="${esc(r.title)}" required></label>
   <p id="dup" class="warn" hidden></p>
   <label class="f">Source link<input type="url" name="source" value="${esc(r.source||'')}" placeholder="https://"></label>
-  <label class="f">Category<select name="category">${CATS.map(c=>`<option${c===r.category?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
+  ${cx?`<label class="f">Base spirit<select name="base"><option value="">Choose automatically</option>${BASES.map(b=>`<option${b===r.base?' selected':''}>${b}</option>`).join('')}</select><span class="help">Leave on automatic and it follows the biggest spirit in the ingredients.</span></label>
+  <label class="f">Glass<input type="text" name="glass" value="${esc(r.glass||'')}" list="glasses" placeholder="Coupe"><datalist id="glasses">${GLASSES.map(g=>`<option value="${g}">`).join('')}</datalist></label>
+  <label class="f">Garnish<input type="text" name="garnish" value="${esc(r.garnish||'')}" placeholder="Lime wheel"></label>
+  <label class="f">From<input type="text" name="credit" value="${esc(r.credit||'')}" placeholder="Bar or book, if you know it"></label>
+  <label class="f">Our verdict<select name="rating">${RATINGS.map(([k,l])=>`<option value="${k}"${k===(r.rating||'')?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="f">Description<textarea name="intro" rows="2" placeholder="Optional, shown under the title">${esc(r.intro||'')}</textarea></label>`:`  <label class="f">Category<select name="category">${CATS.map(c=>`<option${c===r.category?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
   <fieldset class="f"><legend>Season</legend><div class="checks">${SEAS.map(s=>`<label><input type="checkbox" name="season" value="${s}"${seas.includes(s)?' checked':''}${(isNew&&locked)||seas.includes('all-year')?' disabled':''}> ${cap(s)}</label>`).join('')}<label><input type="checkbox" name="season" value="all-year"${seas.includes('all-year')?' checked':''}> All year</label></div>
    <p class="help" id="seasonHelp"></p></fieldset>
+`}
   <label class="f">Tags<input type="text" name="tags" value="${esc((r.tags||[]).map(capTag).join(', '))}" placeholder="Dinner, Weeknight"><span class="help">Separate with commas.</span></label>
   <label class="f">Ingredients<textarea name="ingredients" rows="10">${esc((r.ingredients||[]).join('\n'))}</textarea><span class="help">One per line. Start a line with ## for a group heading, like ## For the sauce. Search reads only these lines and the title. For a link, use Add link or type [words](https://…).</span></label>
   <div id="prev"></div>
@@ -231,21 +243,21 @@ function form(r){
   <fieldset class="f" id="madeSet"><legend>Made it</legend><label class="chk2"><input type="checkbox" name="madeit"> Add a new entry to the Cook Log</label>
   <div id="madeFields" hidden><label class="f">Made on<input type="date" name="mdate" value="${today()}"></label><label class="f">Notes<textarea name="mnote" rows="3" placeholder="What you changed, how it turned out"></textarea></label><label class="f">Photos<input type="file" name="mphotos" accept="image/*" multiple></label></div></fieldset>
   <label class="f">Add photos<input type="file" name="gphotos" accept="image/*" multiple><span class="help">Photos for the recipe itself, not tied to a cook. They show in the Photos section.</span></label>`}
-  <p class="act"><button class="btn" type="submit">${isNew?'Add recipe':'Save changes'}</button> <a class="btn ghost" href="${isNew?'#/':'#/r/'+encodeURIComponent(r.id)}">Cancel</a></p>
-  ${isNew?'':'<p class="act"><button class="lnk danger" type="button" id="del">Delete this recipe</button></p>'}
+  <p class="act"><button class="btn" type="submit">${isNew?'Add '+noun:'Save changes'}</button> <a class="btn ghost" href="${isNew?(cx?'#/cocktails':'#/'):(cx?'#/c/':'#/r/')+encodeURIComponent(r.id)}">Cancel</a></p>
+  ${isNew?'':`<p class="act"><button class="lnk danger" type="button" id="del">Delete this ${noun}</button></p>`}
   </form>`;
   const f=$('#rf');
-  const val=()=>({title:f.title.value.trim(),source:f.source.value.trim(),category:f.category.value,
+  const val=()=>({title:f.title.value.trim(),source:f.source.value.trim(),category:f.category?f.category.value:'',...(cx?{base:f.base.value,glass:f.glass.value.trim(),garnish:f.garnish.value.trim(),credit:f.credit.value.trim(),rating:f.rating.value,intro:f.intro.value.trim()}:{}),
     season:[...f.querySelectorAll('[name=season]:checked')].map(x=>x.value),tags:f.tags.value.split(',').map(x=>capTag(x)).filter(Boolean),
     ingredients:lines(f.ingredients.value).map(normHead),steps:lines(f.steps.value).map(normHead),notes:f.notes?f.notes.value.trim():''});
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,''),base=u=>u.split('?')[0].replace(/\/$/,'');
   function check(){
-    const v=val(),d=R.filter(x=>x.id!==r.id&&((v.title&&norm(x.title)===norm(v.title))||(v.source&&x.source&&base(x.source)===base(v.source))));
+    const v=val(),d=LIST.filter(x=>x.id!==r.id&&((v.title&&norm(x.title)===norm(v.title))||(v.source&&x.source&&base(x.source)===base(v.source))));
     const el=$('#dup');el.hidden=!d.length;
-    el.innerHTML=d.length?`Already in the cookbook: ${d.map(x=>`<a href="#/r/${encodeURIComponent(x.id)}">${esc(x.title)}</a>`).join(', ')}.`:'';
+    el.innerHTML=d.length?`Already in the ${cx?'cocktail list':'cookbook'}: ${d.map(x=>`<a href="${cx?'#/c/':'#/r/'}${encodeURIComponent(x.id)}">${esc(x.title)}</a>`).join(', ')}.`:'';
     const ing=v.ingredients.filter(l=>headOf(l)===null);
     const setPrev=(id,html)=>{const el=$('#'+id),was=el.querySelector('details');const open=was?was.open:false;el.innerHTML=html;if(open&&el.querySelector('details'))el.querySelector('details').open=true};
-    setPrev('prev',ing.length?`<details class="prevbox"><summary>Formatted preview</summary><ul>${ing.slice(0,40).map(l=>`<li>${rich(l)} <small>→ ${esc(clean(plain(l)).join(' ')||'nothing searchable')}</small></li>`).join('')}</ul></details>`:'<p class="help">No ingredients yet, so ingredient searches won’t find this recipe.</p>');
+    setPrev('prev',ing.length?`<details class="prevbox"><summary>Formatted preview</summary><ul>${ing.slice(0,40).map(l=>`<li>${rich(l)} <small>→ ${esc(cx?(needName(l)||'not counted (optional or garnish)'):(clean(plain(l)).join(' ')||'nothing searchable'))}</small></li>`).join('')}</ul></details>`:`<p class="help">No ingredients yet, so ingredient searches won’t find this ${noun}.</p>`);
     const st=v.steps.map(cleanStep).filter(Boolean);
     setPrev('sprev',st.length?`<details class="prevbox"><summary>Formatted preview</summary>${stepsHtml(st)}</details>`:'');
   }
@@ -263,12 +275,13 @@ function form(r){
   if(!isNew)f.madeit.onchange=()=>{$('#madeFields').hidden=!f.madeit.checked};
   const ayBox=f.querySelector('[name=season][value=all-year]');
   const syncSeason=()=>{
+    if(!ayBox)return;
     const ay=ayBox.checked,made=isNew?!f.notmade.checked:locked;
     f.querySelectorAll('[name=season]:not([value=all-year])').forEach(x=>{x.disabled=ay||(isNew&&made);if(ay)x.checked=false});
     $('#seasonHelp').textContent=ay?'Shows under every season.':made?(isNew?'Set by the Made on date.':'Follows the last cooked date. Tick different seasons to set your own.'):'Used until you log a cook; then the cooked date takes over.';
   };
   if(isNew)f.notmade.addEventListener('change',()=>{const m=!f.notmade.checked;f.madeon.disabled=!m;f.cooknote.disabled=!m;f.photos.disabled=!m;syncSeason()});
-  ayBox.addEventListener('change',syncSeason);syncSeason();
+  if(ayBox)ayBox.addEventListener('change',syncSeason);syncSeason();
   if(isNew){$('#fill').onclick=()=>{
     const p=parsePaste($('#paste').value);
     if(!p.title&&!p.ingredients.length&&!p.steps.length){toast('Nothing to split yet. Paste the recipe text first.',true);return}
@@ -285,35 +298,38 @@ function form(r){
     const bad=orig.find(o=>!o.del&&!o.date);if(bad){toast('Every cook log entry needs a date, or tick Delete.',true);f['ed'+bad.k].focus();return}
     if(made&&!f.madeon.value){toast('Pick the date you made it, or tick “I haven’t made it yet”.',true);f.madeon.focus();return}
     let id=r.id;
-    if(isNew){id=slug(v.title);for(let n=2;R.some(x=>x.id===id)||REF.some(x=>x.id===id);n++)id=slug(v.title)+'-'+n}
+    if(isNew){id=slug(v.title);for(let n=2;(cx?COCKTAILS.some(x=>x.id===id):R.some(x=>x.id===id)||REF.some(x=>x.id===id));n++)id=slug(v.title)+'-'+n}
     await run(f.querySelector('button[type=submit]'),'Saving…',async()=>{
       const gp=!isNew&&f.gphotos.files.length?await uploadPhotos(id,f.gphotos.files):[];
       const added=made?await uploadPhotos(id,f.photos.files):(madeIt?await uploadPhotos(id,f.mphotos.files):[]);
       const next=await saveRecipe(id,cur=>{
         if(isNew&&cur)throw new Error('A recipe with this file name already exists. Change the title slightly.');
-        const c=cur||{id,source:'',tags:[],ingredients:[],steps:[],legacy_notes:'',season:[],category:'Main',cooked:[],photos:[]};
+        const c=cur||(cx?{id,kind:'cocktail',source:'',tags:[],ingredients:[],steps:[],legacy_notes:'',cooked:[],photos:[]}:{id,source:'',tags:[],ingredients:[],steps:[],legacy_notes:'',season:[],category:'Main',cooked:[],photos:[]});
         foldNotes(c);
-        if(JSON.stringify(c.category)!==JSON.stringify(v.category))delete c.category_auto;
         const prev=JSON.stringify(c.season||[]),wantAY=v.season.includes('all-year'),hadAY=(c.season||[]).includes('all-year');
+        if(cx){Object.assign(c,{kind:'cocktail',title:v.title,source:v.source,base:v.base,glass:v.glass,garnish:v.garnish,credit:v.credit,rating:v.rating,intro:v.intro,tags:v.tags,ingredients:v.ingredients,steps:v.steps,legacy_notes:v.notes,review:false});delete c.season;delete c.category}
+        else{
+        if(JSON.stringify(c.category)!==JSON.stringify(v.category))delete c.category_auto;
         if(wantAY||!locked)c.season=v.season;else if(hadAY)c.season=[];if(wantAY||!locked)delete c.season_override;
         if(JSON.stringify(c.season||[])!==prev)delete c.season_auto;
-        Object.assign(c,{title:v.title,source:v.source,category:v.category,tags:v.tags,ingredients:v.ingredients,steps:v.steps,legacy_notes:v.notes,review:false});c.legacy_notes=legacyText(c);
+        Object.assign(c,{title:v.title,source:v.source,category:v.category,tags:v.tags,ingredients:v.ingredients,steps:v.steps,legacy_notes:v.notes,review:false})}
+        c.legacy_notes=legacyText(c);
         if(!isNew)for(const o of orig){const i=(c.cooked||[]).findIndex(x=>x.date===o.e.date&&(x.note||'')===(o.e.note||''));if(i<0)continue;if(o.del)c.cooked.splice(i,1);else c.cooked[i]={...c.cooked[i],date:o.date,note:o.note}}
-        if(!isNew&&locked&&!wantAY){const ds=(c.cooked||[]).map(x=>x.date).sort().pop(),der=ds?seasonOf(ds):null;
+        if(!cx&&!isNew&&locked&&!wantAY){const ds=(c.cooked||[]).map(x=>x.date).sort().pop(),der=ds?seasonOf(ds):null;
           if(v.season.length&&!(v.season.length===1&&v.season[0]===der)){c.season=v.season;c.season_override=true}else{c.season=[];delete c.season_override}
           delete c.season_auto}
         if(gp.length)c.photos=[...(c.photos||[]),...gp];
         if(madeIt)(c.cooked=c.cooked||[]).push({date:f.mdate.value,note:f.mnote.value.trim(),photos:added});
         foldNotes(c);c.legacy_notes=legacyText(c);
-        if(isNew){c.cooked=made?[{date:f.madeon.value,note:f.cooknote.value.trim(),photos:added}]:[];c.season=v.season.includes('all-year')?['all-year']:made?[]:v.season;c.legacy_notes=''}
+        if(isNew){c.cooked=made?[{date:f.madeon.value,note:f.cooknote.value.trim(),photos:added}]:[];if(!cx)c.season=v.season.includes('all-year')?['all-year']:made?[]:v.season;c.legacy_notes=''}
         return c;
-      },`${isNew?'Add':'Edit'} recipe: ${v.title}`);
-      local(id,next);location.hash='#/r/'+encodeURIComponent(id);
+      },`${isNew?'Add':'Edit'} ${noun}: ${v.title}`,kind);
+      local(id,next,kind);location.hash=(cx?'#/c/':'#/r/')+encodeURIComponent(id);
     });
   };
   if(!isNew)$('#del').onclick=async()=>{
     if(!confirm(`Delete “${r.title}”? Its photos stay in the repo.`))return;
-    await run($('#del'),'Deleting…',async()=>{await deleteRecipe(r.id,`Delete recipe: ${r.title}`);local(r.id,null);location.hash='#/'},'Recipe deleted.');
+    await run($('#del'),'Deleting…',async()=>{await deleteRecipe(r.id,`Delete ${noun}: ${r.title}`,kind);local(r.id,null,kind);location.hash=cx?'#/cocktails':'#/'},cx?'Cocktail deleted.':'Recipe deleted.');
   };
   scrollTo(0,0);
 }
@@ -495,7 +511,35 @@ function refForm(r){
   scrollTo(0,0);
 }
 
+// ---- My bar: what you have on hand, saved once for the "What I have" filter ----
+function barPage(){
+  const ed=enabled();
+  document.title='My bar · Cocktails';
+  const uses={};COCKTAILS.forEach(c=>(c._need||[]).forEach(n=>{if(!ALWAYS.has(n))uses[n]=(uses[n]||0)+1}));
+  const names=[...new Set([...Object.keys(uses),...BAR.have])].sort(),have=new Set(BAR.have);
+  const groups=CXGROUPS.map(g=>[g,names.filter(n=>groupOf(n)===g)]).filter(([,l])=>l.length);
+  app.innerHTML=`<a class="back" href="#/cocktails">← Cocktails</a><h1>My bar</h1>
+  <p class="meta">Tick what you have. Spirits and liqueurs you set once. Syrups and juices change often, so come back and untick them as they run out. Ice, water, salt and sugar are always assumed. The small number is how many cocktails use it.${ed?'':' Editing isn’t set up in this browser, so this list is read-only.'}</p>
+  <form id="bf2">${groups.map(([g,l])=>`<section class="barg" data-g="${esc(g)}"><h2>${esc(g)}<span><button type="button" class="lnk" data-all="1">All</button> <button type="button" class="lnk" data-all="0">None</button></span></h2>${l.map(n=>`<label class="baritem"><input type="checkbox" name="have" value="${esc(n)}"${have.has(n)?' checked':''}${ed?'':' disabled'}> ${esc(n)}<small>${uses[n]||0}</small></label>`).join('')}</section>`).join('')||'<p class="mute">No cocktails yet.</p>'}
+  ${ed?'<p class="act"><button class="btn" type="submit">Save my bar</button> <a class="btn ghost" href="#/cocktails">Cancel</a></p>':''}</form>`;
+  document.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>b.closest('section').querySelectorAll('input').forEach(x=>{if(!x.disabled)x.checked=b.dataset.all==='1'}));
+  if(!ed)document.querySelectorAll('[data-all]').forEach(b=>b.hidden=true);
+  $('#bf2').onsubmit=async ev=>{
+    ev.preventDefault();
+    const list=[...ev.target.querySelectorAll('[name=have]:checked')].map(x=>x.value).sort();
+    await run(ev.target.querySelector('button[type=submit]'),'Saving…',async()=>{
+      const next=await saveJson('recipes/_bar.json',()=>({id:'bar',kind:'bar',have:list}),'Update My bar');
+      BAR=next;pend('bar',next);location.hash='#/cocktails';
+    },'My bar saved.');
+  };
+  scrollTo(0,0);
+}
+
 function handle(h){
+  if(h==='#/bar'){barPage();return true}
+  if(h==='#/cadd'){if(!enabled()){settings();return true}form(null,'cocktail');return true}
+  const ce=h.match(/^#\/cedit\/(.+)/);
+  if(ce){if(!enabled()){settings();return true}const c=COCKTAILS.find(x=>x.id===decodeURIComponent(ce[1]));c?form(c,'cocktail'):(location.hash='#/cocktails');return true}
   if(h==='#/settings'){settings();return true}
   if(h==='#/backfill'){if(!enabled()){settings();return true}backfill();return true}
   const mn=h.match(/^#\/menu\/(new|edit\/(.+))$/);
@@ -516,5 +560,5 @@ function handle(h){
   }
   return false;
 }
-return{enabled,handle,overlay,homeBar,footer,recipeTools,entryTools,afterRecipe,parsePaste};
+return{enabled,handle,overlay,homeBar,cHomeBar,footer,recipeTools,entryTools,afterRecipe,parsePaste};
 })();
