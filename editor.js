@@ -243,12 +243,12 @@ function form(r,kind){
   <div id="prev"></div>
   <label class="f">Steps<textarea name="steps" rows="14">${esc((r.steps||[]).map(cleanStep).filter(Boolean).join('\n\n'))}</textarea><span class="help">Leave a blank line between steps. Start a line with ## for a heading, like ## For the sauce. Type amounts into the steps yourself if you want them there.</span></label>
   <div id="sprev"></div>
-  ${isNew?`<fieldset class="f"><legend>Made on</legend><input type="date" name="madeon" value="${today()}"><label class="chk2"><input type="checkbox" name="notmade"> I haven’t made it yet</label><span class="help">The date and the notes below are saved together as the first entry in the cook log.</span></fieldset>
+  ${isNew?`<fieldset class="f"><legend>Made on</legend><input type="date" name="madeon" value="${today()}"><label class="chk2"><input type="checkbox" name="notmade"> I haven’t made it yet</label><span class="help">The date and the notes below are saved together as the first entry in the ${cx?'drink':'cook'} log.</span></fieldset>
   <label class="f">Notes from this cook<textarea name="cooknote" rows="4" placeholder="What you changed, how it turned out"></textarea></label>
   <label class="f">Photos<input type="file" name="photos" accept="image/*" multiple></label>`
   :`${(r.cooked||[]).length?'':`<label class="f">Notes<textarea name="notes" rows="4">${esc(legacyText(r))}</textarea><span class="help">Notes without a date. Once you log a cook, they move into the first entry.</span></label>`}
-  ${(r.cooked||[]).length?`<fieldset class="f"><legend>Cook Log</legend>${[...r.cooked].map((e,k)=>`<div class="entry"><input type="date" name="ed${k}" value="${esc(e.date)}" required><textarea name="en${k}" rows="3" aria-label="Notes for ${esc(e.date)}">${esc(e.note||'')}</textarea><label class="chk2"><input type="checkbox" name="er${k}"> Delete this entry${(e.photos||[]).length?' (its photos stay in the repo)':''}</label></div>`).join('')}<span class="help">Change a date or note, or tick Delete. Saved with the rest of the recipe.</span></fieldset>`:''}
-  <fieldset class="f" id="madeSet"><legend>Made it</legend><label class="chk2"><input type="checkbox" name="madeit"> Add a new entry to the Cook Log</label>
+  ${(r.cooked||[]).length?`<fieldset class="f"><legend>${cx?'Drink Log':'Cook Log'}</legend>${[...r.cooked].map((e,k)=>`<div class="entry"><input type="date" name="ed${k}" value="${esc(e.date)}" required><textarea name="en${k}" rows="3" aria-label="Notes for ${esc(e.date)}">${esc(e.note||'')}</textarea><label class="chk2"><input type="checkbox" name="er${k}"> Delete this entry${(e.photos||[]).length?' (its photos stay in the repo)':''}</label></div>`).join('')}<span class="help">Change a date or note, or tick Delete. Saved with the rest of the recipe.</span></fieldset>`:''}
+  <fieldset class="f" id="madeSet"><legend>Made it</legend><label class="chk2"><input type="checkbox" name="madeit"> Add a new entry to the ${cx?'Drink':'Cook'} Log</label>
   <div id="madeFields" hidden><label class="f">Made on<input type="date" name="mdate" value="${today()}"></label><label class="f">Notes<textarea name="mnote" rows="3" placeholder="What you changed, how it turned out"></textarea></label><label class="f">Photos<input type="file" name="mphotos" accept="image/*" multiple></label></div></fieldset>
   <label class="f">Add photos<input type="file" name="gphotos" accept="image/*" multiple><span class="help">Photos for the recipe itself, not tied to a cook. They show in the Photos section.</span></label>`}
   <p class="act"><button class="btn" type="submit">${isNew?'Add '+noun:'Save changes'}</button> <a class="btn ghost" href="${isNew?(cx?'#/cocktails':'#/'):(cx?'#/c/':'#/r/')+encodeURIComponent(r.id)}">Cancel</a></p>
@@ -303,7 +303,7 @@ function form(r,kind){
     const made=isNew&&!f.notmade.checked,madeIt=!isNew&&f.madeit.checked;
     if(madeIt&&!f.mdate.value){toast('Pick the date you made it.',true);f.mdate.focus();return}
     const orig=isNew?[]:(r.cooked||[]).map((e,k)=>({e,k,date:f['ed'+k].value,note:f['en'+k].value.trim(),del:f['er'+k].checked}));
-    const bad=orig.find(o=>!o.del&&!o.date);if(bad){toast('Every cook log entry needs a date, or tick Delete.',true);f['ed'+bad.k].focus();return}
+    const bad=orig.find(o=>!o.del&&!o.date);if(bad){toast((cx?'Every drink log entry needs':'Every cook log entry needs')+' a date, or tick Delete.',true);f['ed'+bad.k].focus();return}
     if(made&&!f.madeon.value){toast('Pick the date you made it, or tick “I haven’t made it yet”.',true);f.madeon.focus();return}
     let id=r.id;
     if(isNew){id=slug(v.title);for(let n=2;(cx?COCKTAILS.some(x=>x.id===id):R.some(x=>x.id===id)||REF.some(x=>x.id===id));n++)id=slug(v.title)+'-'+n}
