@@ -4,11 +4,7 @@
   "kind": "reference",
   "sections": [
     {
-      "heading": "Grilling",
-      "lines": []
-    },
-    {
-      "heading": "Essentials",
+      "heading": "Checklist",
       "lines": [
         "Tongs",
         "Lighter/matches",
@@ -64,6 +60,20 @@
       "lines": [
         "Fork",
         "Alcohol"
+      ]
+    },
+    {
+      "heading": "Grill Favorites",
+      "lines": [
+        "Eggplant",
+        "Zucchini",
+        "Pineapple",
+        "Onion",
+        "Peppers",
+        "Potato Salad",
+        "Portobello Mushrooms",
+        "Calamari",
+        "Sausage"
       ]
     }
   ]
