@@ -325,13 +325,15 @@ function menusPage(){
   const l=[...MENUS].sort((a,b)=>b.date.localeCompare(a.date));
   app.innerHTML=`<a class="back" href="#/">← Back</a><h1>Menus</h1>${l.map(m=>`<a class="row" href="#/menu/${m.date}"><span class="t">${esc(dayLong(m.date))}</span><span class="m">${m.date.slice(0,4)}</span></a>`).join('')||'<p class="mute">No menus yet.</p>'}`;scrollTo(0,0);
 }
+const refSort=l=>[...l].sort((a,b)=>(a.id==='do-not-make-again')-(b.id==='do-not-make-again')||a.title.localeCompare(b.title));
+const addPage=h=>window.Editor&&Editor.enabled()?`<p class="tools"><a class="btn ghost" href="${h}">Add a page</a></p>`:'';
 function creference(){
   document.title='Reference · Cocktails';
-  app.innerHTML=`<a class="back" href="#/cocktails">← All cocktails</a><h1>Reference</h1>${[...CREF()].sort((a,b)=>a.title.localeCompare(b.title)).map(r=>`<a class="row" href="#/r/${encodeURIComponent(r.id)}"><span class="t">${esc(r.title)}</span></a>`).join('')||'<p class="mute">Nothing here yet.</p>'}`;scrollTo(0,0);
+  app.innerHTML=`<a class="back" href="#/cocktails">← All cocktails</a><h1>Reference</h1>${addPage('#/crefadd')}${refSort(CREF()).map(r=>`<a class="row" href="#/r/${encodeURIComponent(r.id)}"><span class="t">${esc(r.title)}</span></a>`).join('')||'<p class="mute">Nothing here yet.</p>'}`;scrollTo(0,0);
 }
 function references(){
   document.title='Reference · Recipes';
-  app.innerHTML=`<a class="back" href="#/">← Back</a><h1>Reference</h1>${[...FREF()].sort((a,b)=>a.title.localeCompare(b.title)).map(r=>`<a class="row" href="#/r/${encodeURIComponent(r.id)}"><span class="t">${esc(r.title)}</span></a>`).join('')||'<p class="mute">Nothing here yet.</p>'}`;scrollTo(0,0);
+  app.innerHTML=`<a class="back" href="#/">← Back</a><h1>Reference</h1>${addPage('#/refadd')}${refSort(FREF()).map(r=>`<a class="row" href="#/r/${encodeURIComponent(r.id)}"><span class="t">${esc(r.title)}</span></a>`).join('')||'<p class="mute">Nothing here yet.</p>'}`;scrollTo(0,0);
 }
 
 const LOGO={r:'<path d="M14 28h36v14a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10z"/><path d="M10 28h44"/><path d="M28 21h8"/><path d="M14 34H7M50 34h7"/>',
@@ -513,7 +515,7 @@ function ref(r){
   wireMini(cx);
   scrollTo(0,0);
 }
-const CXROUTE=/^#\/(cocktails|creference$|c\/|cadd$|cedit\/|bar$|ctidy$)/;
+const CXROUTE=/^#\/(cocktails|creference$|crefadd$|c\/|cadd$|cedit\/|bar$|ctidy$)/;
 function isCx(h){
   if(CXROUTE.test(h))return true;
   const m=h.match(/^#\/(?:r|edit)\/(.+)/);if(!m)return false;

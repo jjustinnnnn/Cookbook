@@ -501,20 +501,25 @@ function refParse(txt){
   }
   return out;
 }
-function refForm(r){
-  document.title='Edit '+r.title+' · Recipes';
-  app.innerHTML=`<a class="back" href="#/r/${encodeURIComponent(r.id)}">← ${esc(r.title)}</a><h1>Edit ${esc(r.title)}</h1>
-  <form id="rf" novalidate><label class="f">Title<input name="title" value="${esc(r.title)}"></label>
-  <label class="f">Contents<textarea name="text" rows="24">${esc(refText(r))}</textarea><span class="help">One item per line. Start a line with ## to make a heading, like ## Essentials. Links turn clickable.</span></label>
-  <p class="act"><button class="btn" type="submit">Save changes</button> <a class="btn ghost" href="#/r/${encodeURIComponent(r.id)}">Cancel</a></p></form>`;
+function refForm(r,sect){
+  const isNew=!r,cx=isNew?sect==='cocktail':r.section==='cocktail',listH=cx?'#/creference':'#/reference',backH=isNew?listH:'#/r/'+encodeURIComponent(r.id);
+  document.title=(isNew?'Add a page':'Edit '+r.title)+(cx?' · Cocktails':' · Recipes');
+  app.innerHTML=`<a class="back" href="${backH}">← ${isNew?'Reference':esc(r.title)}</a><h1>${isNew?'Add a page':'Edit '+esc(r.title)}</h1>
+  <form id="rf" novalidate><label class="f">Title<input name="title" value="${isNew?'':esc(r.title)}"${isNew?' placeholder="Cooking times, Wine notes, Gift ideas"':''}></label>
+  <label class="f">Contents<textarea name="text" rows="${isNew?14:24}">${isNew?'':esc(refText(r))}</textarea><span class="help">One item per line. Start a line with ## to make a heading, like ## Essentials. Links turn clickable, and [Title](https://…) makes the title the link.</span></label>
+  <p class="act"><button class="btn" type="submit">${isNew?'Add page':'Save changes'}</button> <a class="btn ghost" href="${backH}">Cancel</a></p></form>`;
   $('#rf').onsubmit=async ev=>{
     ev.preventDefault();const f=ev.target,title=f.title.value.trim(),sections=refParse(f.text.value);
     if(!title){toast('Add a title first.',true);return}
+    let id=isNew?slug(title):r.id;
+    if(isNew)for(let n=2;R.some(x=>x.id===id)||REF.some(x=>x.id===id);n++)id=slug(title)+'-'+n;
     await run(f.querySelector('button[type=submit]'),'Saving…',async()=>{
-      const next=await saveRecipe(r.id,c=>{c.title=title;c.sections=sections;return c},`Edit page: ${title}`);
-      pend(r.id,next);const i=REF.findIndex(x=>x.id===r.id);if(i>=0)REF[i]=next;
-      location.hash='#/r/'+encodeURIComponent(r.id);
-    });
+      const next=await saveRecipe(id,c=>{
+        if(isNew){if(c)throw new Error('A page with this file name already exists. Change the title slightly.');return Object.assign({id,title,kind:'reference'},cx?{section:'cocktail'}:{},{sections})}
+        c.title=title;c.sections=sections;return c},`${isNew?'Add':'Edit'} page: ${title}`);
+      pend(id,next);const i=REF.findIndex(x=>x.id===id);if(i>=0)REF[i]=next;else REF.push(next);
+      location.hash='#/r/'+encodeURIComponent(id);
+    },isNew?'Page added.':undefined);
   };
   scrollTo(0,0);
 }
@@ -565,6 +570,7 @@ function handle(h){
     const m=MENUS.find(x=>x.date===decodeURIComponent(mn[2]));
     m?menuForm(m):(location.hash='#/');return true;
   }
+  if(h==='#/refadd'||h==='#/crefadd'){if(!enabled()){settings();return true}refForm(null,h==='#/crefadd'?'cocktail':'');return true}
   const edit=h.match(/^#\/edit\/(.+)/);
   if(h==='#/add'||edit){
     if(!enabled()){settings();return true}
