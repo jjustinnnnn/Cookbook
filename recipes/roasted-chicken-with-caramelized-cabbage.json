@@ -9,7 +9,7 @@
     "1 whole (3- to 4-pound) chicken",
     "2 ½ pounds green cabbage (about 1 large head), cored and cut into 1-inch pieces",
     "1 large yellow onion, halved and thinly sliced",
-    "5 tablespoons olive oil",
+    "5 tablespoons grape seed oil or oil with high smoke temp",
     "1 tablespoon sherry vinegar"
   ],
   "steps": [
@@ -26,14 +26,15 @@
       "date": "2026-11-15",
       "note": "Chicken recipe was amazing. Cabbage was burning so we took it out early and cooked on a separate sheet pan. Dry brined the chicken 24 hrs in advance. Trussed the chicken and used the in-oven thermometer. Pull the chicken at 160. Made chicken stock with leftovers.",
       "photos": []
+    },
+    {
+      "date": "2026-12-19",
+      "note": "Don't forget to use grape seed oil or oil with a high smoke temp!",
+      "photos": []
     }
   ],
   "review": false,
-  "season": [
-    "autumn",
-    "winter"
-  ],
-  "season_auto": true,
+  "season": [],
   "category": "Main",
   "category_auto": true
 }
