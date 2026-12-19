@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Recipes</title>
+<title>GG &amp; JJ’s Recipes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
 <style>
@@ -309,7 +309,7 @@ function menuBlocks(){
 function menuPage(date){
   const m=MENUS.find(x=>x.date===date);
   if(!m){app.innerHTML='<p>That menu isn’t here. <a href="#/menus">All menus</a></p>';return}
-  document.title='Menu · Recipes';
+  document.title='Menu · '+dayLong(m.date)+' · Recipes';
   app.innerHTML=`<a class="back" href="#/menus">← Menus</a>${menuHtml(m,'')}`;scrollTo(0,0);
 }
 function menusPage(){
@@ -334,7 +334,7 @@ function setIcon(cx){const col=cx?'#A8283E':'#2547D0';let l=document.getElementB
 const switchNav=k=>`<header class="brand"><div><h1>GG &amp; JJ’s Recipes</h1><p>${k=='c'?'Drinks':'Dishes'} we’ve made and loved</p></div><a class="hlogo" href="${k=='c'?'#/cocktails':'#/'}" aria-label="${k=='c'?'Cocktails':'Recipes'} home">${logoSvg(k)}</a></header><nav class="sw" aria-label="Section"><a href="#/"${k=='r'?' aria-current="page"':''}>Recipes</a><a href="#/cocktails"${k=='c'?' aria-current="page"':''}>Cocktails</a></nav>`;
 const HOPTS=[['0','Ready to make'],['1','Missing up to 1'],['2','Missing up to 2'],['3','Missing up to 3']];
 function cHome(){
-  document.title='Cocktails';
+  document.title='GG & JJ’s Cocktails';
   const ed=window.Editor&&Editor.enabled(),cr=CREF(),n=ed?COCKTAILS.filter(r=>r.review||noIng(r)).length:0;
   app.innerHTML=`${switchNav('c')}<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search drinks or ingredients" aria-label="Search drinks or ingredients" value="${esc(cs.q)}">
   <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="b" aria-expanded="false">Base<span></span></button><button class="fg" data-g="h" aria-expanded="false">Inventory<span></span></button><button class="cl" id="clear" hidden>Clear</button>${window.Editor?Editor.cHomeBar():''}</div>
@@ -347,6 +347,7 @@ function cHome(){
 }
 function cUpdate(){
   const q=cs.q.trim(),active=q||cs.b||cs.h!==''||cs.l;
+  document.title=q?'Search: '+q+' · Cocktails':'GG & JJ’s Cocktails';
   app.classList.toggle('start',!active);
   $('#clear').hidden=!active;
   const bases=BASES.filter(b=>COCKTAILS.some(r=>r._base===b)).concat(COCKTAILS.some(r=>r._base==='Other')?['Other']:[]);
@@ -387,7 +388,7 @@ function ctidy(){
 }
 
 function home(){
-  document.title='Recipes';
+  document.title='GG & JJ’s Recipes';
   const mh=menuBlocks();
   app.innerHTML=`${switchNav('r')}<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search dishes or ingredients" aria-label="Search dishes or ingredients" value="${esc(state.q)}">
   <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="t" aria-expanded="false">Type<span></span></button><button class="fg" data-g="s" aria-expanded="false">Season<span></span></button><button class="fg" data-g="l" aria-pressed="false">Last made<span></span></button><button class="cl" id="clear" hidden>Clear</button>${window.Editor?Editor.homeBar():''}</div>
@@ -402,6 +403,7 @@ function home(){
 
 function update(){
   const q=state.q.trim(), active=q||state.t||state.s||state.l;
+  document.title=q?'Search: '+q+' · Recipes':'GG & JJ’s Recipes';
   app.classList.toggle('start',!active&&!$('#menus').innerHTML.trim());$('#menus').hidden=!!active; // nothing searched yet: the page sits centered
   $('#clear').hidden=!active;
   document.querySelectorAll('.fg').forEach(b=>{
@@ -440,7 +442,7 @@ function recipe(id,cx){
   const r=cx?COCKTAILS.find(x=>x.id==id):(R.find(x=>x.id==id)||REF.find(x=>x.id==id));
   if(r&&r.kind=='reference')return ref(r);
   if(!r){app.innerHTML=cx?'<p>That cocktail isn’t here. <a href="#/cocktails">Back to cocktails</a></p>':'<p>That recipe isn’t here. <a href="#/">Back to all recipes</a></p>';return}
-  document.title=r.title+(cx?' · Cocktails':' · Recipes');
+  document.title=(cx?'Cocktails · ':'Recipes · ')+r.title;
   let host='';try{host=new URL(r.source).hostname.replace(/^www\./,'')}catch(e){}
   const ing=r.ingredients.map(l=>headOf(l)!==null?`<li class="g">${esc(headOf(l))}</li>`:`<li>${rich(l)}</li>`).join('');
   const ed=window.Editor&&Editor.enabled();
@@ -465,7 +467,7 @@ function recipe(id,cx){
 const link=t=>t.replace(/(https?:\/\/[^\s<]+)/g,u=>{let h=u;try{h=new URL(u.replace(/&amp;/g,'&')).hostname.replace(/^www\./,'')}catch(e){}return`<a href="${u}" target="_blank" rel="noopener">${h}</a>`});
 function ref(r){
   const cx=r.section==='cocktail';
-  document.title=r.title+(cx?' · Cocktails':' · Recipes');
+  document.title=(cx?'Cocktails · ':'Recipes · ')+r.title;
   const ed=window.Editor&&Editor.enabled();
   app.innerHTML=`<a class="back" href="${cx?'#/creference':'#/reference'}">← Reference</a><h1>${esc(r.title)}</h1>${ed?`<p class="tools"><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit</a></p>`:''}${r.sections.map(s=>`${s.heading&&s.heading!=r.title?`<h2 class="rh">${esc(s.heading)}</h2>`:''}<ul class="reflist">${s.lines.map(l=>`<li>${link(esc(l))}</li>`).join('')}</ul>`).join('')}`;
   scrollTo(0,0);
