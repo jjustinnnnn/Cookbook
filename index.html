@@ -14,7 +14,7 @@ main{max-width:960px;margin:0 auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,3
 h1,h2,h3,.t{font-family:'Young Serif',Georgia,serif;font-weight:400}
 a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .mute{color:var(--mute)}
-.brand{margin:0 0 26px}.brand h1{font-size:clamp(28px,4.4vw,40px);margin:0 0 6px}.brand p{margin:0;color:var(--mute);font-size:16px}
+.brand{margin:0 0 26px;display:flex;justify-content:space-between;align-items:center;gap:16px}.hlogo{color:var(--blue);line-height:0;flex:none}.hlogo svg{width:58px;height:58px;display:block}body.hm .logowrap{display:none}@media(max-width:560px){.hlogo svg{width:48px;height:48px}}.brand h1{font-size:clamp(28px,4.4vw,40px);margin:0 0 6px}.brand p{margin:0;color:var(--mute);font-size:16px}
 .sw{display:flex;align-items:center;gap:24px;margin:0 0 30px;font-size:15px}
 .logowrap{max-width:960px;margin:0 auto;position:relative;height:0}.logowrap a{position:absolute;right:clamp(16px,4vw,32px);top:clamp(10px,2.4vw,26px);display:block;line-height:0;color:var(--blue)}.logowrap svg{width:44px;height:44px;display:block}
 .sw a{color:var(--mute);text-decoration:none;padding:4px 0}.sw a:hover{color:var(--ink)}
@@ -331,7 +331,7 @@ const LOGO={r:'<path d="M14 28h36v14a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10z"/><
 const logoSvg=(k,attrs)=>`<svg ${attrs||''} viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LOGO[k]}</svg>`;
 function setIcon(cx){const col=cx?'#A8283E':'#2547D0';let l=document.getElementById('fav');if(!l){l=document.createElement('link');l.id='fav';l.rel='icon';document.head.appendChild(l)}
   l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(logoSvg(cx?'c':'r','xmlns="http://www.w3.org/2000/svg" width="64" height="64" color="'+col+'"'))}
-const switchNav=k=>`<header class="brand"><h1>GG &amp; JJ’s Recipes</h1><p>${k=='c'?'Drinks':'Dishes'} we’ve made and loved</p></header><nav class="sw" aria-label="Section"><a href="#/"${k=='r'?' aria-current="page"':''}>Recipes</a><a href="#/cocktails"${k=='c'?' aria-current="page"':''}>Cocktails</a></nav>`;
+const switchNav=k=>`<header class="brand"><div><h1>GG &amp; JJ’s Recipes</h1><p>${k=='c'?'Drinks':'Dishes'} we’ve made and loved</p></div><a class="hlogo" href="${k=='c'?'#/cocktails':'#/'}" aria-label="${k=='c'?'Cocktails':'Recipes'} home">${logoSvg(k)}</a></header><nav class="sw" aria-label="Section"><a href="#/"${k=='r'?' aria-current="page"':''}>Recipes</a><a href="#/cocktails"${k=='c'?' aria-current="page"':''}>Cocktails</a></nav>`;
 const HOPTS=[['0','Ready to make'],['1','Missing up to 1'],['2','Missing up to 2'],['3','Missing up to 3']];
 function cHome(){
   document.title='Cocktails';
@@ -480,6 +480,7 @@ function route(){
   app.classList.remove('start');
   document.body.classList.toggle('cx',isCx(location.hash));
   setIcon(isCx(location.hash));
+  document.body.classList.toggle('hm',/^(#\/?|#\/cocktails)$/.test(location.hash)||!location.hash);
   {const c=isCx(location.hash),l=document.getElementById('logo');l.href=c?'#/cocktails':'#/';l.setAttribute('aria-label',c?'Cocktails home':'Recipes home');l.innerHTML=logoSvg(c?'c':'r')}
   if(window.Editor&&Editor.handle(location.hash))return;
   const h=location.hash;
