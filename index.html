@@ -60,6 +60,14 @@ main.start{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column
 .hits{margin-top:4px;color:var(--mute);font-size:15px}
 mark{background:var(--lemon);color:inherit;padding:0 2px;border-radius:2px}
 .back{display:inline-block;margin-bottom:24px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:24px;padding-right:58px}.top .back{margin:0;white-space:nowrap}
+.mini{position:relative;flex:1;max-width:300px;margin-left:auto}
+#mq{width:100%;font:inherit;font-size:14px;padding:6px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);border-radius:0;outline:0;-webkit-appearance:none;appearance:none}
+#mq::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+#mq:focus{border-bottom-color:var(--ink)}#mq::placeholder{color:var(--mute)}
+#mres{position:absolute;left:0;right:0;top:100%;z-index:20;margin:4px 0 0;padding:4px 0;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+#mres li a{display:block;padding:8px 12px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+#mres li.on a,#mres li a:hover{background:var(--lemon)}#mres li.all a{color:var(--blue);font-size:14px}#mres li.none{padding:8px 12px;color:var(--mute);font-size:14px}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 8px}
 .meta{color:var(--mute);margin:0 0 28px}
 .rec{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:44px}
@@ -438,6 +446,36 @@ function tidy(){
   scrollTo(0,0);
 }
 
+// ---- mini search (top of recipe/cocktail pages)
+const topBar=(cx,back)=>`<div class="top">${back}<div class="mini"><input id="mq" type="search" autocomplete="off" placeholder="${cx?'Search drinks':'Search dishes'}" aria-label="${cx?'Search drinks':'Search dishes'}"><ul id="mres" role="listbox" hidden></ul></div></div>`;
+function wireMini(cx){
+  const inp=$('#mq'),box=$('#mres');if(!inp)return;
+  let items=[],act=-1;
+  const go=q=>{ if(cx){cs={q,b:'',h:'',l:false,open:''}}else{state={q,t:'',s:'',l:false,sort:state.sort||'az',open:''}} const h=cx?'#/cocktails':'#/'; if(location.hash===h)route(); else location.hash=h; };
+  const href=r=>r.kind=='reference'?'#/r/'+encodeURIComponent(r.id):(cx?'#/c/':'#/r/')+encodeURIComponent(r.id);
+  const close=()=>{box.hidden=true;act=-1};
+  const paint=()=>{[...box.children].forEach((li,i)=>li.classList.toggle('on',i===act))};
+  const render=()=>{
+    const q=inp.value.trim();
+    if(!q){close();return}
+    const sp=pat;let rs;try{rs=search(q,cx?COCKTAILS:R,cx?CREF():FREF())}finally{pat=sp}
+    const top=rs.slice(0,8);
+    items=top.map(x=>href(x.r));
+    box.innerHTML=top.length?top.map(x=>`<li role="option"><a href="${href(x.r)}">${esc(x.r.title)}</a></li>`).join('')+(rs.length>top.length?`<li class="all"><a href="#" data-all="1">See all ${rs.length} results</a></li>`:''):'<li class="none">No matches</li>';
+    box.hidden=false;act=-1;
+  };
+  inp.addEventListener('input',render);
+  inp.addEventListener('focus',()=>{if(inp.value.trim())render()});
+  inp.addEventListener('keydown',e=>{
+    const n=items.length;
+    if(e.key==='ArrowDown'&&n){e.preventDefault();act=(act+1)%n;paint()}
+    else if(e.key==='ArrowUp'&&n){e.preventDefault();act=(act-1+n)%n;paint()}
+    else if(e.key==='Enter'){e.preventDefault();if(act>=0)location.hash=items[act];else if(inp.value.trim())go(inp.value.trim())}
+    else if(e.key==='Escape'){close();inp.blur()}
+  });
+  box.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.dataset.all){e.preventDefault();go(inp.value.trim())}else close()});
+  document.addEventListener('click',e=>{if(!e.target.closest('.mini'))close()});
+}
 function recipe(id,cx){
   const r=cx?COCKTAILS.find(x=>x.id==id):(R.find(x=>x.id==id)||REF.find(x=>x.id==id));
   if(r&&r.kind=='reference')return ref(r);
@@ -451,7 +489,7 @@ function recipe(id,cx){
   const log=entries+undated||'<p class="mute">Nothing logged yet.</p>';
   const gal=(r.photos||[]).length?`<section><h2>Photos</h2><div class="gal">${r.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>`).join('')}</div></section>`:'';
   const miss=cx&&BAR.have.length?missingOf(r):null,share=cx&&r.rating?RATING[r.rating]:'';
-  app.innerHTML=`<a class="back" href="${cx?'#/cocktails':'#/'}">← ${cx?'All cocktails':'All recipes'}</a>
+  app.innerHTML=`${topBar(cx,`<a class="back" href="${cx?'#/cocktails':'#/'}">← ${cx?'All cocktails':'All recipes'}</a>`)}
   ${r.review?`<p class="warn">This one may not have imported cleanly. Check it against the original${cx?' and fix it with Edit cocktail':' and fix the file in recipes/'}.${ed&&cx?' <button class="lnk" id="okRev" type="button">It looks fine</button>':''}</p>`:noIng(r)?`<p class="warn">No ingredient list yet, so this ${cx?'cocktail':'recipe'} won’t turn up when you search by ingredient.</p>`:''}
   <h1>${esc(r.title)}</h1>
   <p class="meta">${(cx?[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r._base!=='Other'&&esc(r._base),r.credit&&esc(r.credit),r.tags.length&&esc(r.tags.map(capTag).join(', ')),share,last(r)&&'Last made '+fmt(last(r))]:[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r.category&&esc(r.category),season(r).length&&season(r).map(seasonLabel).join(' / '),r.tags.length&&esc(r.tags.map(capTag).join(', ')),last(r)&&'Last made '+fmt(last(r))]).filter(Boolean).join(' · ')}</p>
@@ -461,6 +499,7 @@ function recipe(id,cx){
   <div><h2>Steps</h2>${stepsHtml(r.steps)||'<p class="mute">No steps listed.</p>'}</div></div>
   <section><h2>${cx?'Drink Log':'Cook Log'}</h2>${log}</section>${gal}`;
   if(ed)Editor.afterRecipe(r);
+  wireMini(cx);
   scrollTo(0,0);
 }
 
@@ -469,7 +508,8 @@ function ref(r){
   const cx=r.section==='cocktail';
   document.title=(cx?'Cocktails · ':'Recipes · ')+r.title;
   const ed=window.Editor&&Editor.enabled();
-  app.innerHTML=`<a class="back" href="${cx?'#/creference':'#/reference'}">← Reference</a><h1>${esc(r.title)}</h1>${ed?`<p class="tools"><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit</a></p>`:''}${r.sections.map(s=>`${s.heading&&s.heading!=r.title?`<h2 class="rh">${esc(s.heading)}</h2>`:''}<ul class="reflist">${s.lines.map(l=>`<li>${link(esc(l))}</li>`).join('')}</ul>`).join('')}`;
+  app.innerHTML=`${topBar(cx,`<a class="back" href="${cx?'#/creference':'#/reference'}">← Reference</a>`)}<h1>${esc(r.title)}</h1>${ed?`<p class="tools"><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit</a></p>`:''}${r.sections.map(s=>`${s.heading&&s.heading!=r.title?`<h2 class="rh">${esc(s.heading)}</h2>`:''}<ul class="reflist">${s.lines.map(l=>`<li>${link(esc(l))}</li>`).join('')}</ul>`).join('')}`;
+  wireMini(cx);
   scrollTo(0,0);
 }
 const CXROUTE=/^#\/(cocktails|creference$|c\/|cadd$|cedit\/|bar$|ctidy$)/;
