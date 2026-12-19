@@ -16,7 +16,7 @@ a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset
 .mute{color:var(--mute)}
 .brand{margin:0 0 26px;display:flex;justify-content:space-between;align-items:center;gap:16px}.hlogo{color:var(--blue);line-height:0;flex:none}.hlogo svg{width:58px;height:58px;display:block}body.hm .logowrap{display:none}@media(max-width:560px){.hlogo svg{width:48px;height:48px}}.brand h1{font-size:clamp(28px,4.4vw,40px);margin:0 0 6px}.brand p{margin:0;color:var(--mute);font-size:16px}
 .sw{display:flex;align-items:center;gap:24px;margin:0 0 30px;font-size:15px}
-.logowrap{max-width:960px;margin:0 auto;position:relative;height:0}.logowrap a{position:absolute;right:clamp(16px,4vw,32px);top:clamp(10px,2.4vw,26px);display:block;line-height:0;color:var(--blue)}.logowrap svg{width:44px;height:44px;display:block}
+.logowrap{max-width:960px;margin:0 auto;position:relative;height:0}.logowrap a{position:absolute;right:clamp(16px,4vw,32px);top:calc(clamp(20px,5vw,56px) - 4.7px);display:block;line-height:0;color:var(--blue)}.logowrap svg{width:44px;height:44px;display:block}
 .sw a{color:var(--mute);text-decoration:none;padding:4px 0}.sw a:hover{color:var(--ink)}
 .sw a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .intro{max-width:64ch;color:var(--mute);margin:-12px 0 24px}
@@ -336,7 +336,8 @@ function references(){
 
 const LOGO={r:'<path d="M14 28h36v14a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10z"/><path d="M10 28h44"/><path d="M28 21h8"/><path d="M14 34H7M50 34h7"/>',
   c:'<path d="M13 12h38l-4 40a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z"/><path d="M15.5 26h33"/><rect x="25" y="33" width="11" height="11" rx="2" transform="rotate(-12 30.5 38.5)"/>'};
-const logoSvg=(k,attrs)=>`<svg ${attrs||''} viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LOGO[k]}</svg>`;
+const LOGOVB={r:'0 4.5 64 64',c:'0 2 64 64'}; // shifted so the drawing's ink is centered in its box
+const logoSvg=(k,attrs)=>`<svg ${attrs||''} viewBox="${LOGOVB[k]}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LOGO[k]}</svg>`;
 function setIcon(cx){const col=cx?'#A8283E':'#2547D0';let l=document.getElementById('fav');if(!l){l=document.createElement('link');l.id='fav';l.rel='icon';document.head.appendChild(l)}
   l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(logoSvg(cx?'c':'r','xmlns="http://www.w3.org/2000/svg" width="64" height="64" color="'+col+'"'))}
 const switchNav=k=>`<header class="brand"><div><h1>GG &amp; JJ’s Recipes</h1><p>${k=='c'?'Drinks':'Dishes'} we’ve made and loved</p></div><a class="hlogo" href="${k=='c'?'#/cocktails':'#/'}" aria-label="${k=='c'?'Cocktails':'Recipes'} home">${logoSvg(k)}</a></header><nav class="sw" aria-label="Section"><a href="#/"${k=='r'?' aria-current="page"':''}>Recipes</a><a href="#/cocktails"${k=='c'?' aria-current="page"':''}>Cocktails</a></nav>`;
