@@ -16,7 +16,7 @@ a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset
 .mute{color:var(--mute)}
 .brand{margin:0 0 26px}.brand h1{font-size:clamp(28px,4.4vw,40px);margin:0 0 6px}.brand p{margin:0;color:var(--mute);font-size:16px}
 .sw{display:flex;align-items:center;gap:24px;margin:0 0 30px;font-size:15px}
-.sw .logo{width:46px;height:46px;margin:-6px 4px -6px -8px;color:var(--blue);flex:none}
+.logowrap{max-width:960px;margin:0 auto;position:relative;height:0}.logowrap a{position:absolute;right:clamp(16px,4vw,32px);top:clamp(10px,2.4vw,26px);display:block;line-height:0;color:var(--blue)}.logowrap svg{width:44px;height:44px;display:block}
 .sw a{color:var(--mute);text-decoration:none;padding:4px 0}.sw a:hover{color:var(--ink)}
 .sw a[aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .intro{max-width:64ch;color:var(--mute);margin:-12px 0 24px}
@@ -110,7 +110,7 @@ fieldset.f input[type=date]{max-width:220px}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:#8F1D1D}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style></head>
-<body><main id="app"><p class="mute">Loading…</p></main>
+<body><div class="logowrap"><a id="logo" href="#/" aria-label="Recipes home"></a></div><main id="app"><p class="mute">Loading…</p></main>
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
 // Links in recipe text: [words](https://…) or a bare https://… address.
@@ -317,6 +317,10 @@ function menusPage(){
   const l=[...MENUS].sort((a,b)=>b.date.localeCompare(a.date));
   app.innerHTML=`<a class="back" href="#/">← Back</a><h1>Menus</h1>${l.map(m=>`<a class="row" href="#/menu/${m.date}"><span class="t">${esc(dayLong(m.date))}</span><span class="m">${m.date.slice(0,4)}</span></a>`).join('')||'<p class="mute">No menus yet.</p>'}`;scrollTo(0,0);
 }
+function creference(){
+  document.title='Reference · Cocktails';
+  app.innerHTML=`<a class="back" href="#/cocktails">← All cocktails</a><h1>Reference</h1>${[...CREF()].sort((a,b)=>a.title.localeCompare(b.title)).map(r=>`<a class="row" href="#/r/${encodeURIComponent(r.id)}"><span class="t">${esc(r.title)}</span></a>`).join('')||'<p class="mute">Nothing here yet.</p>'}`;scrollTo(0,0);
+}
 function references(){
   document.title='Reference · Recipes';
   app.innerHTML=`<a class="back" href="#/">← Back</a><h1>Reference</h1>${[...FREF()].sort((a,b)=>a.title.localeCompare(b.title)).map(r=>`<a class="row" href="#/r/${encodeURIComponent(r.id)}"><span class="t">${esc(r.title)}</span></a>`).join('')||'<p class="mute">Nothing here yet.</p>'}`;scrollTo(0,0);
@@ -327,7 +331,7 @@ const LOGO={r:'<path d="M14 28h36v14a10 10 0 0 1-10 10H24a10 10 0 0 1-10-10z"/><
 const logoSvg=(k,attrs)=>`<svg ${attrs||''} viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LOGO[k]}</svg>`;
 function setIcon(cx){const col=cx?'#A8283E':'#2547D0';let l=document.getElementById('fav');if(!l){l=document.createElement('link');l.id='fav';l.rel='icon';document.head.appendChild(l)}
   l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(logoSvg(cx?'c':'r','xmlns="http://www.w3.org/2000/svg" width="64" height="64" color="'+col+'"'))}
-const switchNav=k=>`<header class="brand"><h1>GG &amp; JJ’s Recipes</h1><p>${k=='c'?'Drinks':'Dishes'} we’ve made and loved</p></header><nav class="sw" aria-label="Section">${logoSvg(k,'class="logo"')}<a href="#/"${k=='r'?' aria-current="page"':''}>Recipes</a><a href="#/cocktails"${k=='c'?' aria-current="page"':''}>Cocktails</a></nav>`;
+const switchNav=k=>`<header class="brand"><h1>GG &amp; JJ’s Recipes</h1><p>${k=='c'?'Drinks':'Dishes'} we’ve made and loved</p></header><nav class="sw" aria-label="Section"><a href="#/"${k=='r'?' aria-current="page"':''}>Recipes</a><a href="#/cocktails"${k=='c'?' aria-current="page"':''}>Cocktails</a></nav>`;
 const HOPTS=[['0','Ready to make'],['1','Missing up to 1'],['2','Missing up to 2'],['3','Missing up to 3']];
 function cHome(){
   document.title='Cocktails';
@@ -335,7 +339,7 @@ function cHome(){
   app.innerHTML=`${switchNav('c')}<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search drinks or ingredients" aria-label="Search drinks or ingredients" value="${esc(cs.q)}">
   <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="b" aria-expanded="false">Base<span></span></button><button class="fg" data-g="h" aria-expanded="false">Inventory<span></span></button><button class="cl" id="clear" hidden>Clear</button>${window.Editor?Editor.cHomeBar():''}</div>
   <div id="opts" class="opts"></div><div id="sortbar" class="sortbar" hidden></div><div id="res"></div></div>
-  <p class="refs">${cr.sort((a,b)=>a.title.localeCompare(b.title)).map(r=>`<a href="#/r/${encodeURIComponent(r.id)}">${esc(r.id==='stocking-a-home-bar'?'Reference':r.title)}</a>`).join('')}<a href="#/bar">My bar</a>${n?`<a href="#/ctidy">To tidy (${n})</a>`:''}</p>`;
+  <p class="refs">${cr.length?'<a href="#/creference">Reference</a>':''}<a href="#/bar">My bar</a>${n?`<a href="#/ctidy">To tidy (${n})</a>`:''}</p>`;
   $('#q').oninput=e=>{cs.q=e.target.value;cUpdate()};
   $('#clear').onclick=()=>{cs={q:'',b:'',h:'',l:false,open:''};$('#q').value='';cUpdate();$('#q').focus()};
   document.querySelectorAll('.fg').forEach(b=>b.onclick=()=>{if(b.dataset.g==='l'){cs.l=!cs.l;cs.open='';cUpdate();return}cs.open=cs.open===b.dataset.g?'':b.dataset.g;cUpdate()});
@@ -463,10 +467,10 @@ function ref(r){
   const cx=r.section==='cocktail';
   document.title=r.title+(cx?' · Cocktails':' · Recipes');
   const ed=window.Editor&&Editor.enabled();
-  app.innerHTML=`<a class="back" href="${cx?'#/cocktails':'#/reference'}">← ${cx?'Cocktails':'Reference'}</a><h1>${esc(r.title)}</h1>${ed?`<p class="tools"><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit</a></p>`:''}${r.sections.map(s=>`${s.heading&&s.heading!=r.title?`<h2 class="rh">${esc(s.heading)}</h2>`:''}<ul class="reflist">${s.lines.map(l=>`<li>${link(esc(l))}</li>`).join('')}</ul>`).join('')}`;
+  app.innerHTML=`<a class="back" href="${cx?'#/creference':'#/reference'}">← Reference</a><h1>${esc(r.title)}</h1>${ed?`<p class="tools"><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit</a></p>`:''}${r.sections.map(s=>`${s.heading&&s.heading!=r.title?`<h2 class="rh">${esc(s.heading)}</h2>`:''}<ul class="reflist">${s.lines.map(l=>`<li>${link(esc(l))}</li>`).join('')}</ul>`).join('')}`;
   scrollTo(0,0);
 }
-const CXROUTE=/^#\/(cocktails|c\/|cadd$|cedit\/|bar$|ctidy$)/;
+const CXROUTE=/^#\/(cocktails|creference$|c\/|cadd$|cedit\/|bar$|ctidy$)/;
 function isCx(h){
   if(CXROUTE.test(h))return true;
   const m=h.match(/^#\/(?:r|edit)\/(.+)/);if(!m)return false;
@@ -476,6 +480,7 @@ function route(){
   app.classList.remove('start');
   document.body.classList.toggle('cx',isCx(location.hash));
   setIcon(isCx(location.hash));
+  {const c=isCx(location.hash),l=document.getElementById('logo');l.href=c?'#/cocktails':'#/';l.setAttribute('aria-label',c?'Cocktails home':'Recipes home');l.innerHTML=logoSvg(c?'c':'r')}
   if(window.Editor&&Editor.handle(location.hash))return;
   const h=location.hash;
   if(h==='#/cocktails')return cHome();
@@ -483,6 +488,7 @@ function route(){
   const cm=h.match(/^#\/c\/(.+)/);if(cm)return recipe(decodeURIComponent(cm[1]),true);
   if(h==='#/tidy')return tidy();
   if(h==='#/reference'||h==='#/references')return references();
+  if(h==='#/creference')return creference();
   if(h==='#/menus')return menusPage();
   const mm=h.match(/^#\/menu\/(\d{4}-\d{2}-\d{2})$/);if(mm)return menuPage(mm[1]);
   const m=h.match(/^#\/r\/(.+)/);m?recipe(decodeURIComponent(m[1])):home();
