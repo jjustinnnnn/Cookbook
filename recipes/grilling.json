@@ -6,22 +6,22 @@
     {
       "heading": "Checklist",
       "lines": [
-        "Tongs",
-        "Lighter/matches",
-        "Grill cleaner brush",
-        "Oil",
-        "Heat grill to 400 degrees fahrenheit to clean",
-        "Paper towels",
-        "Togo container for cooked food",
-        "Thermometer",
-        "Paper bag to bring back dirty utensils",
-        "Plastic gloves for easily placing meats"
+        "> Tongs",
+        "> Lighter/matches",
+        "> Grill cleaner brush",
+        "> Oil",
+        "> Heat grill to 400 degrees fahrenheit to clean",
+        "> Paper towels",
+        "> Togo container for cooked food",
+        "> Thermometer",
+        "> Paper bag to bring back dirty utensils",
+        "> Plastic gloves for easily placing meats"
       ]
     },
     {
       "heading": "Quick Recipes",
       "lines": [
-        "Salmon: Cook Temp 140 degrees, 6 mins per side -",
+        "> Salmon: Cook Temp 140 degrees, 6 mins per side -",
         "1. Pat dry, 2. oil/salt before grilling,",
         "Cook Temp 140 degrees, 3.5 mins per side lid closed",
         "High temp for grill marks - finish on Indirect heat",
@@ -29,49 +29,60 @@
         "Pre heat oven to really hot, like 400 degrees, oil grates",
         "Skin side down first",
         "",
-        "Swordfish (frozen): Cook temp 130 degrees rare - 145 degrees well done",
+        "> Swordfish (frozen): Cook temp 130 degrees rare - 145 degrees well done",
         "https://cooking.nytimes.com/recipes/10046-grilled-marinated-swordfish-steaks?smid=url-share (did not cover with plastic wrap)",
         "Take off grill at 115 degrees - last time we took it off at 120 degrees and it was still pretty cooked",
         "We were not a fan of grilled swordfish",
-        "Sausage - medium heat, 150 degrees (20 minutes)",
-        "Skirt Steak - high heat, 5 mins one side, flip 3 mins other side, Cook temp 120",
-        "Chicken: Cook Temp 165 degrees, 3 mins per side",
-        "Eggplant: don’t oversalt, cook on low",
-        "Small peppers: cook on low and in basket",
-        "Pineapple: Coat with cinnamon, 1-2 mins per side",
-        "Corn: Remove husks, cook corn on grill until desired char, 15-20 mins",
-        "Squid Calamari - cleaning instructions, oil, salt and pepper https://youtu.be/Zf0BvXTvahg?si=bmzrS5r3ckN-Us9-",
-        "Portabella mushrooms (these are great)",
-        "Shishito peppers (add to skewers)",
-        "Shrimp (add to skewers)",
+        "",
+        "> Sausage - medium heat, 150 degrees (20 minutes)",
+        "",
+        "> Skirt Steak - high heat, 5 mins one side, flip 3 mins other side, Cook temp 120",
+        "",
+        "> Chicken: Cook Temp 165 degrees, 3 mins per side",
+        "",
+        "> Eggplant: don’t oversalt, cook on low",
+        "",
+        "> Small peppers: cook on low and in basket",
+        "",
+        "> Pineapple: Coat with cinnamon, 1-2 mins per side",
+        "",
+        "> Corn: Remove husks, cook corn on grill until desired char, 15-20 mins",
+        "",
+        "> Squid Calamari - cleaning instructions, oil, salt and pepper https://youtu.be/Zf0BvXTvahg?si=bmzrS5r3ckN-Us9-",
+        "",
+        "> Portabella mushrooms (these are great)",
+        "",
+        "> Shishito peppers (add to skewers)",
+        "",
+        "> Shrimp (add to skewers)",
         "Cut out vein, oil lightly, salt and pepper, 3 mins per side, next time: try garlic type recipe next time - pre-heat the grill and get it REALLY hot"
       ]
     },
     {
       "heading": "Tips",
       "lines": [
-        "Soak skewers in water prior to grilling"
+        "> Soak skewers in water prior to grilling"
       ]
     },
     {
       "heading": "Aperitivo",
       "lines": [
-        "Fork",
-        "Alcohol"
+        "> Fork",
+        "> Alcohol"
       ]
     },
     {
       "heading": "Grill Favorites",
       "lines": [
-        "Eggplant",
-        "Zucchini",
-        "Pineapple",
-        "Onion",
-        "Peppers",
-        "Potato Salad",
-        "Portobello Mushrooms",
-        "Calamari",
-        "Sausage"
+        "> Eggplant",
+        "> Zucchini",
+        "> Pineapple",
+        "> Onion",
+        "> Peppers",
+        "> Potato Salad",
+        "> Portobello Mushrooms",
+        "> Calamari",
+        "> Sausage"
       ]
     }
   ]
