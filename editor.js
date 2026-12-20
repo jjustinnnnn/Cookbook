@@ -86,10 +86,24 @@ function local(id,obj,kind){
 }
 
 // ---- Photos -----------------------------------------------------------
+const isHeic=f=>/hei[cf]/i.test(f.type||'')||/\.hei[cf]$/i.test(f.name||'');
+// HEIC (iPhone photos) opens natively only in Safari. Elsewhere a small converter is fetched the first time one is chosen.
+const HEIC_SRC='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+function loadHeic(){
+  if(window.heic2any)return Promise.resolve();
+  return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=HEIC_SRC;sc.onload=res;sc.onerror=()=>{sc.remove();rej(new Error('Couldn’t load the HEIC converter. Check your connection and try again, or export the photo as a JPEG.'))};document.head.appendChild(sc)});
+}
 async function bitmap(file){
-  try{return await createImageBitmap(file,{imageOrientation:'from-image'})}
-  catch(e){try{return await createImageBitmap(file)}
-  catch(e2){throw new Error(`This browser can’t read ${file.name}. HEIC photos open in Safari; in other browsers, export it as a JPEG first.`)}}
+  try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){}
+  try{return await createImageBitmap(file)}catch(e){}
+  if(isHeic(file)){
+    await loadHeic();
+    let out;try{out=await window.heic2any({blob:file,toType:'image/jpeg',quality:.92})}catch(e){throw new Error(`Couldn’t convert ${file.name}. Try exporting it as a JPEG.`)}
+    return createImageBitmap(Array.isArray(out)?out[0]:out);
+  }
+  try{ // last resort: let an <img> element decode it
+    const u=URL.createObjectURL(file),im=new Image();im.src=u;await im.decode();const bm=await createImageBitmap(im);URL.revokeObjectURL(u);return bm;
+  }catch(e){throw new Error(`This browser can’t read ${file.name}. Try a JPEG or PNG.`)}
 }
 function shrink(bmp,max,q){
   const s=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
@@ -160,7 +174,7 @@ function cookForm(r,idx){
    <label class="f">Made on<input type="date" name="date" value="${esc(e.date)}" required></label>
    <label class="f">Notes<textarea name="note" rows="3" placeholder="What you changed, how it turned out">${esc(e.note||'')}</textarea></label>
    ${kept?`<p class="help">Uncheck a photo to remove it from this entry.</p><div>${kept}</div>`:''}
-   <label class="f">Add photos<input type="file" name="photos" accept="image/*" multiple></label>
+   <label class="f">Add photos<input type="file" name="photos" accept="image/*,.heic,.heif" multiple></label>
    <p class="act"><button class="btn" type="submit">Save</button> <button class="btn ghost" type="button" id="cfCancel">Cancel</button></p></form>`;
   box.querySelector('input[name=date]').focus();
   $('#cfCancel').onclick=()=>route();
@@ -245,12 +259,12 @@ function form(r,kind){
   <div id="sprev"></div>
   ${isNew?`<fieldset class="f"><legend>Made on</legend><input type="date" name="madeon" value="${today()}"><label class="chk2"><input type="checkbox" name="notmade"> I haven’t made it yet</label><span class="help">The date and the notes below are saved together as the first entry in the ${cx?'drink':'cook'} log.</span></fieldset>
   <label class="f">Notes from this cook<textarea name="cooknote" rows="4" placeholder="What you changed, how it turned out"></textarea></label>
-  <label class="f">Photos<input type="file" name="photos" accept="image/*" multiple></label>`
+  <label class="f">Photos<input type="file" name="photos" accept="image/*,.heic,.heif" multiple></label>`
   :`${(r.cooked||[]).length?'':`<label class="f">Notes<textarea name="notes" rows="4">${esc(legacyText(r))}</textarea><span class="help">Notes without a date. Once you log a cook, they move into the first entry.</span></label>`}
   ${(r.cooked||[]).length?`<fieldset class="f"><legend>${cx?'Drink Log':'Cook Log'}</legend>${[...r.cooked].map((e,k)=>`<div class="entry"><input type="date" name="ed${k}" value="${esc(e.date)}" required><textarea name="en${k}" rows="3" aria-label="Notes for ${esc(e.date)}">${esc(e.note||'')}</textarea><label class="chk2"><input type="checkbox" name="er${k}"> Delete this entry${(e.photos||[]).length?' (its photos stay in the repo)':''}</label></div>`).join('')}<span class="help">Change a date or note, or tick Delete. Saved with the rest of the recipe.</span></fieldset>`:''}
   <fieldset class="f" id="madeSet"><legend>Made it</legend><label class="chk2"><input type="checkbox" name="madeit"> Add a new entry to the ${cx?'Drink':'Cook'} Log</label>
-  <div id="madeFields" hidden><label class="f">Made on<input type="date" name="mdate" value="${today()}"></label><label class="f">Notes<textarea name="mnote" rows="3" placeholder="What you changed, how it turned out"></textarea></label><label class="f">Photos<input type="file" name="mphotos" accept="image/*" multiple></label></div></fieldset>
-  <label class="f">Add photos<input type="file" name="gphotos" accept="image/*" multiple><span class="help">Photos for the recipe itself, not tied to a cook. They show in the Photos section.</span></label>`}
+  <div id="madeFields" hidden><label class="f">Made on<input type="date" name="mdate" value="${today()}"></label><label class="f">Notes<textarea name="mnote" rows="3" placeholder="What you changed, how it turned out"></textarea></label><label class="f">Photos<input type="file" name="mphotos" accept="image/*,.heic,.heif" multiple></label></div></fieldset>
+  <label class="f">Add photos<input type="file" name="gphotos" accept="image/*,.heic,.heif" multiple><span class="help">Photos for the recipe itself, not tied to a cook. They show in the Photos section.</span></label>`}
   <p class="act"><button class="btn" type="submit">${isNew?'Add '+noun:'Save changes'}</button> <a class="btn ghost" href="${isNew?(cx?'#/cocktails':'#/'):(cx?'#/c/':'#/r/')+encodeURIComponent(r.id)}">Cancel</a></p>
   ${isNew?'':`<p class="act"><button class="lnk danger" type="button" id="del">Delete this ${noun}</button></p>`}
   </form>`;
