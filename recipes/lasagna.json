@@ -2,7 +2,9 @@
   "id": "lasagna",
   "title": "Lasagna",
   "source": "https://cooking.nytimes.com/recipes/1019042-classic-lasagna",
-  "tags": [],
+  "tags": [
+    "Holiday"
+  ],
   "ingredients": [
     "2 tablespoons olive oil",
     "1 pound Italian sausage, sweet or hot (optional), casings removed",
@@ -33,7 +35,7 @@
     "Cover loosely with aluminum foil and place baking dish on a foil-lined rimmed baking sheet (to prevent any overflow from burning on the bottom of your oven).",
     "Bake until pasta is completely tender and cooked through and sauce is bubbling up around the edges, 30 to 40 minutes. Remove foil and increase temperature to 450 degrees. Continue to bake until lasagna is golden brown on top with frilly, crispy edges and corners, another 15 to 20 minutes. Let cool slightly before eating."
   ],
-  "legacy_notes": "cook lasagna equally and in tall pot (4 mins) - otherwise end up with hard pieces after baking, one container of parmesan will suffice, skim ricotta is OK, the small brown pan worked, used hot italian sausage from WF and it was great. To reheat, cover with foil and bake at 375°F for 25 to 45 minutes.",
+  "legacy_notes": "Cook lasagna in a tall pot where the water will cover the pasta (4 mins) - otherwise you'll end up with undercooked pieces after baking. One container of parmesan will suffice and skim ricotta is OK. The small brown roasting pan worked. Used hot italian sausage from WF and it was great. To reheat, cover with foil and bake at 375°F for 25 to 45 minutes.",
   "cooked": [],
   "review": false,
   "season": [
