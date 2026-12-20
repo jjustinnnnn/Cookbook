@@ -562,11 +562,11 @@ function refreshBar(){freshBar().then(ok=>{if(ok&&/^#\/(cocktails|c\/)/.test(loc
 async function barPage(){
   const ed=enabled();
   await freshBar();
-  document.title='My bar · Cocktails';
+  document.title='Pantry & Bar · Cocktails';
   const uses={};COCKTAILS.forEach(c=>(c._need||[]).forEach(n=>{if(!ALWAYS.has(n))uses[n]=(uses[n]||0)+1}));
   const names=[...new Set([...Object.keys(uses),...BAR.have])].sort(),have=new Set(BAR.have);
   const groups=CXGROUPS.map(g=>[g,names.filter(n=>groupOf(n)===g)]).filter(([,l])=>l.length);
-  app.innerHTML=`<a class="back" href="#/cocktails">← Cocktails</a><h1>My bar</h1>
+  app.innerHTML=`<a class="back" href="#/cocktails">← Cocktails</a><h1>Pantry &amp; Bar</h1>
   <p class="meta">Tick what you have. Spirits and liqueurs you set once. Syrups and juices change often, so come back and untick them as they run out. Ice, water, salt and sugar are always assumed. The small number is how many cocktails use it.${ed?'':' Editing isn’t set up in this browser, so this list is read-only.'}</p>
   <form id="bf2">${groups.map(([g,l])=>`<section class="barg" data-g="${esc(g)}"><h2>${esc(g)}<span><button type="button" class="lnk" data-all="1">All</button> <button type="button" class="lnk" data-all="0">None</button></span></h2>${l.map(n=>`<label class="baritem"><input type="checkbox" name="have" value="${esc(n)}"${have.has(n)?' checked':''}${ed?'':' disabled'}> ${esc(n)}<small>${uses[n]||0}</small></label>`).join('')}</section>`).join('')||'<p class="mute">No cocktails yet.</p>'}
   ${ed?'<p class="act"><button class="btn" type="submit">Save my bar</button> <a class="btn ghost" href="#/cocktails">Cancel</a></p>':''}</form>`;
@@ -578,7 +578,7 @@ async function barPage(){
     await run(ev.target.querySelector('button[type=submit]'),'Saving…',async()=>{
       const next=await saveJson('recipes/_bar.json',()=>({id:'bar',kind:'bar',have:list}),'Update My bar');
       BAR=next;pend('bar',next);location.hash='#/cocktails';
-    },'My bar saved.');
+    },'Pantry & Bar saved.');
   };
   scrollTo(0,0);
 }
