@@ -525,7 +525,12 @@ function refForm(r,sect){
   <label class="f">Contents<textarea name="text" rows="${isNew?14:24}">${isNew?'':esc(refText(r))}</textarea><span class="help">One item per line. Start a line with > for no bullet on that line, or use the button below. Leave a blank line for space. Start a line with ## for a heading, like ## Essentials. Links turn clickable, and [Title](https://…) makes the title the link.</span>
   <button type="button" class="lnk" id="nobul">Bullet on/off for the selected lines</button></label>
   <label class="chk2"><input type="checkbox" name="bullets"${r&&r.bullets===false?'':' checked'}> Show bullet points <span class="help">Untick to show every line without a bullet.</span></label>
-  <p class="act"><button class="btn" type="submit">${isNew?'Add page':'Save changes'}</button> <a class="btn ghost" href="${backH}">Cancel</a></p></form>`;
+  <p class="act"><button class="btn" type="submit">${isNew?'Add page':'Save changes'}</button> <a class="btn ghost" href="${backH}">Cancel</a></p></form>
+  ${isNew?'':'<p class="act"><button class="lnk danger" type="button" id="rdel">Delete this page</button></p>'}`;
+  if(!isNew)$('#rdel').onclick=async()=>{
+    if(!confirm(`Delete the “${r.title}” page? This can’t be undone.`))return;
+    await run($('#rdel'),'Deleting…',async()=>{await deleteRecipe(r.id,`Delete page: ${r.title}`);pend(r.id,null);const i=REF.findIndex(x=>x.id===r.id);if(i>=0)REF.splice(i,1);location.hash=listH},'Page deleted.');
+  };
   $('#nobul').onclick=()=>{
     const t=$('#rf').text,v=t.value;let a=t.selectionStart,b=t.selectionEnd;
     const s0=v.lastIndexOf('\n',a-1)+1;let e0=v.indexOf('\n',b);if(e0<0)e0=v.length;
