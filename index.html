@@ -25,7 +25,8 @@ a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset
 .gh{font-size:20px;margin:30px 0 0;padding-bottom:6px;border-bottom:2px solid var(--ink)}.gh small{font-family:'Instrument Sans',system-ui,sans-serif;color:var(--mute);font-size:14px}
 .gh+.row{border-top:0}
 .barg{margin-top:30px}.barg h2{margin:0 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}.barg h2 .lnk{font-family:'Instrument Sans',system-ui,sans-serif}
-.baritem{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px dotted var(--line);font-weight:400}.baritem small{color:var(--mute);margin-left:auto;white-space:nowrap}
+.ic{display:inline-flex;width:12px;height:12px;margin:0 8px 0 0;vertical-align:-1px;flex:none}.ic svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ic.ok{color:var(--blue)}.ic.no{color:var(--mute);opacity:.55}
+.baritem{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line);font-weight:400}.baritem small{color:var(--mute);margin-left:auto;white-space:nowrap}
 .baritem input{margin:0;accent-color:var(--blue)}
 #q{text-align:left;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;color:var(--ink);font:400 clamp(24px,5vw,54px)/1.1 'Young Serif',Georgia,serif;padding:6px 0 14px;border-radius:0;outline:none;-webkit-appearance:none}
 #q:placeholder-shown{text-align:center}
@@ -241,6 +242,7 @@ const RATING={fav:'Favorite',skip:'Not again'};
 // Search index for one recipe: title words, one word list per ingredient line, and one per note.
 function prep(r){
   r._t=clean(r.title);
+  r._g=clean((r.tags||[]).join(' '));
   if(r.kind=='cocktail'){r._need=needsOf(r.ingredients);r._base=r.base||baseOf(r.ingredients)||'Other'}
   r._i=r.ingredients.map(l=>headOf(l)!==null?[]:clean(plain(l)));
   r._n=[...(r.cooked||[]).map(c=>c.note),r.legacy_notes].map(s=>(s||'').trim()).filter(Boolean).map(s=>({text:s,w:clean(plain(s))}));
@@ -264,14 +266,14 @@ function search(q,L,RF){
   pat=pos.length?new RegExp('\\b('+pos.join('|')+')[a-z]*','gi'):null;
   const hit=(t,s)=>t.some(x=>x.startsWith(s)), out=[];
   for(const r of L){
-    if(neg.some(s=>hit(r._t,s)||r._i.some(t=>hit(t,s))))continue;
+    if(neg.some(s=>hit(r._t,s)||hit(r._g,s)||r._i.some(t=>hit(t,s))))continue;
     let score=0,hits=new Set(),nh=new Set(),ok=true;
     for(const s of pos){
-      const th=hit(r._t,s), ih=[], nn=[];
+      const th=hit(r._t,s), tg=!th&&hit(r._g,s), ih=[], nn=[];
       r._i.forEach((t,i)=>{if(hit(t,s))ih.push(i)});
       (r._n||[]).forEach((n,i)=>{if(hit(n.w,s))nn.push(i)});
-      if(!th&&!ih.length&&!nn.length){ok=false;break}
-      score+=th?3:ih.length?1:0.5; ih.forEach(i=>hits.add(i)); nn.forEach(i=>nh.add(i));
+      if(!th&&!tg&&!ih.length&&!nn.length){ok=false;break}
+      score+=th?3:tg?2:ih.length?1:0.5; ih.forEach(i=>hits.add(i)); nn.forEach(i=>nh.add(i));
     }
     if(ok)out.push({r,s:score,hits:[...hits].slice(0,3).map(i=>r.ingredients[i]),notes:[...nh].slice(0,1).map(i=>r._n[i].text)});
   }
@@ -293,9 +295,9 @@ function search(q,L,RF){
 const hl=t=>{t=esc(t);return pat?t.replace(pat,'<mark>$&</mark>'):t};
 
 function row({r,hits,notes,miss}){
-  if(r.kind=='reference')return `<a class="row" href="#/r/${encodeURIComponent(r.id)}"><div class="rb"><span class="t">${hl(r.title)}</span><span class="m">Reference</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</div></a>`;
+  if(r.kind=='reference')return `<a class="row" href="#/r/${encodeURIComponent(r.id)}"><div class="rb"><span class="t">${esc(r.title)}</span><span class="m">Reference</span>${hits.length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}</div>`:''}</div></a>`;
   const d=last(r),cx=r.kind=='cocktail',href=(cx?'#/c/':'#/r/')+encodeURIComponent(r.id),meta=cx?[r._base!=='Other'?r._base:'',d?fmt(d):''].filter(Boolean).join(' · '):d?fmt(d):'';
-  return `<a class="row" href="${href}"><div class="rb"><span class="t">${hl(r.title)}</span><span class="m">${esc(meta)}</span>${miss&&miss.length?`<div class="hits">Missing: ${esc(miss.join(', '))}</div>`:''}${hits.length||(notes||[]).length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}${(notes||[]).map(n=>`<div>${hl(noteSnippet(n))}</div>`).join('')}</div>`:''}</div>${cover(r)?`<img class="th" src="${esc(thumb(cover(r)))}" alt="" loading="lazy">`:''}</a>`;
+  return `<a class="row" href="${href}"><div class="rb"><span class="t">${esc(r.title)}</span><span class="m">${esc(meta)}</span>${miss&&miss.length?`<div class="hits">Missing: ${esc(miss.join(', '))}</div>`:''}${hits.length||(notes||[]).length?`<div class="hits">${hits.map(h=>`<div>${hl(h)}</div>`).join('')}${(notes||[]).map(n=>`<div>${hl(noteSnippet(n))}</div>`).join('')}</div>`:''}</div>${cover(r)?`<img class="th" src="${esc(thumb(cover(r)))}" alt="" loading="lazy">`:''}</a>`;
 }
 
 function menuItem(it){
@@ -496,7 +498,10 @@ function recipe(id,cx){
   if(!r){app.innerHTML=cx?'<p>That cocktail isn’t here. <a href="#/cocktails">Back to cocktails</a></p>':'<p>That recipe isn’t here. <a href="#/">Back to all recipes</a></p>';return}
   document.title=(cx?'Cocktails · ':'Recipes · ')+r.title;
   let host='';try{host=new URL(r.source).hostname.replace(/^www\./,'')}catch(e){}
-  const ing=r.ingredients.map(l=>headOf(l)!==null?`<li class="g">${esc(headOf(l))}</li>`:`<li>${rich(l)}</li>`).join('');
+  // On a cocktail, each ingredient gets a small tick (in My bar) or cross (not yet) before it. Garnish-only lines and always-on items get none.
+  const haveSet=new Set(BAR.have);
+  const ic=l=>{if(!cx||!BAR.have.length)return'';const n=needName(l);if(!n||ALWAYS.has(n))return'';return haveSet.has(n)?`<span class="ic ok" role="img" aria-label="In My bar"><svg viewBox="0 0 12 12"><path d="M2.5 6.5l2.2 2.2L9.5 3.8"/></svg></span>`:`<span class="ic no" role="img" aria-label="Not in My bar"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></span>`};
+  const ing=r.ingredients.map(l=>headOf(l)!==null?`<li class="g">${esc(headOf(l))}</li>`:`<li>${ic(l)}${rich(l)}</li>`).join('');
   const ed=window.Editor&&Editor.enabled();
   const entries=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}${c.note?'':' <span class="ck" role="img" aria-label="Made">✓</span>'}</b>${c.note?`<p>${rich(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}${ed?Editor.entryTools(r,i):''}</div>`).join('');
   const ln=legacyText(r),undated=ln?`<div class="entry"><b>Notes</b><p>${rich(ln)}</p></div>`:'';
@@ -506,7 +511,7 @@ function recipe(id,cx){
   app.innerHTML=`${topBar(cx,`<a class="back" href="${cx?'#/cocktails':'#/'}">← ${cx?'All cocktails':'All recipes'}</a>`)}
   ${r.review?`<p class="warn">This one may not have imported cleanly. Check it against the original${cx?' and fix it with Edit cocktail':' and fix the file in recipes/'}.${ed&&cx?' <button class="lnk" id="okRev" type="button">It looks fine</button>':''}</p>`:noIng(r)?`<p class="warn">No ingredient list yet, so this ${cx?'cocktail':'recipe'} won’t turn up when you search by ingredient.</p>`:''}
   <h1>${esc(r.title)}</h1>
-  <p class="meta">${(cx?[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r._base!=='Other'&&esc(r._base),r.credit&&esc(r.credit),r.tags.length&&esc(r.tags.map(capTag).join(', ')),share,last(r)&&'Last made '+fmt(last(r))]:[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r.category&&esc(r.category),season(r).length&&season(r).map(seasonLabel).join(' / '),r.tags.length&&esc(r.tags.map(capTag).join(', ')),last(r)&&'Last made '+fmt(last(r))]).filter(Boolean).join(' · ')}</p>
+  <p class="meta">${(cx?[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r._base!=='Other'&&esc(r._base),r.credit&&esc(r.credit),share,last(r)&&'Last made '+fmt(last(r))]:[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r.category&&esc(r.category),season(r).length&&season(r).map(seasonLabel).join(' / '),last(r)&&'Last made '+fmt(last(r))]).filter(Boolean).join(' · ')}</p>
   ${ed?Editor.recipeTools(r):''}
   ${miss?(miss.length?`<p class="have">Missing from My bar: ${esc(miss.join(', '))}</p>`:'<p class="have ok">You have everything for this.</p>'):''}${cx&&r.intro?`<p class="intro">${rich(r.intro)}</p>`:''}
   <div class="rec"><aside><h2>Ingredients</h2><ul class="ing">${ing||'<li class="mute">None listed</li>'}</ul>${cx&&(r.glass||r.garnish)?`<p class="gg">${r.glass?`<b>Glass</b> ${esc(r.glass)}`:''}${r.glass&&r.garnish?'<br>':''}${r.garnish?`<b>Garnish</b> ${esc(r.garnish)}`:''}</p>`:''}</aside>
