@@ -328,11 +328,12 @@ function menusPage(){
 const refSort=l=>[...l].sort((a,b)=>(a.id==='do-not-make-again')-(b.id==='do-not-make-again')||a.title.localeCompare(b.title));
 const addPage=h=>window.Editor&&Editor.enabled()?`<p class="tools"><a class="btn ghost" href="${h}">Add a page</a></p>`:'';
 // A page line is a bullet by default. "> text" is a plain line with no bullet, and an empty line is a gap.
-function refLines(lines){
+function refLines(lines,bul){
   let out='',ul='';const flush=()=>{if(ul){out+=`<ul class="reflist">${ul}</ul>`;ul=''}};
   for(const l of lines){
     if(!l.trim()){flush();out+='<div class="rsp"></div>'}
     else if(/^>\s?/.test(l)){flush();out+=`<p class="rp">${rich(l.replace(/^>\s?/,''))}</p>`}
+    else if(bul===false){flush();out+=`<p class="rp">${rich(l)}</p>`}
     else ul+=`<li>${rich(l)}</li>`;
   }
   flush();return out;
@@ -521,7 +522,7 @@ function ref(r){
   const cx=r.section==='cocktail';
   document.title=(cx?'Cocktails · ':'Recipes · ')+r.title;
   const ed=window.Editor&&Editor.enabled();
-  app.innerHTML=`${topBar(cx,`<a class="back" href="${cx?'#/creference':'#/reference'}">← Reference</a>`)}<h1>${esc(r.title)}</h1>${ed?`<p class="tools"><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit</a></p>`:''}${r.sections.map(s=>`${s.heading&&s.heading!=r.title?`<h2 class="rh">${esc(s.heading)}</h2>`:''}${refLines(s.lines)}`).join('')}`;
+  app.innerHTML=`${topBar(cx,`<a class="back" href="${cx?'#/creference':'#/reference'}">← Reference</a>`)}<h1>${esc(r.title)}</h1>${ed?`<p class="tools"><a class="btn ghost" href="#/edit/${encodeURIComponent(r.id)}">Edit</a></p>`:''}${r.sections.map(s=>`${s.heading&&s.heading!=r.title?`<h2 class="rh">${esc(s.heading)}</h2>`:''}${refLines(s.lines,r.bullets)}`).join('')}`;
   wireMini(cx);
   scrollTo(0,0);
 }

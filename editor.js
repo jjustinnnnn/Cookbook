@@ -508,17 +508,28 @@ function refForm(r,sect){
   document.title=(isNew?'Add a page':'Edit '+r.title)+(cx?' · Cocktails':' · Recipes');
   app.innerHTML=`<a class="back" href="${backH}">← ${isNew?'Reference':esc(r.title)}</a><h1>${isNew?'Add a page':'Edit '+esc(r.title)}</h1>
   <form id="rf" novalidate><label class="f">Title<input name="title" value="${isNew?'':esc(r.title)}"${isNew?' placeholder="Cooking times, Wine notes, Gift ideas"':''}></label>
-  <label class="f">Contents<textarea name="text" rows="${isNew?14:24}">${isNew?'':esc(refText(r))}</textarea><span class="help">One item per line, each with a bullet. Start a line with > for plain text with no bullet. Leave a blank line for space. Start a line with ## for a heading, like ## Essentials. Links turn clickable, and [Title](https://…) makes the title the link.</span></label>
+  <label class="f">Contents<textarea name="text" rows="${isNew?14:24}">${isNew?'':esc(refText(r))}</textarea><span class="help">One item per line. Start a line with > for no bullet on that line, or use the button below. Leave a blank line for space. Start a line with ## for a heading, like ## Essentials. Links turn clickable, and [Title](https://…) makes the title the link.</span>
+  <button type="button" class="lnk" id="nobul">Bullet on/off for the selected lines</button></label>
+  <label class="chk2"><input type="checkbox" name="bullets"${r&&r.bullets===false?'':' checked'}> Show bullet points <span class="help">Untick to show every line without a bullet.</span></label>
   <p class="act"><button class="btn" type="submit">${isNew?'Add page':'Save changes'}</button> <a class="btn ghost" href="${backH}">Cancel</a></p></form>`;
+  $('#nobul').onclick=()=>{
+    const t=$('#rf').text,v=t.value;let a=t.selectionStart,b=t.selectionEnd;
+    const s0=v.lastIndexOf('\n',a-1)+1;let e0=v.indexOf('\n',b);if(e0<0)e0=v.length;
+    const lines=v.slice(s0,e0).split('\n'),body=lines.filter(l=>l.trim()&&headOf(l.trim())===null);
+    if(!body.length)return;
+    const off=body.every(l=>/^\s*>/.test(l));
+    const out=lines.map(l=>!l.trim()||headOf(l.trim())!==null?l:off?l.replace(/^(\s*)>\s?/,'$1'):'> '+l.replace(/^\s+/,''));
+    t.value=v.slice(0,s0)+out.join('\n')+v.slice(e0);t.focus();t.setSelectionRange(s0,s0+out.join('\n').length);
+  };
   $('#rf').onsubmit=async ev=>{
-    ev.preventDefault();const f=ev.target,title=f.title.value.trim(),sections=refParse(f.text.value);
+    ev.preventDefault();const f=ev.target,title=f.title.value.trim(),sections=refParse(f.text.value),bul=f.bullets.checked;
     if(!title){toast('Add a title first.',true);return}
     let id=isNew?slug(title):r.id;
     if(isNew)for(let n=2;R.some(x=>x.id===id)||REF.some(x=>x.id===id);n++)id=slug(title)+'-'+n;
     await run(f.querySelector('button[type=submit]'),'Saving…',async()=>{
       const next=await saveRecipe(id,c=>{
-        if(isNew){if(c)throw new Error('A page with this file name already exists. Change the title slightly.');return Object.assign({id,title,kind:'reference'},cx?{section:'cocktail'}:{},{sections})}
-        c.title=title;c.sections=sections;return c},`${isNew?'Add':'Edit'} page: ${title}`);
+        if(isNew){if(c)throw new Error('A page with this file name already exists. Change the title slightly.');return Object.assign({id,title,kind:'reference'},cx?{section:'cocktail'}:{},bul?{}:{bullets:false},{sections})}
+        c.title=title;c.sections=sections;if(bul)delete c.bullets;else c.bullets=false;return c},`${isNew?'Add':'Edit'} page: ${title}`);
       pend(id,next);const i=REF.findIndex(x=>x.id===id);if(i>=0)REF[i]=next;else REF.push(next);
       location.hash='#/r/'+encodeURIComponent(id);
     },isNew?'Page added.':undefined);
