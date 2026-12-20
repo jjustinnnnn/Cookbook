@@ -544,6 +544,8 @@ function isCx(h){
 }
 function route(){
   app.classList.remove('start');
+  // Moving between Recipes and Cocktails starts each section with an empty search box.
+  {const cxNow=isCx(location.hash);if(window._cxNow!==undefined&&window._cxNow!==cxNow){state.q='';cs.q=''}window._cxNow=cxNow}
   document.body.classList.toggle('cx',isCx(location.hash));
   setIcon(isCx(location.hash));
   document.body.classList.toggle('hm',/^(#\/?|#\/cocktails)$/.test(location.hash)||!location.hash);
