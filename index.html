@@ -85,6 +85,7 @@ h3.sh{font-size:17px;font-weight:600;line-height:1.3;margin:24px 0 10px}h3.sh:fi
 .steps li{margin-bottom:14px;padding-left:4px}
 section{margin-top:40px}
 .rh{margin-top:28px}
+.rtab{border-collapse:collapse;width:100%;max-width:70ch;margin:0 0 16px;font-size:16px}.rtab th,.rtab td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.rtab th{font-weight:600;border-bottom:2px solid var(--ink)}.rtab td:last-child,.rtab th:last-child{white-space:nowrap}
 .rp{max-width:70ch;margin:0 0 8px}.rsp{height:16px}.reflist{padding-left:1.1em;max-width:70ch;margin:0}.reflist li{margin-bottom:8px}
 .entry{border-left:3px solid var(--blue);padding:2px 0 2px 14px;margin:14px 0;max-width:64ch}
 .entry b{display:block} .entry p{margin:2px 0 0;white-space:pre-line}
@@ -331,14 +332,18 @@ const refSort=l=>[...l].sort((a,b)=>(a.id==='do-not-make-again')-(b.id==='do-not
 const addPage=h=>window.Editor&&Editor.enabled()?`<p class="tools"><a class="btn ghost" href="${h}">Add a page</a></p>`:'';
 // A page line is a bullet by default. "> text" is a plain line with no bullet, and an empty line is a gap.
 function refLines(lines,bul){
-  let out='',ul='';const flush=()=>{if(ul){out+=`<ul class="reflist">${ul}</ul>`;ul=''}};
+  let out='',ul='',tb=null;const flush=()=>{if(ul){out+=`<ul class="reflist">${ul}</ul>`;ul=''}};
+  const endTable=()=>{if(tb){out+=`<table class="rtab"><thead><tr>${tb[0].map(c=>`<th>${rich(c)}</th>`).join('')}</tr></thead><tbody>${tb.slice(1).map(r=>`<tr>${r.map(c=>`<td>${rich(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;tb=null}};
   for(const l of lines){
+    // "| a | b |" lines form a table. The first row is the header; a |---|---| row is skipped.
+    if(/^\s*\|/.test(l)){flush();const cells=l.trim().replace(/^\|/,'').replace(/\|\s*$/,'').split('|').map(c=>c.trim());if(cells.every(c=>/^:?-+:?$/.test(c)))continue;(tb=tb||[]).push(cells);continue}
+    endTable();
     if(!l.trim()){flush();out+='<div class="rsp"></div>'}
     else if(/^>\s?/.test(l)){flush();out+=`<p class="rp">${rich(l.replace(/^>\s?/,''))}</p>`}
     else if(bul===false){flush();out+=`<p class="rp">${rich(l)}</p>`}
     else ul+=`<li>${rich(l)}</li>`;
   }
-  flush();return out;
+  endTable();flush();return out;
 }
 function creference(){
   document.title='Reference · Cocktails';
