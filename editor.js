@@ -494,11 +494,13 @@ function refText(r){return r.sections.map(s=>(s.heading&&s.heading!==r.title?'##
 function refParse(txt){
   const out=[];let cur=null;
   for(const raw of txt.split('\n')){
-    const l=raw.trim();if(!l)continue;
+    const l=raw.trim();
+    if(!l){if(cur&&cur.lines.length&&cur.lines[cur.lines.length-1]!=='')cur.lines.push('');continue}
     if(headOf(l)!==null){cur={heading:headOf(l),lines:[]};out.push(cur);continue}
     if(!cur){cur={heading:'',lines:[]};out.push(cur)}
     cur.lines.push(l);
   }
+  out.forEach(s=>{while(s.lines.length&&s.lines[s.lines.length-1]==='')s.lines.pop()});
   return out;
 }
 function refForm(r,sect){
@@ -506,7 +508,7 @@ function refForm(r,sect){
   document.title=(isNew?'Add a page':'Edit '+r.title)+(cx?' · Cocktails':' · Recipes');
   app.innerHTML=`<a class="back" href="${backH}">← ${isNew?'Reference':esc(r.title)}</a><h1>${isNew?'Add a page':'Edit '+esc(r.title)}</h1>
   <form id="rf" novalidate><label class="f">Title<input name="title" value="${isNew?'':esc(r.title)}"${isNew?' placeholder="Cooking times, Wine notes, Gift ideas"':''}></label>
-  <label class="f">Contents<textarea name="text" rows="${isNew?14:24}">${isNew?'':esc(refText(r))}</textarea><span class="help">One item per line. Start a line with ## to make a heading, like ## Essentials. Links turn clickable, and [Title](https://…) makes the title the link.</span></label>
+  <label class="f">Contents<textarea name="text" rows="${isNew?14:24}">${isNew?'':esc(refText(r))}</textarea><span class="help">One item per line, each with a bullet. Start a line with > for plain text with no bullet. Leave a blank line for space. Start a line with ## for a heading, like ## Essentials. Links turn clickable, and [Title](https://…) makes the title the link.</span></label>
   <p class="act"><button class="btn" type="submit">${isNew?'Add page':'Save changes'}</button> <a class="btn ghost" href="${backH}">Cancel</a></p></form>`;
   $('#rf').onsubmit=async ev=>{
     ev.preventDefault();const f=ev.target,title=f.title.value.trim(),sections=refParse(f.text.value);
