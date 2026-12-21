@@ -86,6 +86,7 @@ h3.sh{font-size:17px;font-weight:600;line-height:1.3;margin:24px 0 10px}h3.sh:fi
 section{margin-top:40px}
 .rh{margin-top:28px}
 .rtab{border-collapse:collapse;width:100%;max-width:70ch;margin:0 0 16px;font-size:16px}.rtab th,.rtab td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.rtab th{font-weight:600;border-bottom:2px solid var(--ink)}.rtab td:last-child,.rtab th:last-child{white-space:nowrap}
+.keepph{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.keepph .chk{display:inline-flex;align-items:center;gap:6px}
 .rp{max-width:70ch;margin:0 0 8px}.rsp{height:16px}.reflist{padding-left:1.1em;max-width:70ch;margin:0}.reflist li{margin-bottom:8px}
 .entry{border-left:3px solid var(--blue);padding:2px 0 2px 14px;margin:14px 0;max-width:64ch}
 .entry b{display:block} .entry p{margin:2px 0 0;white-space:pre-line}
@@ -511,7 +512,7 @@ function recipe(id,cx){
   const ic=l=>{if(!cx||!BAR.have.length)return'';const n=needName(l);if(!n||ALWAYS.has(n))return'';return haveSet.has(n)?`<span class="ic ok" role="img" aria-label="In My bar"><svg viewBox="0 0 12 12"><path d="M2.5 6.5l2.2 2.2L9.5 3.8"/></svg></span>`:`<span class="ic no" role="img" aria-label="Not in My bar"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></span>`};
   const ing=r.ingredients.map(l=>headOf(l)!==null?`<li class="g">${esc(headOf(l))}</li>`:`<li>${ic(l)}${rich(l)}</li>`).join('');
   const ed=window.Editor&&Editor.enabled();
-  const entries=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}${c.note?'':' <span class="ck" role="img" aria-label="Made">✓</span>'}</b>${c.note?`<p>${rich(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}${ed?Editor.entryTools(r,i):''}</div>`).join('');
+  const entries=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}${c.note?'':' <span class="ck" role="img" aria-label="Made">✓</span>'}</b>${c.note?`<p>${rich(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}</div>`).join('');
   const ln=legacyText(r),undated=ln?`<div class="entry"><b>Notes</b><p>${rich(ln)}</p></div>`:'';
   const log=entries+undated||'<p class="mute">Nothing logged yet.</p>';
   const gal=(r.photos||[]).length?`<section><h2>Photos</h2><div class="gal">${r.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>`).join('')}</div></section>`:'';

@@ -141,9 +141,6 @@ function recipeTools(r){
   if(!enabled())return'';
   return `<div class="tools"><a class="btn ghost" href="${r.kind==='cocktail'?'#/cedit/':'#/edit/'}${encodeURIComponent(r.id)}">Edit ${r.kind==='cocktail'?'cocktail':'recipe'}</a></div><div id="cookForm"></div>`;
 }
-function entryTools(r,i){
-  return enabled()?`<p class="et"><button class="lnk" data-ee="${i}">Edit</button> <button class="lnk" data-de="${i}">Delete</button></p>`:'';
-}
 function afterRecipe(r){
   if(!enabled())return;
   const okRev=$('#okRev');
@@ -154,49 +151,8 @@ function afterRecipe(r){
       local(r.id,next,r.kind);route();
     },'Marked as reviewed.');
   };
-  document.querySelectorAll('[data-ee]').forEach(b=>b.onclick=()=>cookForm(r,+b.dataset.ee));
-  document.querySelectorAll('[data-de]').forEach(b=>b.onclick=async()=>{
-    const i=+b.dataset.de,e=r.cooked[i];
-    if(!confirm(`Delete the ${fmt(e.date)} entry?`))return;
-    await run(b,'Deleting…',async()=>{
-      const next=await saveRecipe(r.id,cur=>{const c=foldNotes(cur||r),k=c.cooked.findIndex(x=>x.date===e.date&&(x.note||'')===(e.note||''));
-        if(k<0)throw new Error('That entry has already changed. Reload and try again.');c.cooked.splice(k,1);return c},`Delete cook: ${r.title}`,r.kind);
-      local(r.id,next,r.kind);route();
-    },'Entry deleted.');
-  });
 }
 
-// ---- "Made it" form: a date and a note kept together, plus photos ------
-function cookForm(r,idx){
-  const e=idx<0?{date:today(),note:'',photos:[]}:r.cooked[idx],box=$('#cookForm')||document.querySelector('[data-ee="'+idx+'"]').closest('.entry');
-  const kept=(e.photos||[]).map(p=>`<label class="chk"><input type="checkbox" checked data-keep="${esc(p)}"> <img src="${esc(thumb(p))}" alt="" width="48" height="48"></label>`).join('');
-  box.innerHTML=`<form class="cf" novalidate><h2>${idx<0?'Made it':'Edit entry'}</h2>
-   <label class="f">Made on<input type="date" name="date" value="${esc(e.date)}" required></label>
-   <label class="f">Notes<textarea name="note" rows="3" placeholder="What you changed, how it turned out">${esc(e.note||'')}</textarea></label>
-   ${kept?`<p class="help">Uncheck a photo to remove it from this entry.</p><div>${kept}</div>`:''}
-   <label class="f">Add photos<input type="file" name="photos" accept="image/*,.heic,.heif" multiple></label>
-   <p class="act"><button class="btn" type="submit">Save</button> <button class="btn ghost" type="button" id="cfCancel">Cancel</button></p></form>`;
-  box.querySelector('input[name=date]').focus();
-  $('#cfCancel').onclick=()=>route();
-  box.querySelector('form').onsubmit=async ev=>{
-    ev.preventDefault();const f=ev.target,date=f.date.value,note=f.note.value.trim();
-    if(!date){toast('Pick a date for this cook.',true);return}
-    await run(f.querySelector('.btn'),'Saving…',async()=>{
-      const added=await uploadPhotos(r.id,f.photos.files);
-      const keep=[...f.querySelectorAll('[data-keep]')].filter(x=>x.checked).map(x=>x.dataset.keep);
-      const next=await saveRecipe(r.id,cur=>{
-        const c=foldNotes(cur||r);c.cooked=c.cooked||[];
-        if(idx<0)c.cooked.push({date,note,photos:added});
-        else{const k=c.cooked.findIndex(x=>x.date===e.date&&(x.note||'')===(e.note||''));
-          if(k<0)throw new Error('That entry has already changed. Reload and try again.');
-          c.cooked[k]={date,note,photos:[...keep,...added]}}
-        c.legacy_notes=legacyText(c);
-        return foldNotes(c);
-      },`Log cook: ${r.title}`,r.kind);
-      local(r.id,next,r.kind);route();
-    });
-  };
-}
 
 // ---- Add / edit a recipe ----------------------------------------------
 const QTY=/^[\d¼½¾⅓⅔⅛⅜⅝⅞]/;
@@ -261,7 +217,8 @@ function form(r,kind){
   <label class="f">Notes from this cook<textarea name="cooknote" rows="4" placeholder="What you changed, how it turned out"></textarea></label>
   <label class="f">Photos<input type="file" name="photos" accept="image/*,.heic,.heif" multiple></label>`
   :`${(r.cooked||[]).length?'':`<label class="f">Notes<textarea name="notes" rows="4">${esc(legacyText(r))}</textarea><span class="help">Notes without a date. Once you log a cook, they move into the first entry.</span></label>`}
-  ${(r.cooked||[]).length?`<fieldset class="f"><legend>${cx?'Drink Log':'Cook Log'}</legend>${[...r.cooked].map((e,k)=>`<div class="entry"><input type="date" name="ed${k}" value="${esc(e.date)}" required><textarea name="en${k}" rows="3" aria-label="Notes for ${esc(e.date)}">${esc(e.note||'')}</textarea><label class="chk2"><input type="checkbox" name="er${k}"> Delete this entry${(e.photos||[]).length?' (its photos stay in the repo)':''}</label></div>`).join('')}<span class="help">Change a date or note, or tick Delete. Saved with the rest of the recipe.</span></fieldset>`:''}
+  ${(r.cooked||[]).length?`<fieldset class="f"><legend>${cx?'Drink Log':'Cook Log'}</legend>${[...r.cooked].map((e,k)=>`<div class="entry"><input type="date" name="ed${k}" value="${esc(e.date)}" required><textarea name="en${k}" rows="3" aria-label="Notes for ${esc(e.date)}">${esc(e.note||'')}</textarea>${(e.photos||[]).length?`<div class="keepph">${e.photos.map(p=>`<label class="chk"><input type="checkbox" name="ek${k}" value="${esc(p)}" checked> <img src="${esc(thumb(p))}" alt="" width="48" height="48"></label>`).join('')}</div><span class="help">Untick a photo to remove it from this entry. The file stays in the repo.</span>`:''}<label class="chk2"><input type="checkbox" name="er${k}"> Delete this entry${(e.photos||[]).length?' (its photos stay in the repo)':''}</label></div>`).join('')}<span class="help">Change a date or note, untick a photo, or tick Delete. Saved with the rest of the recipe.</span></fieldset>`:''}
+  ${!isNew&&(r.photos||[]).length?`<fieldset class="f"><legend>Photos</legend><div class="keepph">${r.photos.map(p=>`<label class="chk"><input type="checkbox" name="gkeep" value="${esc(p)}" checked> <img src="${esc(thumb(p))}" alt="" width="48" height="48"></label>`).join('')}</div><span class="help">Untick a photo to remove it from the recipe. The file stays in the repo.</span></fieldset>`:''}
   <fieldset class="f" id="madeSet"><legend>Made it</legend><label class="chk2"><input type="checkbox" name="madeit"> Add a new entry to the ${cx?'Drink':'Cook'} Log</label>
   <div id="madeFields" hidden><label class="f">Made on<input type="date" name="mdate" value="${today()}"></label><label class="f">Notes<textarea name="mnote" rows="3" placeholder="What you changed, how it turned out"></textarea></label><label class="f">Photos<input type="file" name="mphotos" accept="image/*,.heic,.heif" multiple></label></div></fieldset>
   <label class="f">Add photos<input type="file" name="gphotos" accept="image/*,.heic,.heif" multiple><span class="help">Photos for the recipe itself, not tied to a cook. They show in the Photos section.</span></label>`}
@@ -316,7 +273,8 @@ function form(r,kind){
     if(!v.title){toast('Add a title first.',true);f.title.focus();return}
     const made=isNew&&!f.notmade.checked,madeIt=!isNew&&f.madeit.checked;
     if(madeIt&&!f.mdate.value){toast('Pick the date you made it.',true);f.mdate.focus();return}
-    const orig=isNew?[]:(r.cooked||[]).map((e,k)=>({e,k,date:f['ed'+k].value,note:f['en'+k].value.trim(),del:f['er'+k].checked}));
+    const orig=isNew?[]:(r.cooked||[]).map((e,k)=>{const kb=[...f.querySelectorAll(`input[name="ek${k}"]`)];return{e,k,date:f['ed'+k].value,note:f['en'+k].value.trim(),del:f['er'+k].checked,hadP:kb.length>0,keep:kb.filter(x=>x.checked).map(x=>x.value)}});
+    const gbox=isNew?[]:[...f.querySelectorAll('input[name=gkeep]')];
     const bad=orig.find(o=>!o.del&&!o.date);if(bad){toast((cx?'Every drink log entry needs':'Every cook log entry needs')+' a date, or tick Delete.',true);f['ed'+bad.k].focus();return}
     if(made&&!f.madeon.value){toast('Pick the date you made it, or tick “I haven’t made it yet”.',true);f.madeon.focus();return}
     let id=r.id;
@@ -336,7 +294,8 @@ function form(r,kind){
         if(JSON.stringify(c.season||[])!==prev)delete c.season_auto;
         Object.assign(c,{title:v.title,source:v.source,category:v.category,tags:v.tags,ingredients:v.ingredients,steps:v.steps,legacy_notes:v.notes,review:false})}
         c.legacy_notes=legacyText(c);
-        if(!isNew)for(const o of orig){const i=(c.cooked||[]).findIndex(x=>x.date===o.e.date&&(x.note||'')===(o.e.note||''));if(i<0)continue;if(o.del)c.cooked.splice(i,1);else c.cooked[i]={...c.cooked[i],date:o.date,note:o.note}}
+        if(!isNew)for(const o of orig){const i=(c.cooked||[]).findIndex(x=>x.date===o.e.date&&(x.note||'')===(o.e.note||''));if(i<0)continue;if(o.del)c.cooked.splice(i,1);else c.cooked[i]={...c.cooked[i],date:o.date,note:o.note,...(o.hadP?{photos:o.keep}:{})}}
+        if(gbox.length){const drop=new Set(gbox.filter(x=>!x.checked).map(x=>x.value));c.photos=(c.photos||[]).filter(p=>!drop.has(p))}
         if(!cx&&!isNew&&locked&&!wantAY){const ds=(c.cooked||[]).map(x=>x.date).sort().pop(),der=ds?seasonOf(ds):null;
           if(v.season.length&&!(v.season.length===1&&v.season[0]===der)){c.season=v.season;c.season_override=true}else{c.season=[];delete c.season_override}
           delete c.season_auto}
@@ -614,5 +573,5 @@ function handle(h){
   }
   return false;
 }
-return{enabled,handle,overlay,homeBar,cHomeBar,refreshBar,footer,recipeTools,entryTools,afterRecipe,parsePaste};
+return{enabled,handle,overlay,homeBar,cHomeBar,refreshBar,footer,recipeTools,afterRecipe,parsePaste};
 })();
