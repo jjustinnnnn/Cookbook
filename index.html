@@ -215,6 +215,8 @@ const NEEDS=[
 function needName(line){
   const raw=String(line);
   if(/optional/i.test(raw)||/\bgarnish\b/i.test(raw))return '';
+  // Orange slices are a fruit you use up in the drink (muddled, or a slice or two), so they count as an ingredient.
+  if(/\b(blood )?orange slices?\b/i.test(raw)&&!/juice|bitters|liqueur/i.test(raw))return 'orange';
   if(/\b(slices?|wedges?|twist|peel|shavings?|cherry|fronds?|umbrella|swath)\b/i.test(raw)&&!/juice|cucumber|jalape|ginger/i.test(raw))return ''; // slices and twists are garnish
   let s=raw.toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[*^]/g,'').replace(/^[\s\-⁃•☼❄︎·]+/,'');
   s=s.replace(/\b(freshly squeezed|freshly|fresh|strained|squeezed|chilled|cold(?! brew)|homemade|store-?bought)\b\s*,?/g,' ').replace(/^[\s,]+/,'');
@@ -234,8 +236,9 @@ const qtyOf=l=>{const m=String(l).replace(/^[\s\-⁃•☼❄︎*]+/,'').match(/
   if(/^\d+\s*[¼½¾⅓⅔⅛]$/.test(t))return parseFloat(t)+F[t.slice(-1)];
   if(F[t])return F[t];if(t.includes('/')){const[x,y]=t.split('/');return x/y}return parseFloat(t)||1};
 const baseOf=lines=>{let best='',q=0;for(const l of lines||[]){const b=SPIRIT_BASE[needName(l)];if(!b)continue;const n=qtyOf(l);if(n>q){q=n;best=b}}return best};
-const CXGROUPS=['Spirits','Liqueurs & vermouth','Bitters','Syrups','Juices','Mixers & dairy','Fresh & pantry'];
-const groupOf=n=>SPIRIT_BASE[n]?'Spirits':/bitters/.test(n)?'Bitters':/liqueur|aperol|campari|chartreuse|vermouth|amaro|dram|strega|cappelletti|sherry|absinthe|cassis|amaretto|cocchi/.test(n)?'Liqueurs & vermouth':/syrup|orgeat|cordial|agave|honey|grenadine/.test(n)?'Syrups':/juice|limeade/.test(n)?'Juices':/soda|tonic|ginger beer|coconut milk|cream|egg|cider|cold brew|prosecco|champagne|wine|beer/.test(n)?'Mixers & dairy':'Fresh & pantry';
+const CXGROUPS=['Spirits','Liqueurs & vermouth','Bitters','Syrups','Juices','Mixers & dairy','Fresh','Pantry'];
+const FRESH=new Set(['basil','thai basil','ginger','jalapeño','mint','pineapple','strawberry','watermelon','orange','cucumber']);
+const groupOf=n=>SPIRIT_BASE[n]?'Spirits':/bitters/.test(n)?'Bitters':/liqueur|aperol|campari|chartreuse|vermouth|amaro|dram|strega|cappelletti|sherry|absinthe|cassis|amaretto|cocchi/.test(n)?'Liqueurs & vermouth':/syrup|orgeat|cordial|agave|honey|grenadine/.test(n)?'Syrups':/juice|limeade/.test(n)?'Juices':/soda|tonic|ginger beer|coconut milk|cream|egg|cider|cold brew|prosecco|champagne|wine|beer/.test(n)?'Mixers & dairy':FRESH.has(n)?'Fresh':'Pantry';
 const missingOf=(r,have)=>{have=have||new Set(BAR.have);return(r._need||[]).filter(n=>!ALWAYS.has(n)&&!have.has(n))};
 const RATING={fav:'Favorite',skip:'Not again'};
 // ---- cocktails:end
