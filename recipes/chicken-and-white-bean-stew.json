@@ -19,20 +19,19 @@
     "Transfer the chicken to a bowl and smash some of the beans on the side of the pot. Stir the greens into the soup. Increase heat to medium and simmer, uncovered, while you shred the chicken.",
     "Use two forks to shred the chicken. Stir the chicken back in the soup and season to taste with salt and pepper."
   ],
-  "legacy_notes": "make when chicken breast is on sale and with homemade chicken stock. Cooked chicken (with butter) in the pot before step one. Removed from pot and started step one then added chicken back.",
+  "legacy_notes": "",
   "cooked": [
     {
       "date": "2026-12-13",
-      "note": "",
+      "note": "make when chicken breast is on sale and with homemade chicken stock. Cooked chicken (with butter) in the pot before step one. Removed from pot and started step one then added chicken back.",
       "photos": []
     }
   ],
   "review": false,
-  "season": [
-    "autumn",
-    "winter"
-  ],
-  "season_auto": true,
+  "season": [],
   "category": "Soup & stew",
-  "category_auto": true
+  "category_auto": true,
+  "photos": [
+    "photos/chicken-and-white-bean-stew/20261221195536-11m9.jpg"
+  ]
 }
