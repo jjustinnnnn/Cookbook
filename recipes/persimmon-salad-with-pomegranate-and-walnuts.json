@@ -34,11 +34,10 @@
     }
   ],
   "review": false,
-  "season": [
-    "autumn",
-    "winter"
-  ],
-  "season_auto": true,
+  "season": [],
   "category": "Side & salad",
-  "category_auto": true
+  "category_auto": true,
+  "photos": [
+    "photos/persimmon-salad-with-pomegranate-and-walnuts/20261221195808-1vj3.jpg"
+  ]
 }
