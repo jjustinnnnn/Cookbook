@@ -133,8 +133,17 @@ async function run(btn,label,fn,done){
 }
 
 // ---- Pieces the main page calls ---------------------------------------
-function homeBar(){return enabled()?'<span class="acts"><a class="btn ghost" href="#/menu/new">Plan a menu</a><a class="btn" href="#/add">Add recipe</a></span>':''}
-function cHomeBar(){return enabled()?'<span class="acts"><a class="btn" href="#/cadd">Add cocktail</a></span>':''}
+// One "+" that opens a small list of text links (keeps the filter row clear on phones)
+function addMenu(items){return enabled()?`<span class="addmenu"><button type="button" class="plus" aria-expanded="false" aria-label="Add">+</button><span class="addlist" hidden>${items.map(([h,t])=>`<a href="${h}">${t}</a>`).join('')}</span></span>`:''}
+function homeBar(){return addMenu([['#/menu/new','Plan a menu'],['#/add','Add recipe']])}
+function cHomeBar(){return addMenu([['#/cadd','Add cocktail']])}
+function closeAddMenus(except){document.querySelectorAll('.addmenu .addlist').forEach(l=>{if(l===except)return;l.hidden=true;l.previousElementSibling.setAttribute('aria-expanded','false')})}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.addmenu .plus');
+  if(b){const l=b.parentNode.querySelector('.addlist');const open=l.hidden;closeAddMenus(l);l.hidden=!open;b.setAttribute('aria-expanded',String(open));return}
+  if(!(e.target.closest&&e.target.closest('.addmenu')))closeAddMenus();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAddMenus()});
 function footer(){const n=enabled()?R.filter(noIng).length+R.filter(r=>r.review).length:0;
   return `<p class="foot">${n?`<a href="#/tidy">To tidy (${n})</a>`:''}</p>`}
 function recipeTools(r){
@@ -282,6 +291,8 @@ function form(r,kind){
     await run(f.querySelector('button[type=submit]'),'Saving…',async()=>{
       const gp=!isNew&&f.gphotos.files.length?await uploadPhotos(id,f.gphotos.files):[];
       const added=made?await uploadPhotos(id,f.photos.files):(madeIt?await uploadPhotos(id,f.mphotos.files):[]);
+      // photos the owner unticked here; their files are deleted after the save, if nothing else still uses them
+      const gone=[...gbox.filter(x=>!x.checked).map(x=>x.value),...orig.filter(o=>o.hadP).flatMap(o=>(o.e.photos||[]).filter(p=>!o.keep.includes(p)))];
       const next=await saveRecipe(id,cur=>{
         if(isNew&&cur)throw new Error('A recipe with this file name already exists. Change the title slightly.');
         const c=cur||(cx?{id,kind:'cocktail',source:'',tags:[],ingredients:[],steps:[],legacy_notes:'',cooked:[],photos:[]}:{id,source:'',tags:[],ingredients:[],steps:[],legacy_notes:'',season:[],category:'Main',cooked:[],photos:[]});
@@ -305,7 +316,14 @@ function form(r,kind){
         if(isNew){c.cooked=made?[{date:f.madeon.value,note:f.cooknote.value.trim(),photos:added}]:[];if(!cx)c.season=v.season.includes('all-year')?['all-year']:made?[]:v.season;c.legacy_notes=''}
         return c;
       },`${isNew?'Add':'Edit'} ${noun}: ${v.title}`,kind);
-      local(id,next,kind);location.hash=(cx?'#/c/':'#/r/')+encodeURIComponent(id);
+      local(id,next,kind);
+      const still=new Set([...(next.photos||[]),...(next.cooked||[]).flatMap(e=>e.photos||[])]);
+      const failed=[];
+      for(const p of [...new Set(gone)].filter(p=>!still.has(p))){
+        for(const path of [p,p.replace(/\.jpg$/,'-t.jpg')]){try{await deleteJson(path,`Remove photo: ${v.title}`)}catch(e){failed.push(path)}}
+      }
+      if(failed.length)toast('Saved, but these photo files could not be deleted: '+failed.join(', '));
+      location.hash=(cx?'#/c/':'#/r/')+encodeURIComponent(id);
     });
   };
   if(!isNew)$('#del').onclick=async()=>{

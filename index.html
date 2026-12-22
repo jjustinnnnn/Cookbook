@@ -29,12 +29,18 @@ a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset
 .baritem{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line);font-weight:400}.baritem small{color:var(--mute);margin-left:auto;white-space:nowrap}
 .baritem input{margin:0;accent-color:var(--blue)}
 #q{text-align:left;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;color:var(--ink);font:400 clamp(24px,5vw,54px)/1.1 'Young Serif',Georgia,serif;padding:6px 0 14px;border-radius:0;outline:none;-webkit-appearance:none}
+#q:placeholder-shown{text-align:center}
 #q:focus{border-color:var(--blue)} #q::placeholder{color:#93A5A8}
 .filters{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
 .fg,.opt,.so,.cl{font:inherit;font-size:15px;background:none;border:0;padding:4px 0;color:var(--mute);cursor:pointer}
 .fg:hover,.opt:hover,.so:hover,.cl:hover{color:var(--ink)}
 .fg[aria-expanded=true],.fg.on,.opt[aria-pressed=true],.so[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .acts{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.addmenu{position:relative;margin-left:auto;display:inline-flex}
+.plus{width:38px;height:38px;border-radius:50%;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-size:24px;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.addlist{position:absolute;right:0;top:calc(100% + 8px);background:var(--bg);border:1px solid var(--ink);border-radius:10px;padding:6px;display:flex;flex-direction:column;min-width:180px;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.addlist[hidden]{display:none}
+.addlist a{padding:10px 12px;color:var(--ink);text-decoration:none;font-size:16px;border-radius:6px;white-space:nowrap}.addlist a:hover,.addlist a:focus-visible{background:rgba(0,0,0,.06)}
 main.start{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-start;padding-top:max(clamp(20px,5vw,56px),24vh)}
 .start .opts{min-height:44px}
 .start .refs{margin-top:56px}
