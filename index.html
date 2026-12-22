@@ -29,7 +29,6 @@ a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset
 .baritem{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line);font-weight:400}.baritem small{color:var(--mute);margin-left:auto;white-space:nowrap}
 .baritem input{margin:0;accent-color:var(--blue)}
 #q{text-align:left;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;color:var(--ink);font:400 clamp(24px,5vw,54px)/1.1 'Young Serif',Georgia,serif;padding:6px 0 14px;border-radius:0;outline:none;-webkit-appearance:none}
-#q:placeholder-shown{text-align:center}
 #q:focus{border-color:var(--blue)} #q::placeholder{color:#93A5A8}
 .filters{display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin:14px 0 0}
 .fg,.opt,.so,.cl{font:inherit;font-size:15px;background:none;border:0;padding:4px 0;color:var(--mute);cursor:pointer}
@@ -97,6 +96,7 @@ section{margin-top:40px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 28px}
 .et{margin:6px 0 0} .entry .ph{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .entry .ph img,.gal img{height:64px;width:64px;object-fit:cover;border-radius:6px;display:block}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:56px 16px 16px;box-sizing:border-box}.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}.lb button{position:absolute;top:12px;right:12px;font:inherit;font-size:15px;background:#fff;color:#111;border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
 .gal{display:flex;gap:8px;flex-wrap:wrap}.gal img{height:120px;width:120px}
 .row .rb{flex:1;min-width:0}
 .row .th{flex:none;width:56px;height:56px;object-fit:cover;border-radius:6px}
@@ -512,10 +512,10 @@ function recipe(id,cx){
   const ic=l=>{if(!cx||!BAR.have.length)return'';const n=needName(l);if(!n||ALWAYS.has(n))return'';return haveSet.has(n)?`<span class="ic ok" role="img" aria-label="In My bar"><svg viewBox="0 0 12 12"><path d="M2.5 6.5l2.2 2.2L9.5 3.8"/></svg></span>`:`<span class="ic no" role="img" aria-label="Not in My bar"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></span>`};
   const ing=r.ingredients.map(l=>headOf(l)!==null?`<li class="g">${esc(headOf(l))}</li>`:`<li>${ic(l)}${rich(l)}</li>`).join('');
   const ed=window.Editor&&Editor.enabled();
-  const entries=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}${c.note?'':' <span class="ck" role="img" aria-label="Made">✓</span>'}</b>${c.note?`<p>${rich(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}</div>`).join('');
+  const entries=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}${c.note?'':' <span class="ck" role="img" aria-label="Made">✓</span>'}</b>${c.note?`<p>${rich(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" data-lb="1"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}</div>`).join('');
   const ln=legacyText(r),undated=ln?`<div class="entry"><b>Notes</b><p>${rich(ln)}</p></div>`:'';
   const log=entries+undated||'<p class="mute">Nothing logged yet.</p>';
-  const gal=(r.photos||[]).length?`<section><h2>Photos</h2><div class="gal">${r.photos.map(p=>`<a href="${esc(phSrc(p))}" target="_blank" rel="noopener"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>`).join('')}</div></section>`:'';
+  const gal=(r.photos||[]).length?`<section><h2>Photos</h2><div class="gal">${r.photos.map(p=>`<a href="${esc(phSrc(p))}" data-lb="1"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>`).join('')}</div></section>`:'';
   const miss=cx&&BAR.have.length?missingOf(r):null,share=cx&&r.rating?RATING[r.rating]:'';
   app.innerHTML=`${topBar(cx,`<a class="back" href="${cx?'#/cocktails':'#/'}">← ${cx?'All cocktails':'All recipes'}</a>`)}
   ${r.review?`<p class="warn">This one may not have imported cleanly. Check it against the original${cx?' and fix it with Edit cocktail':' and fix the file in recipes/'}.${ed&&cx?' <button class="lnk" id="okRev" type="button">It looks fine</button>':''}</p>`:noIng(r)?`<p class="warn">No ingredient list yet, so this ${cx?'cocktail':'recipe'} won’t turn up when you search by ingredient.</p>`:''}
@@ -567,6 +567,14 @@ function route(){
   const m=h.match(/^#\/r\/(.+)/);m?recipe(decodeURIComponent(m[1])):home();
 }
 addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-lb]');if(!a)return;e.preventDefault();
+  const box=document.createElement('div');box.className='lb';box.setAttribute('role','dialog');box.setAttribute('aria-label','Photo');
+  box.innerHTML=`<button type="button">Close</button><img alt="">`;box.querySelector('img').src=a.getAttribute('href');
+  const close=()=>{box.remove();document.removeEventListener('keydown',onKey);a.focus&&a.focus()};
+  const onKey=k=>{if(k.key==='Escape')close()};
+  box.addEventListener('click',ev=>{if(ev.target===box||ev.target.closest('button'))close()});
+  document.addEventListener('keydown',onKey);document.body.appendChild(box);box.querySelector('button').focus();
+});
 addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&$('#q')){e.preventDefault();$('#q').focus()}});
 fetch('index.json').then(r=>r.json()).then(d=>{
   d.menus=d.menus||[];
