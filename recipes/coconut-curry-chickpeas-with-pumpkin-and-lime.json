@@ -33,10 +33,7 @@
   "cooked": [],
   "review": false,
   "season": [
-    "spring",
-    "summer",
-    "autumn",
-    "winter"
+    "all-year"
   ],
   "category": "Main",
   "category_auto": true
