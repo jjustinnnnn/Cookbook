@@ -16,8 +16,11 @@
     "3/4 oz honey syrup",
     "3 dashes lavender bitters"
   ],
-  "steps": [],
+  "steps": [
+    "Add all ingredients to shaker with ice and shake."
+  ],
   "legacy_notes": "Serve on the rocks.",
   "cooked": [],
-  "photos": []
+  "photos": [],
+  "review": false
 }
