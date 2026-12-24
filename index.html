@@ -33,6 +33,7 @@ a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset
 .ic{display:inline-flex;width:12px;height:12px;margin:0 8px 0 0;vertical-align:-1px;flex:none}.ic svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ic.ok{color:var(--blue)}.ic.no{color:var(--mute);opacity:.55}
 .baritem{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line);font-weight:400}.baritem small{color:var(--mute);margin-left:auto;white-space:nowrap}
 .baritem input{margin:0;accent-color:var(--blue)}
+.qwrap{position:relative}#q::-webkit-search-cancel-button,#q::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}.qwrap #q{padding-right:44px}.qx{position:absolute;right:0;top:50%;transform:translateY(-60%);background:none;border:0;font:inherit;font-size:30px;line-height:1;color:var(--mute);cursor:pointer;padding:6px 8px;min-width:40px;min-height:40px;display:flex;align-items:center;justify-content:center}.qx:hover,.qx:focus-visible{color:var(--ink)}.qx[hidden]{display:none}
 #q{text-align:left;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;color:var(--ink);font:400 clamp(24px,5vw,54px)/1.1 'Young Serif',Georgia,serif;padding:6px 0 14px;border-radius:0;outline:none;-webkit-appearance:none}
 #q:placeholder-shown{text-align:center}
 #q:focus{border-color:var(--blue)} #q::placeholder{color:#93A5A8}
@@ -41,8 +42,8 @@ a{color:var(--blue)} :focus-visible{outline:3px solid var(--blue);outline-offset
 .fg:hover,.opt:hover,.so:hover,.cl:hover{color:var(--ink)}
 .fg[aria-expanded=true],.fg.on,.opt[aria-pressed=true],.so[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
 .acts{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
-.addmenu{position:relative;margin-left:auto;display:inline-flex}
-.plus{width:38px;height:38px;border-radius:50%;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-size:24px;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.addmenu{position:relative;margin-left:auto;display:inline-flex;align-self:center}.plus:hover,.plus[aria-expanded=true]{color:var(--ink)}.plus:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.plus{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--mute);font:inherit;font-size:30px;font-weight:300;line-height:1;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .addlist{position:absolute;right:0;top:calc(100% + 8px);background:var(--bg);border:1px solid var(--ink);border-radius:10px;padding:6px;display:flex;flex-direction:column;min-width:180px;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.12)}
 .addlist[hidden]{display:none}
 .addlist a{padding:10px 12px;color:var(--ink);text-decoration:none;font-size:16px;border-radius:6px;white-space:nowrap}.addlist a:hover,.addlist a:focus-visible{background:rgba(0,0,0,.06)}
@@ -107,8 +108,39 @@ section{margin-top:40px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 28px}
 .et{margin:6px 0 0} .entry .ph{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .entry .ph img,.gal img{height:64px;width:64px;object-fit:cover;border-radius:6px;display:block}
-.share{background:none;border:0;padding:2px;margin:0 0 0 10px;cursor:pointer;color:var(--mute);line-height:0;vertical-align:-4px;border-radius:6px}.share:hover,.share:focus-visible{color:var(--ink)}.share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.share .ok{display:none}.share.done .sh{display:none}.share.done .ok{display:inline}.share.done{color:var(--blue)}
-.srv{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:15px}.srv button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:50%;font:inherit;font-size:18px;line-height:1;cursor:pointer;color:var(--ink);padding:0}.srv button:hover{border-color:var(--ink)}.srv span{min-width:72px;text-align:center}
+.share{background:none;border:0;padding:2px;margin:0 0 0 10px;cursor:pointer;color:var(--mute);line-height:0;vertical-align:-4px;border-radius:6px}.share:hover,.share:focus-visible{color:var(--ink)}.share svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.share.edit{text-decoration:none;margin-left:4px}.share.edit:hover{color:var(--ink)}.share.edit svg{fill:none}.share .ok{display:none}.share.done .sh{display:none}.share.done .ok{display:inline}.share.done{color:var(--blue)}
+.srv{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:15px;color:var(--mute)}.srv button{width:24px;height:24px;border:1px solid var(--line);background:none;border-radius:50%;font:inherit;font-size:14px;line-height:1;cursor:pointer;color:var(--mute);padding:0;display:inline-flex;align-items:center;justify-content:center}.srv button:hover,.srv button:focus-visible{color:var(--ink);border-color:var(--mute)}.srv span{padding:0 2px;white-space:nowrap}
+.lb{flex-direction:column}
+.lb .lbnav{top:50%;transform:translateY(-50%);right:auto;left:10px;font-size:30px;line-height:1;padding:4px 14px;border-radius:999px}
+.lb .lbnext{left:auto;right:10px}
+.lbstage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.lbcap{color:#fff;font-size:15px;text-align:center;padding:12px 56px 2px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;min-height:28px;box-sizing:border-box}
+.lbcount{opacity:.7}
+.photos .gal{gap:12px}
+.gal figure{margin:0;width:120px}
+.gal figcaption{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.3}
+.gal figcaption span{display:block}
+.qopen{font:inherit;font-size:15px;background:none;border:0;padding:4px 0;margin:0 0 14px;color:var(--mute);cursor:pointer}.qopen:hover,.qopen:focus-visible{color:var(--ink)}
+.qov{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.qpanel{background:var(--bg);border-radius:12px;padding:18px;width:min(440px,100%);max-height:90vh;overflow:auto;box-sizing:border-box;display:grid;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.qpanel label{display:grid;gap:4px;font-size:14px;color:var(--mute);min-width:0}
+.qpanel input{font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);min-width:0;width:100%;box-sizing:border-box}
+.qpanel .qrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qpanel .btn{justify-self:start}
+.qhead{display:flex;justify-content:space-between;align-items:center}
+.qhead h3{margin:0;font-size:22px}
+.qx2{background:none;border:0;font:inherit;font-size:28px;line-height:1;color:var(--mute);cursor:pointer;padding:4px 8px}.qx2:hover{color:var(--ink)}
+@media(max-width:600px){.qpanel .qrow{grid-template-columns:1fr}}
+.qadd{display:grid;gap:10px;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:10px;max-width:520px}
+.qadd label{display:grid;gap:4px;font-size:14px;color:var(--mute);min-width:0}
+.qadd .qrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qadd input{font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);min-width:0;width:100%;box-sizing:border-box}
+.qadd .btn{justify-self:start}
+.phrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:10px 0;border-bottom:1px solid var(--line)}
+.phrow .chk{flex:none}
+.phrow .fld{display:grid;gap:4px;font-size:13px;color:var(--mute);flex:1 1 150px;min-width:0}
+.phrow .fld input{font:inherit;font-size:15px;padding:7px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);width:100%;box-sizing:border-box;min-width:0}
+@media(max-width:600px){.qadd .qrow{grid-template-columns:1fr}}
 .lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:56px 16px 16px;box-sizing:border-box}.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}.lb button{position:absolute;top:12px;right:12px;font:inherit;font-size:15px;background:#fff;color:#111;border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
 .gal{display:flex;gap:8px;flex-wrap:wrap}.gal img{height:120px;width:120px}
 .row .rb{flex:1;min-width:0}
@@ -377,16 +409,17 @@ const LOGOVB={r:'0 4.5 64 64',c:'0 2 64 64'}; // shifted so the drawing's ink is
 const logoSvg=(k,attrs)=>`<svg ${attrs||''} viewBox="${LOGOVB[k]}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LOGO[k]}</svg>`;
 function setIcon(cx){const col=cx?'#A8283E':'#2547D0';let l=document.getElementById('fav');if(!l){l=document.createElement('link');l.id='fav';l.rel='icon';document.head.appendChild(l)}
   l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(logoSvg(cx?'c':'r','xmlns="http://www.w3.org/2000/svg" width="64" height="64" color="'+col+'"'))}
-const switchNav=k=>`<header class="brand"><div><h1>GG &amp; JJ’s Recipes</h1><p>${k=='c'?'Drinks':'Dishes'} we’ve made and loved</p></div><a class="hlogo" href="${k=='c'?'#/cocktails':'#/'}" aria-label="${k=='c'?'Cocktails':'Recipes'} home">${logoSvg(k)}</a></header><nav class="sw" aria-label="Section"><a href="#/"${k=='r'?' aria-current="page"':''}>Recipes</a><a href="#/cocktails"${k=='c'?' aria-current="page"':''}>Cocktails</a></nav>`;
+const switchNav=(k,extra='')=>`<header class="brand"><div><h1>GG &amp; JJ’s Recipes</h1><p>${k=='c'?'Drinks':'Dishes'} we’ve made and loved</p></div><a class="hlogo" href="${k=='c'?'#/cocktails':'#/'}" aria-label="${k=='c'?'Cocktails':'Recipes'} home">${logoSvg(k)}</a></header><nav class="sw" aria-label="Section"><a href="#/"${k=='r'?' aria-current="page"':''}>Recipes</a><a href="#/cocktails"${k=='c'?' aria-current="page"':''}>Cocktails</a>${extra}</nav>`;
 const HOPTS=[['0','Ready to make'],['1','Missing up to 1'],['2','Missing up to 2'],['3','Missing up to 3']];
 function cHome(){
   document.title='GG & JJ’s Cocktails';
   const ed=window.Editor&&Editor.enabled(),cr=CREF(),n=ed?COCKTAILS.filter(r=>r.review||noIng(r)).length:0;
-  app.innerHTML=`${switchNav('c')}<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search drinks or ingredients" aria-label="Search drinks or ingredients" value="${esc(cs.q)}">
-  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="b" aria-expanded="false">Base<span></span></button><button class="fg" data-g="h" aria-expanded="false">Inventory<span></span></button><button class="cl" id="clear" hidden>Clear</button>${window.Editor?Editor.cHomeBar():''}</div>
+  app.innerHTML=`${switchNav('c',window.Editor?Editor.cHomeBar():'')}<div class="find"><div class="qwrap"><input id="q" type="search" autocomplete="off" placeholder="Search drinks or ingredients" aria-label="Search drinks or ingredients" value="${esc(cs.q)}"><button type="button" id="qx" class="qx" aria-label="Clear search and filters" title="Clear search and filters"${cs.q?'':' hidden'}>×</button></div>
+  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="b" aria-expanded="false">Base<span></span></button><button class="fg" data-g="h" aria-expanded="false">Inventory<span></span></button><button class="cl" id="clear" hidden>Clear</button></div>
   <div id="opts" class="opts"></div><div id="sortbar" class="sortbar" hidden></div><div id="res"></div></div>
   <p class="refs">${cr.length?'<a href="#/creference">Reference</a>':''}<a href="#/bar">Pantry &amp; Bar</a>${n?`<a href="#/ctidy">To tidy (${n})</a>`:''}</p>`;
-  $('#q').oninput=e=>{cs.q=e.target.value;cUpdate()};
+  $('#q').oninput=e=>{cs.q=e.target.value;$('#qx').hidden=!cs.q;cUpdate()};
+  $('#qx').onclick=()=>{$('#clear').click();$('#qx').hidden=true;$('#q').focus()};
   $('#clear').onclick=()=>{cs={q:'',b:'',h:'',l:false,open:''};$('#q').value='';cUpdate();$('#q').focus()};
   document.querySelectorAll('.fg').forEach(b=>b.onclick=()=>{if(b.dataset.g==='l'){cs.l=!cs.l;cs.open='';cUpdate();return}cs.open=cs.open===b.dataset.g?'':b.dataset.g;cUpdate()});
   cUpdate();
@@ -436,12 +469,13 @@ function ctidy(){
 function home(){
   document.title='GG & JJ’s Recipes';
   const mh=menuBlocks();
-  app.innerHTML=`${switchNav('r')}<div class="find"><input id="q" type="search" autocomplete="off" placeholder="Search dishes or ingredients" aria-label="Search dishes or ingredients" value="${esc(state.q)}">
-  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="t" aria-expanded="false">Type<span></span></button><button class="fg" data-g="s" aria-expanded="false">Season<span></span></button><button class="fg" data-g="l" aria-pressed="false">Last made<span></span></button><button class="cl" id="clear" hidden>Clear</button>${window.Editor?Editor.homeBar():''}</div>
+  app.innerHTML=`${switchNav('r',window.Editor?Editor.homeBar():'')}<div class="find"><div class="qwrap"><input id="q" type="search" autocomplete="off" placeholder="Search dishes or ingredients" aria-label="Search dishes or ingredients" value="${esc(state.q)}"><button type="button" id="qx" class="qx" aria-label="Clear search and filters" title="Clear search and filters"${state.q?'':' hidden'}>×</button></div>
+  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="t" aria-expanded="false">Type<span></span></button><button class="fg" data-g="s" aria-expanded="false">Season<span></span></button><button class="fg" data-g="l" aria-pressed="false">Last made<span></span></button><button class="cl" id="clear" hidden>Clear</button></div>
   <div id="opts" class="opts"></div><div id="sortbar" class="sortbar" hidden></div><div id="res"></div></div>
   <div id="menus"${''}>${mh}</div>
   ${FREF().length||MENUS.length?`<p class="refs">${FREF().length?'<a href="#/reference">Reference</a>':''}${MENUS.length?'<a href="#/menus">Past menus</a>':''}</p>`:''}${window.Editor?Editor.footer():''}`;
-  $('#q').oninput=e=>{state.q=e.target.value;update()};
+  $('#q').oninput=e=>{state.q=e.target.value;$('#qx').hidden=!state.q;update()};
+  $('#qx').onclick=()=>{$('#clear').click();$('#qx').hidden=true;$('#q').focus()};
   $('#clear').onclick=()=>{state.q='';state.t='';state.s='';state.l=false;state.open='';$('#q').value='';update();$('#q').focus()};
   document.querySelectorAll('.fg').forEach(b=>b.onclick=()=>{if(b.dataset.g==='l'){state.l=!state.l;state.open='';update();return}state.open=state.open===b.dataset.g?'':b.dataset.g;update()});
   update();
@@ -565,21 +599,21 @@ function recipe(id,cx){
   const entries=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}${c.note?'':' <span class="ck" role="img" aria-label="Made">✓</span>'}</b>${c.note?`<p>${rich(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" data-lb="1"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}</div>`).join('');
   const ln=legacyText(r),undated=ln?`<div class="entry"><b>Notes</b><p>${rich(ln)}</p></div>`:'';
   const log=entries+undated||'<p class="mute">Nothing logged yet.</p>';
-  const gal=(r.photos||[]).length?`<section><h2>Photos</h2><div class="gal">${r.photos.map(p=>`<a href="${esc(phSrc(p))}" data-lb="1"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>`).join('')}</div></section>`:'';
+  const gal=`<section class="photos"><h2>Photos</h2>${ed?Editor.photoTools(r):''}${(r.photos||[]).length?`<div class="gal">${r.photos.map(p=>{const m=(r.photoMeta||{})[p]||{};return `<figure><a href="${esc(phSrc(p))}" data-lb="1" data-date="${esc(m.date||'')}" data-note="${esc(m.note||'')}"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>${m.date||m.note?`<figcaption>${m.date?esc(fmt(m.date)):''}${m.note?`<span>${esc(m.note)}</span>`:''}</figcaption>`:''}</figure>`}).join('')}</div>`:'<p class="mute">No photos yet!</p>'}</section>`;
   const miss=cx&&BAR.have.length?missingOf(r):null,share=cx&&r.rating?RATING[r.rating]:'';
   app.innerHTML=`${topBar(cx,`<a class="back" href="${cx?'#/cocktails':'#/'}">← ${cx?'All cocktails':'All recipes'}</a>`)}
   ${r.review?`<p class="warn">This one may not have imported cleanly. Check it against the original${cx?' and fix it with Edit cocktail':' and fix the file in recipes/'}.${ed&&cx?' <button class="lnk" id="okRev" type="button">It looks fine</button>':''}</p>`:noIng(r)?`<p class="warn">No ingredient list yet, so this ${cx?'cocktail':'recipe'} won’t turn up when you search by ingredient.</p>`:''}
   <h1>${esc(r.title)}</h1>
-  <p class="meta">${(cx?[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r._base!=='Other'&&esc(r._base),r.credit&&esc(r.credit),share,last(r)&&'Last made '+fmt(last(r))]:[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r.category&&esc(r.category),season(r).length&&season(r).map(seasonLabel).join(' / '),last(r)&&'Last made '+fmt(last(r))]).filter(Boolean).join(' · ')}<button type="button" class="share" id="share" aria-label="Share ${cx?'cocktail':'recipe'}" title="Share ${cx?'cocktail':'recipe'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sh" d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path class="ok" d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></p>
+  <p class="meta">${(cx?[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r._base!=='Other'&&esc(r._base),r.credit&&esc(r.credit),share,last(r)&&'Last made '+fmt(last(r))]:[host&&`<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(host)}</a>`,r.category&&esc(r.category),season(r).length&&season(r).map(seasonLabel).join(' / '),last(r)&&'Last made '+fmt(last(r))]).filter(Boolean).join(' · ')}<button type="button" class="share" id="share" aria-label="Share ${cx?'cocktail':'recipe'}" title="Share ${cx?'cocktail':'recipe'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sh" d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path class="ok" d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>${ed?Editor.editLink(r):''}</p>
   ${ed?Editor.recipeTools(r):''}
   ${miss?(miss.length?`<p class="have">All out: ${esc(miss.join(', '))}</p>`:'<p class="have ok">You have everything for this.</p>'):''}${cx&&r.intro?`<p class="intro">${rich(r.intro)}</p>`:''}
-  <div class="rec"><aside><h2>Ingredients</h2>${cx?`<div class="srv" role="group" aria-label="Number of drinks"><button type="button" id="sm" aria-label="Fewer drinks">−</button><span id="sv" aria-live="polite">1 drink</span><button type="button" id="sp" aria-label="More drinks">+</button></div>`:''}<ul class="ing" id="ing">${ing||'<li class="mute">None listed</li>'}</ul>${cx&&(r.glass||r.garnish)?`<p class="gg">${r.glass?`<b>Glass</b> ${esc(r.glass)}`:''}${r.glass&&r.garnish?'<br>':''}${r.garnish?`<b>Garnish</b> ${esc(r.garnish)}`:''}</p>`:''}</aside>
+  <div class="rec"><aside><h2>Ingredients</h2>${cx?`<div class="srv" role="group" aria-label="Number of servings"><button type="button" id="sm" aria-label="Fewer servings">−</button><span id="sv" aria-live="polite">1 serving</span><button type="button" id="sp" aria-label="More servings">+</button></div>`:''}<ul class="ing" id="ing">${ing||'<li class="mute">None listed</li>'}</ul>${cx&&(r.glass||r.garnish)?`<p class="gg">${r.glass?`<b>Glass</b> ${esc(r.glass)}`:''}${r.glass&&r.garnish?'<br>':''}${r.garnish?`<b>Garnish</b> ${esc(r.garnish)}`:''}</p>`:''}</aside>
   <div><h2>Steps</h2>${stepsHtml(r.steps)||'<p class="mute">No steps listed.</p>'}</div></div>
   <section><h2>${cx?'Drink Log':'Cook Log'}</h2>${log}</section>${gal}`;
   if(ed)Editor.afterRecipe(r);
   wireMini(cx);
   if(cx){
-    const up=()=>{$('#ing').innerHTML=ingHtml();$('#sv').textContent=srv+(srv==1?' drink':' drinks')};
+    const up=()=>{$('#ing').innerHTML=ingHtml();$('#sv').textContent=srv+(srv==1?' serving':' servings')};
     $('#sm').onclick=()=>{if(srv>1){srv--;up()}};
     $('#sp').onclick=()=>{if(srv<8){srv++;up()}};
   }
@@ -630,13 +664,26 @@ function route(){
   const m=h.match(/^#\/r\/(.+)/);m?recipe(decodeURIComponent(m[1])):home();
 }
 addEventListener('hashchange',route);
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-lb]');if(!a)return;e.preventDefault();
-  const box=document.createElement('div');box.className='lb';box.setAttribute('role','dialog');box.setAttribute('aria-label','Photo');
-  box.innerHTML=`<button type="button">Close</button><img alt="">`;box.querySelector('img').src=a.getAttribute('href');
-  const close=()=>{box.remove();document.removeEventListener('keydown',onKey);a.focus&&a.focus()};
-  const onKey=k=>{if(k.key==='Escape')close()};
-  box.addEventListener('click',ev=>{if(ev.target===box||ev.target.closest('button'))close()});
-  document.addEventListener('keydown',onKey);document.body.appendChild(box);box.querySelector('button').focus();
+// Photo viewer: steps through every photo in the same gallery or cook entry, with its date and comment.
+function openPhoto(group,idx){
+  let i=idx;const opener=document.activeElement;const many=group.length>1;
+  const box=document.createElement('div');box.className='lb';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Photo');
+  box.innerHTML=`<button type="button" class="lbclose">Close</button>${many?'<button type="button" class="lbnav lbprev" aria-label="Previous photo">‹</button><button type="button" class="lbnav lbnext" aria-label="Next photo">›</button>':''}<div class="lbstage"><img alt=""></div><div class="lbcap"><span class="lbtxt"></span>${many?'<span class="lbcount"></span>':''}</div>`;
+  const img=box.querySelector('img'),txt=box.querySelector('.lbtxt'),cnt=box.querySelector('.lbcount');
+  const show=()=>{const a=group[i];img.src=a.getAttribute('href');const d=a.dataset.date,n=a.dataset.note;txt.textContent=[d?fmt(d):'',n||''].filter(Boolean).join(' · ');if(cnt)cnt.textContent=`${i+1} / ${group.length}`};
+  const step=k=>{i=(i+k+group.length)%group.length;show()};
+  const close=()=>{document.removeEventListener('keydown',onKey);box.remove();opener&&opener.focus&&opener.focus()};
+  const onKey=k=>{if(k.key==='Escape')close();else if(many&&k.key==='ArrowLeft')step(-1);else if(many&&k.key==='ArrowRight')step(1)};
+  box.addEventListener('click',ev=>{const t=ev.target;if(t.closest('.lbclose'))close();else if(t.closest('.lbprev'))step(-1);else if(t.closest('.lbnext'))step(1);else if(t===box||t.classList.contains('lbstage'))close()});
+  let sx=null;
+  box.addEventListener('touchstart',ev=>{sx=ev.touches[0].clientX},{passive:true});
+  box.addEventListener('touchend',ev=>{if(sx==null||!many)return;const dx=ev.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40)step(dx<0?1:-1)},{passive:true});
+  document.addEventListener('keydown',onKey);document.body.appendChild(box);show();box.querySelector('.lbclose').focus();
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[data-lb]');if(!a)return;e.preventDefault();
+  const wrap=a.closest('.gal,.ph');const group=wrap?[...wrap.querySelectorAll('a[data-lb]')]:[a];
+  openPhoto(group,Math.max(0,group.indexOf(a)));
 });
 addEventListener('keydown',e=>{if(e.key=='/'&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&$('#q')){e.preventDefault();$('#q').focus()}});
 fetch('index.json').then(r=>r.json()).then(d=>{
