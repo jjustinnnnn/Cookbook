@@ -49,5 +49,23 @@
   ],
   "title": "Gingerbread Blondies",
   "review": false,
-  "season_override": true
+  "season_override": true,
+  "photoMeta": {
+    "photos/gingerbread-blondies/20261216211048-1xf7.jpg": {
+      "date": "2026-12-13",
+      "note": ""
+    },
+    "photos/gingerbread-blondies/20261224021530-1gfe.jpg": {
+      "date": "2026-12-13",
+      "note": ""
+    },
+    "photos/gingerbread-blondies/20261224021533-2vx6.jpg": {
+      "date": "2026-12-13",
+      "note": ""
+    },
+    "photos/gingerbread-blondies/20261224021536-3lw9.jpg": {
+      "date": "2026-12-13",
+      "note": ""
+    }
+  }
 }
