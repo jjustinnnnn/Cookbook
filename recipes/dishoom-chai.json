@@ -23,5 +23,14 @@
     "winter"
   ],
   "category": "Drink",
-  "category_auto": true
+  "category_auto": true,
+  "photos": [
+    "photos/dishoom-chai/20261229205200-1qky.jpg"
+  ],
+  "photoMeta": {
+    "photos/dishoom-chai/20261229205200-1qky.jpg": {
+      "date": "2026-12-29",
+      "note": ""
+    }
+  }
 }
