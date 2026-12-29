@@ -24,13 +24,15 @@
       "date": "2026-12-06",
       "note": "",
       "photos": []
+    },
+    {
+      "date": "2026-12-26",
+      "note": "Made on Jenica’s stove. Add extra time for the oil to heat up.",
+      "photos": []
     }
   ],
   "review": false,
-  "season": [
-    "winter"
-  ],
-  "season_auto": true,
+  "season": [],
   "category": "Side & salad",
   "category_auto": true,
   "photos": [
