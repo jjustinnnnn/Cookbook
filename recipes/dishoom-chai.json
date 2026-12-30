@@ -20,14 +20,12 @@
   "cooked": [
     {
       "date": "2026-12-29",
-      "note": "Use 2 tsp of sugar\nMakes two cups",
+      "note": "Use 2 tsp of sugar\nMakes two cups\n\nYou can potentially drop this recipe down to 2 tsp of chai and reduce the milk and water accordingly",
       "photos": []
     }
   ],
   "review": false,
-  "season": [
-    "winter"
-  ],
+  "season": [],
   "category": "Drink",
   "category_auto": true,
   "photos": [
