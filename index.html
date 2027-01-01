@@ -168,6 +168,11 @@ fieldset.f input[type=date]{max-width:220px}
 </style></head>
 <body><div class="logowrap"><a id="logo" href="#/" aria-label="Recipes home"></a></div><main id="app"><p class="mute">Loading…</p></main>
 <script>
+// Photos always show oldest to newest by their date; undated ones go last. Ties keep their saved order.
+function photosByDate(r){
+  const m=r.photoMeta||{};
+  return [...(r.photos||[])].sort((a,b)=>((m[a]||{}).date||'9999-99-99').localeCompare((m[b]||{}).date||'9999-99-99'));
+}
 const $=s=>document.querySelector(s), app=$('#app');
 // Links in recipe text: [words](https://…) or a bare https://… address.
 const rich=s=>esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g,(m,t,u,b)=>{
@@ -415,12 +420,13 @@ function cHome(){
   document.title='GG & JJ’s Cocktails';
   const ed=window.Editor&&Editor.enabled(),cr=CREF(),n=ed?COCKTAILS.filter(r=>r.review||noIng(r)).length:0;
   app.innerHTML=`${switchNav('c',window.Editor?Editor.cHomeBar():'')}<div class="find"><div class="qwrap"><input id="q" type="search" autocomplete="off" placeholder="Search drinks or ingredients" aria-label="Search drinks or ingredients" value="${esc(cs.q)}"><button type="button" id="qx" class="qx" aria-label="Clear search and filters" title="Clear search and filters"${cs.q?'':' hidden'}>×</button></div>
-  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="b" aria-expanded="false">Base<span></span></button><button class="fg" data-g="h" aria-expanded="false">Inventory<span></span></button><button class="cl" id="clear" hidden>Clear</button></div>
+  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="b" aria-expanded="false">Base<span></span></button><button class="fg" data-g="h" aria-expanded="false">Inventory<span></span></button><button class="cl" id="showall" type="button">Show all</button><button class="cl" id="clear" hidden>Clear</button></div>
   <div id="opts" class="opts"></div><div id="sortbar" class="sortbar" hidden></div><div id="res"></div></div>
   <p class="refs">${cr.length?'<a href="#/creference">Reference</a>':''}<a href="#/bar">Pantry &amp; Bar</a>${n?`<a href="#/ctidy">To tidy (${n})</a>`:''}</p>`;
   $('#q').oninput=e=>{cs.q=e.target.value;$('#qx').hidden=!cs.q;cUpdate()};
   $('#qx').onclick=()=>{$('#clear').click();$('#qx').hidden=true;$('#q').focus()};
   $('#clear').onclick=()=>{cs={q:'',b:'',h:'',l:false,open:''};$('#q').value='';cUpdate();$('#q').focus()};
+  $('#showall').onclick=()=>$('#clear').click();
   document.querySelectorAll('.fg').forEach(b=>b.onclick=()=>{if(b.dataset.g==='l'){cs.l=!cs.l;cs.open='';cUpdate();return}cs.open=cs.open===b.dataset.g?'':b.dataset.g;cUpdate()});
   cUpdate();
 }
@@ -470,13 +476,14 @@ function home(){
   document.title='GG & JJ’s Recipes';
   const mh=menuBlocks();
   app.innerHTML=`${switchNav('r',window.Editor?Editor.homeBar():'')}<div class="find"><div class="qwrap"><input id="q" type="search" autocomplete="off" placeholder="Search dishes or ingredients" aria-label="Search dishes or ingredients" value="${esc(state.q)}"><button type="button" id="qx" class="qx" aria-label="Clear search and filters" title="Clear search and filters"${state.q?'':' hidden'}>×</button></div>
-  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="t" aria-expanded="false">Type<span></span></button><button class="fg" data-g="s" aria-expanded="false">Season<span></span></button><button class="fg" data-g="l" aria-pressed="false">Last made<span></span></button><button class="cl" id="clear" hidden>Clear</button></div>
+  <div class="filters" role="group" aria-label="Filters"><button class="fg" data-g="t" aria-expanded="false">Type<span></span></button><button class="fg" data-g="s" aria-expanded="false">Season<span></span></button><button class="fg" data-g="l" aria-pressed="false">Last made<span></span></button><button class="cl" id="showall" type="button">Show all</button><button class="cl" id="clear" hidden>Clear</button></div>
   <div id="opts" class="opts"></div><div id="sortbar" class="sortbar" hidden></div><div id="res"></div></div>
   <div id="menus"${''}>${mh}</div>
   ${FREF().length||MENUS.length?`<p class="refs">${FREF().length?'<a href="#/reference">Reference</a>':''}${MENUS.length?'<a href="#/menus">Past menus</a>':''}</p>`:''}${window.Editor?Editor.footer():''}`;
   $('#q').oninput=e=>{state.q=e.target.value;$('#qx').hidden=!state.q;update()};
   $('#qx').onclick=()=>{$('#clear').click();$('#qx').hidden=true;$('#q').focus()};
   $('#clear').onclick=()=>{state.q='';state.t='';state.s='';state.l=false;state.open='';$('#q').value='';update();$('#q').focus()};
+  $('#showall').onclick=()=>$('#clear').click();
   document.querySelectorAll('.fg').forEach(b=>b.onclick=()=>{if(b.dataset.g==='l'){state.l=!state.l;state.open='';update();return}state.open=state.open===b.dataset.g?'':b.dataset.g;update()});
   update();
 }
@@ -599,7 +606,7 @@ function recipe(id,cx){
   const entries=r.cooked.map((c,i)=>({c,i})).sort((a,b)=>b.c.date.localeCompare(a.c.date)).map(({c,i})=>`<div class="entry"><b>${fmt(c.date)}${c.note?'':' <span class="ck" role="img" aria-label="Made">✓</span>'}</b>${c.note?`<p>${rich(c.note)}</p>`:''}${(c.photos||[]).length?`<div class="ph">${c.photos.map(p=>`<a href="${esc(phSrc(p))}" data-lb="1"><img src="${esc(thumb(p))}" alt="Photo from ${esc(fmt(c.date))}" loading="lazy"></a>`).join('')}</div>`:''}</div>`).join('');
   const ln=legacyText(r),undated=ln?`<div class="entry"><b>Notes</b><p>${rich(ln)}</p></div>`:'';
   const log=entries+undated||'<p class="mute">Nothing logged yet.</p>';
-  const gal=`<section class="photos"><h2>Photos</h2>${(r.photos||[]).length?`<div class="gal">${r.photos.map(p=>{const m=(r.photoMeta||{})[p]||{};return `<figure><a href="${esc(phSrc(p))}" data-lb="1" data-date="${esc(m.date||'')}" data-note="${esc(m.note||'')}"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>${m.date||m.note?`<figcaption>${m.date?esc(fmt(m.date)):''}${m.note?`<span>${esc(m.note)}</span>`:''}</figcaption>`:''}</figure>`}).join('')}</div>`:''}${ed?Editor.photoTools(r):''}</section>`;
+  const gal=`<section class="photos"><h2>Photos</h2>${(r.photos||[]).length?`<div class="gal">${photosByDate(r).map(p=>{const m=(r.photoMeta||{})[p]||{};return `<figure><a href="${esc(phSrc(p))}" data-lb="1" data-date="${esc(m.date||'')}" data-note="${esc(m.note||'')}"><img src="${esc(thumb(p))}" alt="" loading="lazy"></a>${m.date||m.note?`<figcaption>${m.date?esc(fmt(m.date)):''}${m.note?`<span>${esc(m.note)}</span>`:''}</figcaption>`:''}</figure>`}).join('')}</div>`:''}${ed?Editor.photoTools(r):''}</section>`;
   const miss=cx&&BAR.have.length?missingOf(r):null,share=cx&&r.rating?RATING[r.rating]:'';
   app.innerHTML=`${topBar(cx,`<a class="back" href="${cx?'#/cocktails':'#/'}">← ${cx?'All cocktails':'All recipes'}</a>`)}
   ${r.review?`<p class="warn">This one may not have imported cleanly. Check it against the original${cx?' and fix it with Edit cocktail':' and fix the file in recipes/'}.${ed&&cx?' <button class="lnk" id="okRev" type="button">It looks fine</button>':''}</p>`:noIng(r)?`<p class="warn">No ingredient list yet, so this ${cx?'cocktail':'recipe'} won’t turn up when you search by ingredient.</p>`:''}
