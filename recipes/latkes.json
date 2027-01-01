@@ -36,11 +36,16 @@
   "category": "Side & salad",
   "category_auto": true,
   "photos": [
-    "photos/latkes/20261229001152-15q4.jpg"
+    "photos/latkes/20261229001152-15q4.jpg",
+    "photos/latkes/20270101001904-12xt.jpg"
   ],
   "photoMeta": {
     "photos/latkes/20261229001152-15q4.jpg": {
       "date": "2026-12-26",
+      "note": ""
+    },
+    "photos/latkes/20270101001904-12xt.jpg": {
+      "date": "2026-12-06",
       "note": ""
     }
   }
