@@ -426,12 +426,12 @@ function cHome(){
   $('#q').oninput=e=>{cs.q=e.target.value;$('#qx').hidden=!cs.q;cUpdate()};
   $('#qx').onclick=()=>{$('#clear').click();$('#qx').hidden=true;$('#q').focus()};
   $('#clear').onclick=()=>{cs={q:'',b:'',h:'',l:false,open:''};$('#q').value='';cUpdate();$('#q').focus()};
-  $('#showall').onclick=()=>$('#clear').click();
+  $('#showall').onclick=()=>{cs={q:'',b:'',h:'',l:false,open:'',all:true};$('#q').value='';cUpdate();$('#q').focus()};
   document.querySelectorAll('.fg').forEach(b=>b.onclick=()=>{if(b.dataset.g==='l'){cs.l=!cs.l;cs.open='';cUpdate();return}cs.open=cs.open===b.dataset.g?'':b.dataset.g;cUpdate()});
   cUpdate();
 }
 function cUpdate(){
-  const q=cs.q.trim(),active=q||cs.b||cs.h!==''||cs.l;
+  const q=cs.q.trim(),active=q||cs.b||cs.h!==''||cs.l||cs.all;
   document.title=q?'Search: '+q+' · Cocktails':'GG & JJ’s Cocktails';
   app.classList.toggle('start',!active);
   $('#clear').hidden=!active;
@@ -483,13 +483,13 @@ function home(){
   $('#q').oninput=e=>{state.q=e.target.value;$('#qx').hidden=!state.q;update()};
   $('#qx').onclick=()=>{$('#clear').click();$('#qx').hidden=true;$('#q').focus()};
   $('#clear').onclick=()=>{state.q='';state.t='';state.s='';state.l=false;state.open='';$('#q').value='';update();$('#q').focus()};
-  $('#showall').onclick=()=>$('#clear').click();
+  $('#showall').onclick=()=>{state={q:'',t:'',s:'',l:false,sort:state.sort||'az',open:'',all:true};$('#q').value='';update();$('#q').focus()};
   document.querySelectorAll('.fg').forEach(b=>b.onclick=()=>{if(b.dataset.g==='l'){state.l=!state.l;state.open='';update();return}state.open=state.open===b.dataset.g?'':b.dataset.g;update()});
   update();
 }
 
 function update(){
-  const q=state.q.trim(), active=q||state.t||state.s||state.l;
+  const q=state.q.trim(), active=q||state.t||state.s||state.l||state.all;
   document.title=q?'Search: '+q+' · Recipes':'GG & JJ’s Recipes';
   app.classList.toggle('start',!active&&!$('#menus').innerHTML.trim());$('#menus').hidden=!!active; // nothing searched yet: the page sits centered
   $('#clear').hidden=!active;
